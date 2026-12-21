@@ -23,10 +23,10 @@ import kotlinx.coroutines.launch
 
 private val TERMS = listOf(
     "1. How the lottery works" to "Popular campsites are allocated by random draw after registration closes. Joining once is enough; duplicates don't improve your odds.",
-    "2. Your account & devices" to "Signing in is handled by Google's Firebase Authentication. If you set a password, Events never sees or stores it. Name, email and phone are only shared with owners of campsites you reserve.",
+    "2. Your account & devices" to "Signing in is handled by Google's Firebase Authentication. If you set a password, LodgeIt never sees or stores it. Name, email and phone are only shared with owners of campsites you reserve.",
     "3. Reservations" to "Winners pick their nights inside the owner's booking period. Owners can see who booked and when.",
     "4. Community guidelines" to "Be respectful, leave no trace and follow park regulations. Listings or profiles that break policy may be removed.",
-    "5. Notifications" to "Events tells you about lottery results, spots that open up, messages from owners and new lotteries at campsites you follow. Turn them off any time in Profile.",
+    "5. Notifications" to "LodgeIt tells you about lottery results, spots that open up, messages from owners and new lotteries at campsites you follow. Turn them off any time in Profile.",
     "6. Payments" to "You pay in the app when you confirm your dates. Cancellations are refunded under the campsite's cancellation policy; owner rejections and removed campsites are always refunded in full.",
 )
 

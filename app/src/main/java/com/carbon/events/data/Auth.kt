@@ -287,7 +287,7 @@ class FirebaseAuthStore(private val auth: FirebaseAuth) : AuthRepository {
     } catch (e: com.google.firebase.FirebaseTooManyRequestsException) {
         throw AuthException(AuthError.TOO_MANY)
     } catch (e: com.google.firebase.auth.FirebaseAuthException) {
-        android.util.Log.w("Events", "Firebase Auth error ${e.errorCode}", e)
+        android.util.Log.w("LodgeIt", "Firebase Auth error ${e.errorCode}", e)
         throw AuthException(if (e.errorCode == "ERROR_OPERATION_NOT_ALLOWED") AuthError.PROVIDER_OFF else AuthError.OTHER)
     }
 

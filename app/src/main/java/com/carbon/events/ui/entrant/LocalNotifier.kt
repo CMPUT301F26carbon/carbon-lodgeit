@@ -1,7 +1,7 @@
 /**
  * LocalNotifier.kt (Suvir)
  *
- * Phone notifications: the channel, the Events logo with its corner picture, turning new
+ * Phone notifications: the channel, the LodgeIt logo with its corner picture, turning new
  * notifications and messages into phone notifications (US 01.03.01, US 01.03.02), and opening
  * the chat or campsite a notification is about when it's tapped.
  *
@@ -45,7 +45,7 @@ import kotlinx.coroutines.flow.map
  * @author Suvir Duggal
  */
 object LocalNotifier {
-    private const val CHANNEL_ID = "events_alerts"
+    private const val CHANNEL_ID = "lodgeit_alerts"
     private const val OLD_CHANNEL_ID = "lottery_results"
     private const val PREFS = "local_notifier"
     private const val KEY_SHOWN = "shown_ids"
@@ -201,10 +201,10 @@ object NotificationTaps {
     fun consumeLottery() { pendingLottery = null }
 }
 
-/** The corner picture's fill: the app's primary colour (EventsColors.Primary). */
+/** The corner picture's fill: the app's primary colour (LodgeItColors.Primary). */
 const val BADGE_COLOR: Int = 0xFFB9A9FF.toInt()
 
-/** The corner picture's icon colour (EventsColors.OnPrimary). */
+/** The corner picture's icon colour (LodgeItColors.OnPrimary). */
 private const val BADGE_ICON_COLOR: Int = 0xFF2A2160.toInt()
 
 /** The logo's night-sky blue, used to tint the status-bar logo in the notification shade. */
@@ -212,7 +212,7 @@ private const val NIGHT_SKY: Int = 0xFF1C1F56.toInt()
 
 /**
  * The small picture in the corner of the logo on a phone notification, saying who it's from: a
- * speech bubble for messages, a warning sign for a warning from the Events team, and a bell for
+ * speech bubble for messages, a warning sign for a warning from the LodgeIt team, and a bell for
  * lottery news (results, spots opening, rejected or cancelled bookings).
  *
  * @author Suvir Duggal
@@ -237,7 +237,7 @@ fun badgeBounds(size: Int): RectF {
 private val notificationArtCache = mutableMapOf<NotificationType, Bitmap>()
 
 /**
- * The picture on the right of a phone notification: the Events logo with [type]'s corner picture
+ * The picture on the right of a phone notification: the LodgeIt logo with [type]'s corner picture
  * ([notificationBadge]). Made once per kind of notification.
  *
  * @author Suvir Duggal

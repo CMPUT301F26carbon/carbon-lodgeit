@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="images/readme-banner.png" alt="Events: Stop refreshing. Start camping.">
+  <img src="images/readme-banner.png" alt="LodgeIt: Stop refreshing. Start camping.">
 </p>
 
 <p align="center">
@@ -10,10 +10,10 @@
   <img src="https://img.shields.io/badge/tests-1%2C000%2B-2ea44f" alt="1,000+ tests">
 </p>
 
-# Events 🏕️
+# LodgeIt 🏕️
 
 You know the drill. Bookings open at 7:00 a.m., you hit refresh at 7:00:01, and every site is gone.
-**Events fixes that with a lottery.** Everyone who's interested gets the same shot, and the app
+**LodgeIt fixes that with a lottery.** Everyone who's interested gets the same shot, and the app
 draws the winners fairly. Being fastest doesn't matter.
 
 *Built by Team Carbon for CMPUT 301 at the University of Alberta, Fall 2026.*

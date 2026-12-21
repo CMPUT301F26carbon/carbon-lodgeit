@@ -53,7 +53,7 @@ class BasicLoginInviteBookingTest {
             "inv-1", "grp-1", "parks", "Parks Lodge", "two-jack", "Two Jack Lakeside", "whistlers", "Whistlers Hollow", "jasper",
             now - day, now + 3 * day, today + 10, today + 14, 2, null, lotteryName = "Summer Weekends",
         )
-        val store = InMemoryEventsStore(EventsSnapshot(
+        val store = InMemoryLodgeItStore(LodgeItSnapshot(
             campsites = mapOf("whistlers" to TestData.campsite("whistlers", "Whistlers Hollow", owner = "jasper")), invites = listOf(invite),
         ))
         store.postponeInvite("inv-1", "jasper", now)
@@ -68,7 +68,7 @@ class BasicLoginInviteBookingTest {
     @Test fun twoSpotsANight_letTwoWinnersStayTheSameNight_butNotAThird() = runTest {
         val lot = TestData.lottery().copy(status = LotteryStatus.DRAWN, drawnAt = now, bookingStartDay = today + 5, bookingEndDay = today + 15, spots = 2)
         fun won(id: String) = WaitlistEntry(lot.id, id, id, now - day, EntryStatus.WON, wonAt = now)
-        val store = InMemoryEventsStore(EventsSnapshot(lotteries = mapOf(lot.id to lot), entries = listOf(won("maya"), won("sam"), won("lee"))))
+        val store = InMemoryLodgeItStore(LodgeItSnapshot(lotteries = mapOf(lot.id to lot), entries = listOf(won("maya"), won("sam"), won("lee"))))
         store.bookDates(lot.id, "maya", today + 6, today + 8, now)
         store.bookDates(lot.id, "sam", today + 7, today + 9, now)
         val third = runCatching { store.bookDates(lot.id, "lee", today + 7, today + 8, now) }.exceptionOrNull()

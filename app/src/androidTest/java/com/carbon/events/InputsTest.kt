@@ -32,7 +32,7 @@ class InputsTest {
 
     @Test fun stepper_staysWithinItsRange() {
         var value by mutableIntStateOf(1)
-        compose.setContent { EventsTheme { Stepper(value, { value = it }, 1, 3, "Guests") } }
+        compose.setContent { LodgeItTheme { Stepper(value, { value = it }, 1, 3, "Guests") } }
         compose.onNodeWithContentDescription("Decrease Guests").performClick()
         assertEquals("can't go below the minimum", 1, value)
         repeat(4) { compose.onNodeWithContentDescription("Increase Guests").performClick() }
@@ -41,7 +41,7 @@ class InputsTest {
 
     @Test fun stepper_canBeTyped_andSnapsToItsRange() {
         var value by mutableIntStateOf(5)
-        compose.setContent { EventsTheme { Stepper(value, { value = it }, 1, 99, "Winners", typeTag = "winners_input") } }
+        compose.setContent { LodgeItTheme { Stepper(value, { value = it }, 1, 99, "Winners", typeTag = "winners_input") } }
         compose.onNodeWithTag("winners_input").performTextReplacement("42")
         assertEquals(42, value)
         compose.onNodeWithTag("winners_input").performTextReplacement("150")
@@ -50,7 +50,7 @@ class InputsTest {
 
     @Test fun textField_showsItsLabelAndError() {
         var text by mutableStateOf("")
-        compose.setContent { EventsTheme { EventsTextField(text, { text = it }, "Email", Modifier.testTag("email"), error = "Enter a valid email") } }
+        compose.setContent { LodgeItTheme { LodgeItTextField(text, { text = it }, "Email", Modifier.testTag("email"), error = "Enter a valid email") } }
         compose.onNodeWithText("Email").assertExists()
         compose.onNodeWithText("Enter a valid email").assertExists()
         compose.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("email"))).performTextInput("adam@example.com")
@@ -59,21 +59,21 @@ class InputsTest {
 
     @Test fun segmentedControl_picksTheOptionTapped() {
         var picked by mutableIntStateOf(0)
-        compose.setContent { EventsTheme { SegmentedControl(listOf("User", "Campsite Owner"), picked, { picked = it }, tagPrefix = "role_") } }
+        compose.setContent { LodgeItTheme { SegmentedControl(listOf("User", "Campsite Owner"), picked, { picked = it }, tagPrefix = "role_") } }
         compose.onNodeWithTag("role_1").performClick()
         assertEquals(1, picked)
     }
 
     @Test fun searchBar_passesOnWhatIsTyped() {
         var query by mutableStateOf("")
-        compose.setContent { EventsTheme { SearchBar(query, { query = it }, Modifier.testTag("search")) } }
+        compose.setContent { LodgeItTheme { SearchBar(query, { query = it }, Modifier.testTag("search")) } }
         compose.onNode(hasSetTextAction()).performTextInput("lake")
         assertEquals("lake", query)
     }
 
     @Test fun stepperButtons_andTheFiltersButton_areAtLeast48dpToTap() {
         compose.setContent {
-            EventsTheme {
+            LodgeItTheme {
                 androidx.compose.foundation.layout.Column {
                     Stepper(2, {}, 1, 5, "Guests")
                     SearchBar("lake", {}, onFilters = {})

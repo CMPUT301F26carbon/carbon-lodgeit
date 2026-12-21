@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Window theme only; all real styling is in the Compose EventsTheme. -->
-    <style name="Theme.Events" parent="android:Theme.Material.NoActionBar">
+    <!-- Window theme only; all real styling is in the Compose LodgeItTheme. -->
+    <style name="Theme.LodgeIt" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/twilight_sky_top</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>

@@ -44,7 +44,7 @@ import java.util.UUID
 class TrustedDeviceFirestorePersistenceTest {
     private lateinit var db: FirebaseFirestore
     private lateinit var auth: FirebaseAuthStore
-    private lateinit var store: FirestoreEventsStore
+    private lateinit var store: FirestoreLodgeItStore
     private val tag = UUID.randomUUID().toString().take(8)
     private val phone = "phone-$tag"
     private val password = "campfire8"
@@ -53,7 +53,7 @@ class TrustedDeviceFirestorePersistenceTest {
 
     @Before fun setUp() {
         assumeTrue("Local Firebase services are not configured", System.getenv("FIRESTORE_EMULATOR") != null && System.getenv("AUTH_EMULATOR") != null)
-        val options = FirebaseOptions.Builder().setProjectId("demo-carbon-events")
+        val options = FirebaseOptions.Builder().setProjectId("demo-carbon-lodgeit")
             .setApplicationId("1:1:android:1").setApiKey("emulator-only").build()
         val app = FirebaseApp.initializeApp(ApplicationProvider.getApplicationContext(), options, "test-${UUID.randomUUID()}")
         db = FirebaseFirestore.getInstance(app)
@@ -64,7 +64,7 @@ class TrustedDeviceFirestorePersistenceTest {
         val (authHost, authPort) = requireNotNull(System.getenv("AUTH_EMULATOR")).split(":")
         firebaseAuth.useEmulator(authHost, authPort.toInt())
         auth = FirebaseAuthStore(firebaseAuth)
-        store = FirestoreEventsStore(db)
+        store = FirestoreLodgeItStore(db)
     }
 
     private fun trust() = TrustedDevice(phone, "", "Google Pixel 8", System.currentTimeMillis())

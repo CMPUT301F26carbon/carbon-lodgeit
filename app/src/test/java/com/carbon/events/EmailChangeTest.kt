@@ -40,7 +40,7 @@ import org.junit.Test
 class EmailChangeTest {
     private val dispatcher = UnconfinedTestDispatcher()
     private val models = ViewModelStore()
-    private val store = InMemoryEventsStore()
+    private val store = InMemoryLodgeItStore()
     private val auth = InMemoryAuth()
 
     @Before fun setUp() { Dispatchers.setMain(dispatcher) }

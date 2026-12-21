@@ -92,9 +92,9 @@ object ReceiptCsv {
         return (listOf("Field" to "Value") + rows).joinToString("\n", postfix = "\n") { (k, v) -> "${cell(k)},${cell(v)}" }
     }
 
-    /** A safe file name like "events-reservation-EV-TWO12-AB3C.csv". */
+    /** A safe file name like "lodgeit-reservation-EV-TWO12-AB3C.csv". */
     fun fileName(r: Reservation, code: String): String =
-        "events-${kindOf(r).name.lowercase()}-${code.replace(Regex("[^A-Za-z0-9-]"), "")}.csv"
+        "lodgeit-${kindOf(r).name.lowercase()}-${code.replace(Regex("[^A-Za-z0-9-]"), "")}.csv"
 
     /** Quotes a CSV cell when it holds a comma, quote or line break. */
     fun cell(v: String): String = if (v.any { it == ',' || it == '"' || it == '\n' || it == '\r' }) "\"" + v.replace("\"", "\"\"") + "\"" else v
@@ -123,7 +123,7 @@ fun CsvDownloadButton(label: String, fileName: String, csv: () -> String, modifi
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         SecondaryButton(label, { launcher.launch(fileName) }, Modifier.fillMaxWidth().testTag("download_csv"), icon = R.drawable.ic_download, size = ButtonSize.SMALL)
         saved?.let { ok ->
-            Text(if (ok) "Saved $fileName" else "Couldn't save the file.", style = EventsType.Caption, color = if (ok) EventsColors.Green else EventsColors.Danger, modifier = Modifier.testTag("csv_result"))
+            Text(if (ok) "Saved $fileName" else "Couldn't save the file.", style = LodgeItType.Caption, color = if (ok) LodgeItColors.Green else LodgeItColors.Danger, modifier = Modifier.testTag("csv_result"))
         }
     }
 }

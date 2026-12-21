@@ -1,5 +1,5 @@
 /**
- * FirestoreEventsStore.kt (Vaibhav)
+ * FirestoreLodgeItStore.kt (Vaibhav)
  *
  * The Firestore version of every repository: what the app reads and writes on the server.
  *
@@ -41,7 +41,7 @@ private const val SERVER_CHECK_MS = 5_000L
  *
  * @author Vaibhav Baswala
  */
-class FirestoreEventsStore(private val db: FirebaseFirestore) :
+class FirestoreLodgeItStore(private val db: FirebaseFirestore) :
     ProfileRepository, CampsiteRepository, LotteryRepository, NotificationRepository, SocialRepository {
 
     private val accounts get() = db.collection(Paths.ACCOUNTS)
@@ -84,7 +84,7 @@ class FirestoreEventsStore(private val db: FirebaseFirestore) :
     }
 
     private fun logListenError(err: Exception) {
-        runCatching { android.util.Log.w("Events", "Firestore listen failed: ${err.message}") }
+        runCatching { android.util.Log.w("LodgeIt", "Firestore listen failed: ${err.message}") }
     }
 
     // ---- Profiles and trusted phones ----

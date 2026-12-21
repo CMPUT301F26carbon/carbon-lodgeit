@@ -37,7 +37,7 @@ class CampsiteSummaryTest {
     )
     @get:Rule(order = 1) val compose = createComposeRule()
     private val clock = FixedClock(NOW)
-    private val store = InMemoryEventsStore(SampleData.snapshot(NOW))
+    private val store = InMemoryLodgeItStore(SampleData.snapshot(NOW))
     private val entrant = "test-phone"
 
     private fun launch() {
@@ -47,8 +47,8 @@ class CampsiteSummaryTest {
         }
         val c = AppContainer.inMemory(entrant, clock, store)
         compose.setContent {
-            EventsTheme {
-                EventsApp(c, showSplash = false, splash = {}, setup = {}, alerts = {},
+            LodgeItTheme {
+                LodgeItApp(c, showSplash = false, splash = {}, setup = {}, alerts = {},
                     entrant = { LocalAppSession.current.let { EntrantShell(it.container, it.requireProfile(), it.profileVm, null, {}) } },
                     owner = {}, admin = {},
                 )
@@ -143,7 +143,7 @@ class CampsiteSummaryTest {
     private fun showDetails(onLottery: (String) -> Unit) {
         val c = AppContainer.inMemory(entrant, clock, store)
         compose.setContent {
-            EventsTheme { CampsiteDetailsScreen(c, UserProfile(entrant, "Adam Kent", "adam@example.com"), "two-jack", onBack = {}, onMyLotteries = {}, onLottery = onLottery) }
+            LodgeItTheme { CampsiteDetailsScreen(c, UserProfile(entrant, "Adam Kent", "adam@example.com"), "two-jack", onBack = {}, onMyLotteries = {}, onLottery = onLottery) }
         }
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("details_lottery_lot-two-jack").fetchSemanticsNodes().isNotEmpty() }
     }
@@ -173,7 +173,7 @@ class CampsiteSummaryTest {
     private fun showExplore(onLottery: (String) -> Unit, onCampsite: (String) -> Unit) {
         val c = AppContainer.inMemory(entrant, clock, store)
         compose.setContent {
-            EventsTheme { ExploreScreen(c, UserProfile(entrant, "Adam Kent", "adam@example.com"), onSearch = {}, onOpen = onCampsite, onNotifications = {}, onProfile = {}, onLottery = onLottery) }
+            LodgeItTheme { ExploreScreen(c, UserProfile(entrant, "Adam Kent", "adam@example.com"), onSearch = {}, onOpen = onCampsite, onNotifications = {}, onProfile = {}, onLottery = onLottery) }
         }
         waitFor(tagStarting("featured_view_"))
     }

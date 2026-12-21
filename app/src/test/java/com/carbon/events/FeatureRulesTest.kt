@@ -117,7 +117,7 @@ class FeatureRulesTest {
     }
 
     @Test fun qrParser_rejectsForeignHostsAndNestedPaths() {
-        listOf("https://example.com/site", "carbon-events://other/site", "carbon-events://campsite/a/b").forEach { assertNull(QrCodes.parseCampsiteId(it)) }
+        listOf("https://example.com/site", "carbon-lodgeit://other/site", "carbon-lodgeit://campsite/a/b").forEach { assertNull(QrCodes.parseCampsiteId(it)) }
     }
 
     /** Red/green regression: generated QR payloads must be accepted by the scanner parser. */

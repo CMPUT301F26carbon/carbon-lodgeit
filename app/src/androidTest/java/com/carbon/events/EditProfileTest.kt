@@ -35,7 +35,7 @@ class EditProfileTest {
     )
     @get:Rule(order = 1) val compose = createComposeRule()
     private val clock = FixedClock(NOW)
-    private val store = InMemoryEventsStore(SampleData.snapshot(NOW))
+    private val store = InMemoryLodgeItStore(SampleData.snapshot(NOW))
     private val phone = "adam-phone"
     private val adam = UserProfile(phone, "Adam Kent", "adam@example.com", age = 30, createdAt = NOW)
 
@@ -47,8 +47,8 @@ class EditProfileTest {
         }
         val c = AppContainer(phone, "Pixel 8", profiles, store, store, store, clock, usingServer = false, auth = auth, social = store)
         compose.setContent {
-            EventsTheme {
-                EventsApp(c, showSplash = false, splash = {}, setup = {}, alerts = {},
+            LodgeItTheme {
+                LodgeItApp(c, showSplash = false, splash = {}, setup = {}, alerts = {},
                     entrant = { LocalAppSession.current.let { EntrantShell(it.container, it.requireProfile(), it.profileVm, null, {}) } },
                     owner = {}, admin = {},
                 )

@@ -165,7 +165,7 @@ class AppRootTest {
     @Test fun theSplash_showsOnLaunch_butNotWhenComingBackToTheRunningApp() {
         SplashOnce.shown = false
         val adam = UserProfile("adam-kent", "Adam Kent", "adam@example.com", authUid = "uid-1", createdAt = TestData.NOW)
-        val store = InMemoryEventsStore(EventsSnapshot(
+        val store = InMemoryLodgeItStore(LodgeItSnapshot(
             profiles = mapOf(adam.id to adam),
             devices = mapOf("phone" to TrustedDevice("phone", adam.id, "Pixel", TestData.NOW)),
         ))
@@ -174,8 +174,8 @@ class AppRootTest {
         compose.mainClock.autoAdvance = false
         compose.setContent {
             androidx.compose.runtime.key(opening) {
-                EventsTheme {
-                    EventsApp(c, showSplash = true,
+                LodgeItTheme {
+                    LodgeItApp(c, showSplash = true,
                         splash = { androidx.compose.material3.Text("Loading", androidx.compose.ui.Modifier.testTag("test_splash")) },
                         setup = {}, alerts = {},
                         entrant = { androidx.compose.material3.Text("Explore", androidx.compose.ui.Modifier.testTag("test_entrant")) },
@@ -202,7 +202,7 @@ class AppRootTest {
     @Test fun aProfileThatCantLoad_offersTryAgain_notSignUp() {
         SplashOnce.shown = true
         val adam = UserProfile("adam-kent", "Adam Kent", "adam@example.com", authUid = "uid-1", createdAt = TestData.NOW)
-        val store = InMemoryEventsStore(EventsSnapshot(
+        val store = InMemoryLodgeItStore(LodgeItSnapshot(
             profiles = mapOf(adam.id to adam),
             devices = mapOf("phone" to TrustedDevice("phone", adam.id, "Pixel", TestData.NOW)),
         ))
@@ -213,8 +213,8 @@ class AppRootTest {
         }
         val c = AppContainer("phone", "Pixel", profiles, store, store, store, FixedClock(TestData.NOW), usingServer = false, auth = InMemoryAuth(adam.authUid), social = store)
         compose.setContent {
-            EventsTheme {
-                EventsApp(c, showSplash = false, splash = {},
+            LodgeItTheme {
+                LodgeItApp(c, showSplash = false, splash = {},
                     setup = { androidx.compose.material3.Text("Welcome", androidx.compose.ui.Modifier.testTag("test_setup")) }, alerts = {},
                     entrant = { androidx.compose.material3.Text("Explore", androidx.compose.ui.Modifier.testTag("test_entrant")) },
                     owner = {}, admin = {},

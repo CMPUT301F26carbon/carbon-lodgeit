@@ -1,5 +1,5 @@
 /**
- * InMemoryEventsStore.kt (Vaibhav)
+ * InMemoryLodgeItStore.kt (Vaibhav)
  *
  * The in-memory version of every repository, for tests and the offline build (nothing is
  * saved when the app closes).
@@ -36,7 +36,7 @@ import kotlinx.coroutines.flow.update
  *
  * @author Vaibhav Baswala
  */
-data class EventsSnapshot(
+data class LodgeItSnapshot(
     val profiles: Map<String, UserProfile> = emptyMap(),
     val devices: Map<String, TrustedDevice> = emptyMap(),
     val campsites: Map<String, Campsite> = emptyMap(),
@@ -61,18 +61,18 @@ data class EventsSnapshot(
  *
  * @author Vaibhav Baswala
  */
-class InMemoryEventsStore(initial: EventsSnapshot = EventsSnapshot()) :
+class InMemoryLodgeItStore(initial: LodgeItSnapshot = LodgeItSnapshot()) :
     ProfileRepository, CampsiteRepository, LotteryRepository, NotificationRepository, SocialRepository {
 
     private val state = MutableStateFlow(initial)
     private val ids = AtomicLong(1000)
 
     /** The current contents, for test assertions. */
-    val snapshot: EventsSnapshot get() = state.value
+    val snapshot: LodgeItSnapshot get() = state.value
 
     private fun newId(prefix: String) = "$prefix${ids.incrementAndGet()}"
 
-    private fun <T> select(block: (EventsSnapshot) -> T): Flow<T> = state.map(block).distinctUntilChanged()
+    private fun <T> select(block: (LodgeItSnapshot) -> T): Flow<T> = state.map(block).distinctUntilChanged()
 
     // ---- Profiles ----
 

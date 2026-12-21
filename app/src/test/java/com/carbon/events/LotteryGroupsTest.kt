@@ -33,7 +33,7 @@ class LotteryGroupsTest {
     private val all = listOf(twoJack, tunnel, louise)
 
     private fun store(vararg lotteries: Lottery, entries: List<WaitlistEntry> = emptyList()) =
-        InMemoryEventsStore(EventsSnapshot(lotteries = lotteries.associateBy { it.id }, entries = entries))
+        InMemoryLodgeItStore(LodgeItSnapshot(lotteries = lotteries.associateBy { it.id }, entries = entries))
 
     @Test fun groupId_isNewEachTime_andMarkedAsAGroup() {
         val a = LotteryGroups.newGroupId(now, Random(1))

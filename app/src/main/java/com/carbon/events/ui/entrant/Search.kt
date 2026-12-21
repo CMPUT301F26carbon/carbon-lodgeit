@@ -98,18 +98,18 @@ fun SearchScreen(container: AppContainer, initialQuery: String, onBack: () -> Un
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("search_chips")) {
                 item {
                     val dates = if (f.stayFrom != null && f.stayUntil != null) formatStay(f.stayFrom, f.stayUntil).substringBefore(" ·") else "Any dates"
-                    EventsChip(dates, if (f.stayFrom != null) ChipStyle.SELECTED else ChipStyle.GLASS, { filtersOpen = true }, icon = R.drawable.ic_calendar)
+                    LodgeItChip(dates, if (f.stayFrom != null) ChipStyle.SELECTED else ChipStyle.GLASS, { filtersOpen = true }, icon = R.drawable.ic_calendar)
                 }
-                item { EventsChip(f.guests?.let { "$it guests" } ?: "Guests", if (f.guests != null) ChipStyle.SELECTED else ChipStyle.GLASS, { filtersOpen = true }, icon = R.drawable.ic_group) }
-                item { EventsChip(f.tags.firstOrNull()?.let { if (f.tags.size > 1) "$it +${f.tags.size - 1}" else it } ?: "Vibe", if (f.tags.isNotEmpty()) ChipStyle.SELECTED else ChipStyle.GLASS, { filtersOpen = true }, icon = R.drawable.ic_tent) }
-                item { EventsChip(f.amenities.firstOrNull()?.let { if (f.amenities.size > 1) "$it +${f.amenities.size - 1}" else it } ?: "Amenities", if (f.amenities.isNotEmpty()) ChipStyle.SELECTED else ChipStyle.GLASS, { filtersOpen = true }, icon = R.drawable.ic_fire) }
+                item { LodgeItChip(f.guests?.let { "$it guests" } ?: "Guests", if (f.guests != null) ChipStyle.SELECTED else ChipStyle.GLASS, { filtersOpen = true }, icon = R.drawable.ic_group) }
+                item { LodgeItChip(f.tags.firstOrNull()?.let { if (f.tags.size > 1) "$it +${f.tags.size - 1}" else it } ?: "Vibe", if (f.tags.isNotEmpty()) ChipStyle.SELECTED else ChipStyle.GLASS, { filtersOpen = true }, icon = R.drawable.ic_tent) }
+                item { LodgeItChip(f.amenities.firstOrNull()?.let { if (f.amenities.size > 1) "$it +${f.amenities.size - 1}" else it } ?: "Amenities", if (f.amenities.isNotEmpty()) ChipStyle.SELECTED else ChipStyle.GLASS, { filtersOpen = true }, icon = R.drawable.ic_fire) }
             }
         }
         item {
             val near = f.location?.let { " near $it" } ?: if (state.query.isNotBlank()) " for “${state.query}”" else ""
             Text(
                 "${state.results.size} campsite${if (state.results.size == 1) "" else "s"}$near",
-                style = EventsType.LabelSmall, color = EventsColors.TextSoft, modifier = Modifier.padding(top = 4.dp, bottom = 4.dp).testTag("result_count"),
+                style = LodgeItType.LabelSmall, color = LodgeItColors.TextSoft, modifier = Modifier.padding(top = 4.dp, bottom = 4.dp).testTag("result_count"),
             )
         }
         if (!state.loading && state.results.isEmpty()) {
@@ -182,16 +182,16 @@ fun FiltersSheet(
     onPickLocation: (Boolean) -> Unit,
     onApply: (SearchFilters) -> Unit,
 ) {
-    Box(Modifier.fillMaxSize().background(EventsColors.SkyTop.copy(alpha = 0.55f)), contentAlignment = Alignment.BottomCenter) {
+    Box(Modifier.fillMaxSize().background(LodgeItColors.SkyTop.copy(alpha = 0.55f)), contentAlignment = Alignment.BottomCenter) {
         Column(
-            Modifier.fillMaxWidth().fillMaxHeight(0.86f).clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(EventsColors.Surface)
+            Modifier.fillMaxWidth().fillMaxHeight(0.86f).clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(LodgeItColors.Surface)
                 .navigationBarsPadding().testTag("filters"),
         ) {
             Box(Modifier.fillMaxWidth().padding(top = 10.dp), contentAlignment = Alignment.Center) {
-                Box(Modifier.size(width = 40.dp, height = 4.dp).clip(EventsShapes.Pill).background(EventsColors.TextTertiary))
+                Box(Modifier.size(width = 40.dp, height = 4.dp).clip(LodgeItShapes.Pill).background(LodgeItColors.TextTertiary))
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = PageMargin, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Filters", style = EventsType.Headline, color = EventsColors.Text, modifier = Modifier.weight(1f))
+                Text("Filters", style = LodgeItType.Headline, color = LodgeItColors.Text, modifier = Modifier.weight(1f))
                 TextLinkButton("Reset", { onChange(SearchFilters()) }, Modifier.testTag("filters_reset"))
             }
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = PageMargin), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -206,7 +206,7 @@ fun FiltersSheet(
                     androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         tags.forEach { t ->
                             val on = t in f.tags
-                            EventsChip(t, if (on) ChipStyle.CORAL else ChipStyle.DUSK, { onChange(f.copy(tags = if (on) f.tags - t else f.tags + t)) })
+                            LodgeItChip(t, if (on) ChipStyle.CORAL else ChipStyle.DUSK, { onChange(f.copy(tags = if (on) f.tags - t else f.tags + t)) })
                         }
                     }
                 }
@@ -214,7 +214,7 @@ fun FiltersSheet(
                 androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     AMENITY_FILTERS.keys.forEach { a ->
                         val on = a in f.amenities
-                        EventsChip(a, if (on) ChipStyle.CORAL else ChipStyle.DUSK, { onChange(f.copy(amenities = if (on) f.amenities - a else f.amenities + a)) }, icon = vibeIcon(a))
+                        LodgeItChip(a, if (on) ChipStyle.CORAL else ChipStyle.DUSK, { onChange(f.copy(amenities = if (on) f.amenities - a else f.amenities + a)) }, icon = vibeIcon(a))
                     }
                 }
                 Spacer(Modifier.height(8.dp))
@@ -230,19 +230,19 @@ fun FiltersSheet(
 }
 
 @Composable
-private fun FilterLabel(text: String) = Text(text, style = EventsType.LabelSmall, color = EventsColors.TextSoft)
+private fun FilterLabel(text: String) = Text(text, style = LodgeItType.LabelSmall, color = LodgeItColors.TextSoft)
 
 /** A field-looking button with an icon, value and dropdown chevron (Figma Location). */
 @Composable
 private fun PickerField(icon: Int, value: String, tag: String, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().height(52.dp).clip(EventsShapes.Medium).background(EventsColors.SurfaceSoft)
-            .border(1.dp, EventsColors.TintStroke, EventsShapes.Medium).clickable(onClick = onClick).padding(horizontal = 14.dp).testTag(tag),
+        Modifier.fillMaxWidth().height(52.dp).clip(LodgeItShapes.Medium).background(LodgeItColors.SurfaceSoft)
+            .border(1.dp, LodgeItColors.TintStroke, LodgeItShapes.Medium).clickable(onClick = onClick).padding(horizontal = 14.dp).testTag(tag),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        EventsIcon(icon, size = 18.dp, tint = EventsColors.TextSecondary)
-        Text(value, style = EventsType.Body, color = EventsColors.Text, modifier = Modifier.weight(1f))
-        EventsIcon(R.drawable.ic_chevron_down, size = 18.dp, tint = EventsColors.TextSecondary)
+        LodgeItIcon(icon, size = 18.dp, tint = LodgeItColors.TextSecondary)
+        Text(value, style = LodgeItType.Body, color = LodgeItColors.Text, modifier = Modifier.weight(1f))
+        LodgeItIcon(R.drawable.ic_chevron_down, size = 18.dp, tint = LodgeItColors.TextSecondary)
     }
 }
 
@@ -348,7 +348,7 @@ private fun LocationField(
         if (typed.isBlank() || typed == shown) locations else locations.filter { it.contains(typed.trim(), ignoreCase = true) }
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        EventsTextField(
+        LodgeItTextField(
             typed, { typed = it; onOpen(true) }, "Location",
             Modifier.fillMaxWidth().onFocusChanged { if (it.hasFocus) onOpen(true) }.testTag("filter_location"),
             placeholder = "Anywhere", leadingIcon = R.drawable.ic_location,
@@ -370,7 +370,7 @@ private fun LocationField(
                     }
                 }
                 if (matches.isEmpty()) Text(
-                    "No campsites in “${typed.trim()}”.", style = EventsType.BodySmall, color = EventsColors.TextSecondary,
+                    "No campsites in “${typed.trim()}”.", style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary,
                     modifier = Modifier.padding(10.dp),
                 )
             }
@@ -381,14 +381,14 @@ private fun LocationField(
 @Composable
 private fun LocationRow(icon: Int?, title: String, subtitle: String?, selected: Boolean, tag: String, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clip(EventsShapes.Medium).clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 8.dp).testTag(tag),
+        Modifier.fillMaxWidth().clip(LodgeItShapes.Medium).clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 8.dp).testTag(tag),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        if (icon != null) EventsIcon(icon, size = 18.dp, tint = EventsColors.Coral)
+        if (icon != null) LodgeItIcon(icon, size = 18.dp, tint = LodgeItColors.Coral)
         Column(Modifier.weight(1f)) {
-            Text(title, style = EventsType.Body, color = if (selected) EventsColors.Coral else EventsColors.Text)
-            if (subtitle != null) Text(subtitle, style = EventsType.Caption, color = EventsColors.TextSecondary)
+            Text(title, style = LodgeItType.Body, color = if (selected) LodgeItColors.Coral else LodgeItColors.Text)
+            if (subtitle != null) Text(subtitle, style = LodgeItType.Caption, color = LodgeItColors.TextSecondary)
         }
-        if (selected) EventsIcon(R.drawable.ic_check, size = 18.dp, tint = EventsColors.Coral)
+        if (selected) LodgeItIcon(R.drawable.ic_check, size = 18.dp, tint = LodgeItColors.Coral)
     }
 }

@@ -52,11 +52,11 @@ fun ChatPhotoButton(onPicked: (String?) -> Unit, enabled: Boolean = true) {
         if (uri != null) onPicked(compressImageToBase64(context, uri, maxSide = ChatPhotos.MAX_SIDE))
     }
     Box(
-        Modifier.size(48.dp).clip(CircleShape).background(EventsColors.Tint).border(1.dp, EventsColors.TintStroke, CircleShape)
+        Modifier.size(48.dp).clip(CircleShape).background(LodgeItColors.Tint).border(1.dp, LodgeItColors.TintStroke, CircleShape)
             .clickable(enabled = enabled) { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
             .testTag("chat_photo_button"),
         contentAlignment = Alignment.Center,
-    ) { EventsIcon(R.drawable.ic_image, tint = EventsColors.Text, size = 22.dp, contentDescription = "Add a photo") }
+    ) { LodgeItIcon(R.drawable.ic_image, tint = LodgeItColors.Text, size = 22.dp, contentDescription = "Add a photo") }
 }
 
 /**
@@ -68,12 +68,12 @@ fun ChatPhotoButton(onPicked: (String?) -> Unit, enabled: Boolean = true) {
 fun PendingPhoto(base64: String, onRemove: () -> Unit, modifier: Modifier = Modifier) {
     val bitmap = remember(base64) { decodeBase64Image(base64) }
     Box(modifier.size(96.dp).testTag("chat_pending_photo")) {
-        if (bitmap != null) Image(bitmap, "Photo to send", Modifier.fillMaxSize().clip(EventsShapes.Medium), contentScale = ContentScale.Crop)
+        if (bitmap != null) Image(bitmap, "Photo to send", Modifier.fillMaxSize().clip(LodgeItShapes.Medium), contentScale = ContentScale.Crop)
         Box(
             Modifier.align(Alignment.TopEnd).padding(4.dp).size(26.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.55f))
                 .clickable(onClick = onRemove).testTag("chat_pending_photo_remove"),
             contentAlignment = Alignment.Center,
-        ) { EventsIcon(R.drawable.ic_close, tint = Color.White, size = 16.dp, contentDescription = "Remove photo") }
+        ) { LodgeItIcon(R.drawable.ic_close, tint = Color.White, size = 16.dp, contentDescription = "Remove photo") }
     }
 }
 
@@ -90,8 +90,8 @@ fun MessagePhoto(base64: String, messageId: String, onLongClick: (() -> Unit)? =
             .combinedClickable(onLongClick = onLongClick, onClick = onOpen).testTag("chat_photo_$messageId"),
     ) {
         if (bitmap != null) Image(bitmap, "Photo", Modifier.fillMaxWidth(), contentScale = ContentScale.FillWidth)
-        else Box(Modifier.size(160.dp).background(EventsColors.Tint), contentAlignment = Alignment.Center) {
-            EventsIcon(R.drawable.ic_image, tint = EventsColors.TextSecondary, size = 28.dp, contentDescription = "Photo couldn't be shown")
+        else Box(Modifier.size(160.dp).background(LodgeItColors.Tint), contentAlignment = Alignment.Center) {
+            LodgeItIcon(R.drawable.ic_image, tint = LodgeItColors.TextSecondary, size = 28.dp, contentDescription = "Photo couldn't be shown")
         }
     }
 }

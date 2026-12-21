@@ -32,7 +32,7 @@ class RateStayTest {
 
     @Test fun tappingAStar_setsThatManyStars() {
         var stars by mutableIntStateOf(0)
-        compose.setContent { EventsTheme { StarRow(stars, { stars = it }) } }
+        compose.setContent { LodgeItTheme { StarRow(stars, { stars = it }) } }
         compose.onNodeWithTag("star_4").performClick()
         assertEquals(4, stars)
     }
@@ -42,7 +42,7 @@ class RateStayTest {
         var text by mutableStateOf("")
         var sent = 0
         var later = 0
-        compose.setContent { EventsTheme { RateCard("Two Jack Lakeside", "Oct 11 – 14", stars, { stars = it }, { sent++ }, { later++ }, text, { text = it }) } }
+        compose.setContent { LodgeItTheme { RateCard("Two Jack Lakeside", "Oct 11 – 14", stars, { stars = it }, { sent++ }, { later++ }, text, { text = it }) } }
         compose.onNodeWithText("Rate Two Jack Lakeside").assertExists()
         compose.onNodeWithText("Tap a star to rate").assertExists()
         compose.onNodeWithTag("rate_submit").assertIsNotEnabled()
@@ -56,7 +56,7 @@ class RateStayTest {
 
     @Test fun theReviewBox_takesText_upToTheLimit() {
         var review by mutableStateOf("")
-        compose.setContent { EventsTheme { RateCard("Two Jack Lakeside", null, 4, {}, {}, {}, review, { review = it.take(RatingPolicy.MAX_COMMENT) }) } }
+        compose.setContent { LodgeItTheme { RateCard("Two Jack Lakeside", null, 4, {}, {}, {}, review, { review = it.take(RatingPolicy.MAX_COMMENT) }) } }
         review().performTextInput("Great views of Mount Rundle.")
         assertEquals("Great views of Mount Rundle.", review)
         compose.onNodeWithText("28 / ${RatingPolicy.MAX_COMMENT}").assertExists()
@@ -66,7 +66,7 @@ class RateStayTest {
 
     @Test fun theDialog_sendsTheStarsAndTheReview() {
         var sent: Pair<Int, String>? = null
-        compose.setContent { EventsTheme { RateDialog(null, {}, "Two Jack Lakeside") { s, c -> sent = s to c } } }
+        compose.setContent { LodgeItTheme { RateDialog(null, {}, "Two Jack Lakeside") { s, c -> sent = s to c } } }
         compose.onNodeWithTag("star_3").performClick()
         review().performTextInput("  Windy but lovely.  ")
         compose.onNodeWithTag("rate_submit").performClick()
@@ -75,19 +75,19 @@ class RateStayTest {
 
     @Test fun theDialog_startsWithTheReviewAlreadyWritten() {
         val mine = Rating("two-jack", "maya", "Maya Chen", 4, "Busy weekend.", "lot-two-jack", 0L)
-        compose.setContent { EventsTheme { RateDialog(mine, {}, "Two Jack Lakeside") { _, _ -> } } }
+        compose.setContent { LodgeItTheme { RateDialog(mine, {}, "Two Jack Lakeside") { _, _ -> } } }
         review().assert(hasText("Busy weekend."))
         compose.onNodeWithText("4 of 5 stars · tap a star to change").assertExists()
     }
 
     @Test fun starsThatOnlyShowARating_cantBeTapped_andReadAsText() {
-        compose.setContent { EventsTheme { StarRow(4, null, size = 14) } }
+        compose.setContent { LodgeItTheme { StarRow(4, null, size = 14) } }
         compose.onNodeWithContentDescription("4 of 5 stars").assertExists().assertHasNoClickAction()
         compose.onAllNodesWithTag("star_1").assertCountEquals(0)
     }
 
     @Test fun tappableStars_areAtLeast48dp_andSayWhichIsPicked() {
-        compose.setContent { EventsTheme { StarRow(2, {}, size = 14) } }
+        compose.setContent { LodgeItTheme { StarRow(2, {}, size = 14) } }
         compose.onNodeWithTag("star_1").assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
         compose.onNodeWithTag("star_2").assertIsSelected()
         compose.onNodeWithContentDescription("2 stars").assertIsSelected()

@@ -80,7 +80,7 @@ fun CreateLotteryScreen(container: AppContainer, presetCampsiteId: String?, onBa
     Column(Modifier.fillMaxSize().imePadding()) {
         BackTopBar(if (s.editing) "Edit Lottery" else "New Lottery", onBack, Modifier.statusBarsPadding())
         if (s.loading) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = EventsColors.Coral) }
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = LodgeItColors.Coral) }
             return@Column
         }
         Column(
@@ -88,18 +88,18 @@ fun CreateLotteryScreen(container: AppContainer, presetCampsiteId: String?, onBa
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             LotteryPhotoPicker(s.imageBase64, vm::setImage)
-            EventsTextField(
+            LodgeItTextField(
                 s.name, vm::setName, "Lottery name", Modifier.testTag("lottery_name"), "e.g. Summer Weekends", s.errors[Field.LOTTERY_NAME],
             )
-            Text(if (s.editing) "Campsite in this lottery" else "Campsites in this lottery", style = EventsType.LabelSmall, color = EventsColors.TextSoft)
+            Text(if (s.editing) "Campsite in this lottery" else "Campsites in this lottery", style = LodgeItType.LabelSmall, color = LodgeItColors.TextSoft)
             if (s.campsites.isEmpty()) {
-                Text("You don’t have any campsites yet. Register one first.", style = EventsType.BodySmall, color = EventsColors.TextSecondary)
+                Text("You don’t have any campsites yet. Register one first.", style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary)
             } else {
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     // A published lottery stays on its campsite, so edit mode shows only that one.
                     s.campsites.filter { !s.editing || it.id == s.selectedId }.forEach { site ->
                         val on = site.id in s.chosenIds
-                        EventsChip(
+                        LodgeItChip(
                             site.name, if (on) ChipStyle.CORAL else ChipStyle.GLASS, { if (!s.editing) vm.select(site.id) },
                             Modifier.testTag("lottery_site_${site.id}"), if (on) R.drawable.ic_check else R.drawable.ic_tent,
                         )
@@ -108,17 +108,17 @@ fun CreateLotteryScreen(container: AppContainer, presetCampsiteId: String?, onBa
                 // Figma O-LOTTERY-NEW-CAMPSITES: "Two campsites in one lottery."
                 if (!s.editing && s.chosenIds.size > 1) Text(
                     "${s.chosenIds.size} campsites in one lottery. Entrants join once for all of them, and the winners and waitlist cap below apply to each campsite.",
-                    style = EventsType.Caption, color = EventsColors.TextSecondary, modifier = Modifier.testTag("lottery_sites_note"),
+                    style = LodgeItType.Caption, color = LodgeItColors.TextSecondary, modifier = Modifier.testTag("lottery_sites_note"),
                 )
                 if (!s.editing) InviteOthersSection(s, vm)
             }
             // Editing one of several campsites in a lottery (B10).
             if (s.editing && s.siblings.isNotEmpty()) Text(
                 "Changes also apply to ${s.siblings.joinToString(" and ") { it.campsiteName }}, in the same lottery.",
-                style = EventsType.Caption, color = EventsColors.TextSecondary, modifier = Modifier.testTag("lottery_group_note"),
+                style = LodgeItType.Caption, color = LodgeItColors.TextSecondary, modifier = Modifier.testTag("lottery_group_note"),
             )
             if (s.editing && s.sharedWithOthers) Text(
-                LotteryGroups.SHARED_DATES_LOCKED, style = EventsType.Caption, color = EventsColors.Amber, modifier = Modifier.testTag("lottery_dates_locked"),
+                LotteryGroups.SHARED_DATES_LOCKED, style = LodgeItType.Caption, color = LodgeItColors.Amber, modifier = Modifier.testTag("lottery_dates_locked"),
             )
             val datesLocked = s.editing && s.sharedWithOthers
             // Figma O-LOTTERY-NEW: fields sit straight on the sky, no cards.
@@ -151,21 +151,21 @@ fun CreateLotteryScreen(container: AppContainer, presetCampsiteId: String?, onBa
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("1 week" to 7L, "2 weeks" to 14L, "1 month" to 30L).forEach { (label, nights) ->
                         // Stays start the day after the draw.
-                        EventsChip(label, ChipStyle.GLASS, { vm.setBooking(firstStayDay + 1, firstStayDay + 1 + nights) }, Modifier.testTag("preset_booking_$label"))
+                        LodgeItChip(label, ChipStyle.GLASS, { vm.setBooking(firstStayDay + 1, firstStayDay + 1 + nights) }, Modifier.testTag("preset_booking_$label"))
                     }
                 }
             }
             Text(
                 "Winners are drawn automatically when the waitlist closes, then book nights inside the booking period.",
-                style = EventsType.BodySmall, color = EventsColors.TextSecondary,
+                style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary,
             )
             // Figma O-LOTTERY-NEW / O-LOTTERY-EDIT: both numbers can be tapped up and down or typed.
             Stepper(s.winners, vm::setWinners, 1, 99, "Number of winners", supporting = "Drawn from the waitlist", typeTag = "lottery_winners_input")
-            s.errors[Field.WINNERS]?.let { Text(it, style = EventsType.Caption, color = EventsColors.Danger) }
+            s.errors[Field.WINNERS]?.let { Text(it, style = LodgeItType.Caption, color = LodgeItColors.Danger) }
             // Figma O-LOTTERY-NEW "per campsite": how many of each campsite's places a night this
             // lottery uses. Lotteries sharing nights at a campsite can't use more than it has.
             val picked = s.campsites.filter { it.id in s.chosenIds }
-            if (picked.isNotEmpty()) Text("Spots a night per campsite", style = EventsType.LabelSmall, color = EventsColors.TextSoft)
+            if (picked.isNotEmpty()) Text("Spots a night per campsite", style = LodgeItType.LabelSmall, color = LodgeItColors.TextSoft)
             picked.forEach { c ->
                 val left = s.spotsLeft(c)
                 val taken = c.maxOccupancy - left
@@ -178,7 +178,7 @@ fun CreateLotteryScreen(container: AppContainer, presetCampsiteId: String?, onBa
                     icon = R.drawable.ic_tent, typeTag = "lottery_spots_input_${c.id}",
                 )
             }
-            s.errors[Field.SPOTS]?.let { Text(it, style = EventsType.Caption, color = EventsColors.Danger, modifier = Modifier.testTag("lottery_spots_error")) }
+            s.errors[Field.SPOTS]?.let { Text(it, style = LodgeItType.Caption, color = LodgeItColors.Danger, modifier = Modifier.testTag("lottery_spots_error")) }
             // The waitlist cap is optional (US 02.04.07): 0 means anyone can join.
             Stepper(
                 s.cap ?: 0, vm::setCap, 0, MAX_WAITLIST_CAP, "Waitlist cap", Modifier.testTag("lottery_cap"),
@@ -189,8 +189,8 @@ fun CreateLotteryScreen(container: AppContainer, presetCampsiteId: String?, onBa
                 },
                 icon = R.drawable.ic_group, typeTag = "lottery_cap_input",
             )
-            s.errors[Field.CAP]?.let { Text(it, style = EventsType.Caption, color = EventsColors.Danger) }
-            if (s.message != null) Text(s.message!!, style = EventsType.BodySmall, color = EventsColors.Danger, modifier = Modifier.testTag("lottery_message"))
+            s.errors[Field.CAP]?.let { Text(it, style = LodgeItType.Caption, color = LodgeItColors.Danger) }
+            if (s.message != null) Text(s.message!!, style = LodgeItType.BodySmall, color = LodgeItColors.Danger, modifier = Modifier.testTag("lottery_message"))
         }
         ActionBar {
             PrimaryButton(
@@ -208,17 +208,17 @@ fun CreateLotteryScreen(container: AppContainer, presetCampsiteId: String?, onBa
  */
 @Composable
 private fun InviteOthersSection(s: CreateLotteryState, vm: CreateLotteryViewModel) {
-    EventsTextField(
+    LodgeItTextField(
         s.inviteQuery, vm::setInviteQuery, "Invite other owners' campsites (optional)", Modifier.testTag("lottery_invite_search"),
         placeholder = "Search by campsite, place or owner", leadingIcon = R.drawable.ic_search,
     )
     val invited = s.inviteIds.mapNotNull { id -> s.others.firstOrNull { it.id == id } }
     val found = (invited + LotteryInvites.searchOthers(s.others, s.ownerId, s.inviteQuery)).distinctBy { it.id }
-    if (s.inviteQuery.isNotBlank() && found.isEmpty()) Text("No other owners' campsites match.", style = EventsType.Caption, color = EventsColors.TextSecondary)
+    if (s.inviteQuery.isNotBlank() && found.isEmpty()) Text("No other owners' campsites match.", style = LodgeItType.Caption, color = LodgeItColors.TextSecondary)
     if (found.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         found.forEach { site ->
             val on = site.id in s.inviteIds
-            EventsChip(
+            LodgeItChip(
                 "${site.name} · ${site.ownerName.ifBlank { "Owner" }}", if (on) ChipStyle.CORAL else ChipStyle.GLASS, { vm.toggleInvite(site.id) },
                 Modifier.testTag("lottery_invite_${site.id}"), if (on) R.drawable.ic_check else R.drawable.ic_group,
             )
@@ -226,7 +226,7 @@ private fun InviteOthersSection(s: CreateLotteryState, vm: CreateLotteryViewMode
     }
     if (s.inviteIds.isNotEmpty()) Text(
         "${s.inviteIds.size} owner invitation${if (s.inviteIds.size == 1) "" else "s"} will be sent. Each campsite joins this lottery when its owner accepts, with the same dates, winners and cap, and its owner runs its draw.",
-        style = EventsType.Caption, color = EventsColors.TextSecondary, modifier = Modifier.testTag("lottery_invite_note"),
+        style = LodgeItType.Caption, color = LodgeItColors.TextSecondary, modifier = Modifier.testTag("lottery_invite_note"),
     )
 }
 
@@ -505,8 +505,8 @@ private fun LotteryPhotoPicker(imageBase64: String?, onChange: (String?) -> Unit
     }
     val preview = remember(imageBase64) { decodeBase64Image(imageBase64) }
     Box(
-        Modifier.fillMaxWidth().height(104.dp).clip(EventsShapes.Large).background(EventsColors.Surface)
-            .border(1.dp, Color(0x1AFFFFFF), EventsShapes.Large)
+        Modifier.fillMaxWidth().height(104.dp).clip(LodgeItShapes.Large).background(LodgeItColors.Surface)
+            .border(1.dp, Color(0x1AFFFFFF), LodgeItShapes.Large)
             .clickable { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }.testTag("lottery_photo"),
         contentAlignment = Alignment.Center,
     ) {
@@ -514,12 +514,12 @@ private fun LotteryPhotoPicker(imageBase64: String?, onChange: (String?) -> Unit
             Image(preview, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         } else {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { EventsIcon(R.drawable.ic_upload, size = 20.dp, tint = EventsColors.OnPrimaryContainer) }
-                Text("Add a lottery photo", style = EventsType.BodyStrong, color = EventsColors.Primary)
-                Text("Optional · shows the campsite photo if left empty", style = EventsType.Caption, color = EventsColors.TextSecondary)
+                Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { LodgeItIcon(R.drawable.ic_upload, size = 20.dp, tint = LodgeItColors.OnPrimaryContainer) }
+                Text("Add a lottery photo", style = LodgeItType.BodyStrong, color = LodgeItColors.Primary)
+                Text("Optional · shows the campsite photo if left empty", style = LodgeItType.Caption, color = LodgeItColors.TextSecondary)
             }
         }
     }
-    if (imageBase64 != null) TextLinkButton("Remove photo", { onChange(null) }, color = EventsColors.Danger)
-    if (photoError) Text("Couldn’t read that photo. Try another one.", style = EventsType.Caption, color = EventsColors.Danger)
+    if (imageBase64 != null) TextLinkButton("Remove photo", { onChange(null) }, color = LodgeItColors.Danger)
+    if (photoError) Text("Couldn’t read that photo. Try another one.", style = LodgeItType.Caption, color = LodgeItColors.Danger)
 }

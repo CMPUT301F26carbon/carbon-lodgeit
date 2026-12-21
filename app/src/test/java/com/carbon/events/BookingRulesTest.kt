@@ -114,7 +114,7 @@ class BookingRulesTest {
     }
 
     @Test fun theStore_refusesALotteryThatOverfillsTheCampsite_andAnEditIntoOne() = kotlinx.coroutines.runBlocking {
-        val store = InMemoryEventsStore()
+        val store = InMemoryLodgeItStore()
         val siteId = store.createCampsite(TestData.campsite()) // 6 places a night
         val nov = nov.copy(campsiteId = siteId)
         val first = store.createLottery(nov)
