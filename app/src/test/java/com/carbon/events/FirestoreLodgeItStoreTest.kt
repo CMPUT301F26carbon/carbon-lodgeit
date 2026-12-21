@@ -50,7 +50,7 @@ class FirestoreLodgeItStoreFirestorePersistenceTest {
 
     @Before fun setUp() {
         assumeTrue("Local Firebase services are not configured", System.getenv("FIRESTORE_EMULATOR") != null && System.getenv("AUTH_EMULATOR") != null)
-        val options = FirebaseOptions.Builder().setProjectId("demo-carbon-lodgeit").setApplicationId("1:1:android:1").setApiKey("emulator-only").build()
+        val options = FirebaseOptions.Builder().setProjectId("demo-carbon-events").setApplicationId("1:1:android:1").setApiKey("emulator-only").build()
         val app = FirebaseApp.initializeApp(ApplicationProvider.getApplicationContext(), options, "store-${UUID.randomUUID()}")
         val db = FirebaseFirestore.getInstance(app)
         val (host, port) = requireNotNull(System.getenv("FIRESTORE_EMULATOR")).split(":")

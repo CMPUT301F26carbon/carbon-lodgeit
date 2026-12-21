@@ -54,7 +54,7 @@ class AdminRemovalFirestorePersistenceTest {
         lateinit var id: String
         val email = "${name.lowercase().replace(" ", "")}-$tag@example.com"
         init {
-            val o = FirebaseOptions.Builder().setProjectId("demo-carbon-lodgeit").setApplicationId("1:1:android:1").setApiKey("emulator-only").build()
+            val o = FirebaseOptions.Builder().setProjectId("demo-carbon-events").setApplicationId("1:1:android:1").setApiKey("emulator-only").build()
             val app = FirebaseApp.initializeApp(ApplicationProvider.getApplicationContext(), o, "flow-${UUID.randomUUID()}")
             db = FirebaseFirestore.getInstance(app)
             val (h, p) = System.getenv("FIRESTORE_EMULATOR")!!.split(":"); db.useEmulator(h, p.toInt())
@@ -72,10 +72,10 @@ class AdminRemovalFirestorePersistenceTest {
 
     private fun bypassPatch(path: String, json: String) {
         val (h, p) = System.getenv("FIRESTORE_EMULATOR")!!.split(":")
-        val name = "projects/demo-carbon-lodgeit/databases/(default)/documents/$path"
+        val name = "projects/demo-carbon-events/databases/(default)/documents/$path"
         val fields = json.substringAfter("\"fields\":").removeSuffix("}")
         val body = """{"writes":[{"update":{"name":"$name","fields":$fields},"updateMask":{"fieldPaths":["isAdmin"]}}]}"""
-        val c = URL("http://$h:$p/v1/projects/demo-carbon-lodgeit/databases/(default)/documents:commit").openConnection(java.net.Proxy.NO_PROXY) as HttpURLConnection
+        val c = URL("http://$h:$p/v1/projects/demo-carbon-events/databases/(default)/documents:commit").openConnection(java.net.Proxy.NO_PROXY) as HttpURLConnection
         c.requestMethod = "POST"; c.setRequestProperty("Authorization", "Bearer owner"); c.setRequestProperty("Content-Type", "application/json"); c.doOutput = true
         c.outputStream.use { it.write(body.toByteArray()) }
         check(c.responseCode == 200) { "bypass ${c.responseCode} ${c.errorStream?.bufferedReader()?.readText()}" }

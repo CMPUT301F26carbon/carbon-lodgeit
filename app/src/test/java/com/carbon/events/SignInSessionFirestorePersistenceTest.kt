@@ -60,7 +60,7 @@ class SignInSessionFirestorePersistenceTest {
         val store: FirestoreLodgeItStore
 
         init {
-            val options = FirebaseOptions.Builder().setProjectId("demo-carbon-lodgeit")
+            val options = FirebaseOptions.Builder().setProjectId("demo-carbon-events")
                 .setApplicationId("1:1:android:1").setApiKey("emulator-only").build()
             val app = FirebaseApp.initializeApp(ApplicationProvider.getApplicationContext(), options, "session-${UUID.randomUUID()}")
             db = FirebaseFirestore.getInstance(app)
