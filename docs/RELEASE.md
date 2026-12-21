@@ -1,6 +1,6 @@
 # Releasing
 
-How to build a version of LodgeIt to install on phones or hand in.
+How to build a version of Events to install on phones or hand in.
 
 ## 1. Before you build
 - [ ] `master` is green: the unit, UI and Firestore workflows all pass.
@@ -41,6 +41,6 @@ Or copy the APK to the phone and open it (allow installing from unknown sources 
 ## 6. Tag it
 After the release pull request merges, tag the merge commit:
 ```bash
-git tag -a v1.1 -m "LodgeIt 1.1"
+git tag -a v1.1 -m "Events 1.1"
 git push origin v1.1
 ```

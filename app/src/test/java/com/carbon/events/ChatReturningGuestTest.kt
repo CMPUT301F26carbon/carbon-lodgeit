@@ -51,11 +51,11 @@ class ChatReturningGuestTest {
     /** The conversation, last tied to May by the owner's notice to May's waitlist. */
     private val chat = Chat(Chat.idFor(site.id, "maya"), site.id, site.name, site.ownerId, "Parks Lodge", "maya", "Maya Chen", lotteryKey = Paths.keyOf(may.id))
 
-    private lateinit var store: InMemoryLodgeItStore
+    private lateinit var store: InMemoryEventsStore
 
     @Before fun setUp() {
         Dispatchers.setMain(dispatcher)
-        store = InMemoryLodgeItStore(LodgeItSnapshot(
+        store = InMemoryEventsStore(EventsSnapshot(
             campsites = mapOf(site.id to site), lotteries = mapOf(may.id to may, october.id to october),
             entries = listOf(lostMay, wonOctober), chats = mapOf(chat.id to chat),
         ))
@@ -95,7 +95,7 @@ class ChatReturningGuestTest {
     }
 
     @Test fun someoneWhoNeverWonThere_stillOnlyReadsNotices() = runTest(dispatcher) {
-        store = InMemoryLodgeItStore(LodgeItSnapshot(campsites = mapOf(site.id to site), lotteries = mapOf(may.id to may), entries = listOf(lostMay), chats = mapOf(chat.id to chat)))
+        store = InMemoryEventsStore(EventsSnapshot(campsites = mapOf(site.id to site), lotteries = mapOf(may.id to may), entries = listOf(lostMay), chats = mapOf(chat.id to chat)))
         val vm = track(ChatViewModel(AppContainer.inMemory("maya", FixedClock(now), store), chat))
         observe(vm.state)
         assertFalse(vm.state.value.canSend!!)

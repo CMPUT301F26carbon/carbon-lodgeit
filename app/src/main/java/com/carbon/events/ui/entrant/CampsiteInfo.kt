@@ -39,10 +39,10 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun CampsiteAbout(site: Campsite) {
     Column(Modifier.fillMaxWidth().testTag("details_about"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (site.description.isNotBlank()) Text(site.description, style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary)
+        if (site.description.isNotBlank()) Text(site.description, style = EventsType.BodySmall, color = EventsColors.TextSecondary)
         if (site.amenities.isNotBlank()) Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("details_amenities")) {
-            Text("Amenities", style = LodgeItType.BodySmallStrong, color = LodgeItColors.Text)
-            Text(site.amenities, style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary)
+            Text("Amenities", style = EventsType.BodySmallStrong, color = EventsColors.Text)
+            Text(site.amenities, style = EventsType.BodySmall, color = EventsColors.TextSecondary)
         }
         if (site.tags.isNotEmpty()) FlowRow(
             Modifier.testTag("details_tags"), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -59,16 +59,16 @@ fun CampsiteAbout(site: Campsite) {
  */
 @Composable
 fun StayInfoCard(site: Campsite, lottery: Lottery?) {
-    DuskCard(Modifier.fillMaxWidth().testTag("details_stay"), color = LodgeItColors.SurfaceSoft, spacing = 8.dp) {
-        Text("Availability", style = LodgeItType.BodyStrong, color = LodgeItColors.Text)
+    DuskCard(Modifier.fillMaxWidth().testTag("details_stay"), color = EventsColors.SurfaceSoft, spacing = 8.dp) {
+        Text("Availability", style = EventsType.BodyStrong, color = EventsColors.Text)
         DetailRow(
             R.drawable.ic_calendar, "Stays",
             lottery?.takeIf { it.hasBookingPeriod }?.let { formatStay(it.bookingStartDay!!, it.bookingEndDay!!).substringBefore(" ·") } ?: "Set with the next lottery",
-            labelColor = LodgeItColors.TextSecondary,
+            labelColor = EventsColors.TextSecondary,
         )
-        DetailRow(R.drawable.ic_clock, "Nights per stay", if (site.minNights == site.maxNights) "${site.minNights}" else "${site.minNights} – ${site.maxNights}", labelColor = LodgeItColors.TextSecondary)
-        DetailRow(R.drawable.ic_event_check, "Check-in · out", "${site.checkInTime} · ${site.checkOutTime}", labelColor = LodgeItColors.TextSecondary)
-        DetailRow(R.drawable.ic_money, "Price", "$${site.pricePerNight} per night", labelColor = LodgeItColors.TextSecondary)
+        DetailRow(R.drawable.ic_clock, "Nights per stay", if (site.minNights == site.maxNights) "${site.minNights}" else "${site.minNights} – ${site.maxNights}", labelColor = EventsColors.TextSecondary)
+        DetailRow(R.drawable.ic_event_check, "Check-in · out", "${site.checkInTime} · ${site.checkOutTime}", labelColor = EventsColors.TextSecondary)
+        DetailRow(R.drawable.ic_money, "Price", "$${site.pricePerNight} per night", labelColor = EventsColors.TextSecondary)
     }
 }
 
@@ -79,20 +79,20 @@ fun StayInfoCard(site: Campsite, lottery: Lottery?) {
  */
 @Composable
 fun RulesAndPolicy(site: Campsite) {
-    DuskCard(Modifier.fillMaxWidth().testTag("details_rules"), color = LodgeItColors.SurfaceSoft, spacing = 8.dp) {
-        Text("Rules", style = LodgeItType.BodyStrong, color = LodgeItColors.Text)
+    DuskCard(Modifier.fillMaxWidth().testTag("details_rules"), color = EventsColors.SurfaceSoft, spacing = 8.dp) {
+        Text("Rules", style = EventsType.BodyStrong, color = EventsColors.Text)
         rulesList(site.rules.ifBlank { DEFAULT_RULES }, site).forEach { rule ->
             Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(Modifier.size(18.dp).clip(RoundedCornerShape(5.dp)).background(LodgeItColors.GreenContainer), contentAlignment = Alignment.Center) {
-                    LodgeItIcon(R.drawable.ic_check, size = 12.dp, tint = LodgeItColors.Green)
+                Box(Modifier.size(18.dp).clip(RoundedCornerShape(5.dp)).background(EventsColors.GreenContainer), contentAlignment = Alignment.Center) {
+                    EventsIcon(R.drawable.ic_check, size = 12.dp, tint = EventsColors.Green)
                 }
-                Text(rule, style = LodgeItType.BodySmall, color = LodgeItColors.Text)
+                Text(rule, style = EventsType.BodySmall, color = EventsColors.Text)
             }
         }
     }
-    DuskCard(Modifier.fillMaxWidth().testTag("details_policy"), color = LodgeItColors.SurfaceSoft, spacing = 6.dp) {
-        Text("Cancellation · ${site.cancellation.label}", style = LodgeItType.BodyStrong, color = LodgeItColors.Text)
-        Text("${site.cancellation.summary} $CANCELLATION_POLICY", style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary)
+    DuskCard(Modifier.fillMaxWidth().testTag("details_policy"), color = EventsColors.SurfaceSoft, spacing = 6.dp) {
+        Text("Cancellation · ${site.cancellation.label}", style = EventsType.BodyStrong, color = EventsColors.Text)
+        Text("${site.cancellation.summary} $CANCELLATION_POLICY", style = EventsType.BodySmall, color = EventsColors.TextSecondary)
     }
 }
 
@@ -104,8 +104,8 @@ fun RulesAndPolicy(site: Campsite) {
 @Composable
 fun ReportLink(onReport: () -> Unit) {
     Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-        LodgeItIcon(R.drawable.ic_warning, tint = LodgeItColors.TextSecondary, size = 16.dp)
-        TextLinkButton("Report this campsite", onReport, Modifier.testTag("details_report"), color = LodgeItColors.TextSecondary)
+        EventsIcon(R.drawable.ic_warning, tint = EventsColors.TextSecondary, size = 16.dp)
+        TextLinkButton("Report this campsite", onReport, Modifier.testTag("details_report"), color = EventsColors.TextSecondary)
     }
 }
 
@@ -124,16 +124,16 @@ internal fun shortRange(from: Long, until: Long): String {
  */
 @Composable
 fun NotifyMeCard(on: Boolean, onToggle: () -> Unit) {
-    DuskCard(Modifier.fillMaxWidth().testTag("details_follow"), padding = PaddingValues(horizontal = 14.dp, vertical = 12.dp), color = LodgeItColors.PrimaryContainer, shape = RoundedCornerShape(16.dp)) {
+    DuskCard(Modifier.fillMaxWidth().testTag("details_follow"), padding = PaddingValues(horizontal = 14.dp, vertical = 12.dp), color = EventsColors.PrimaryContainer, shape = RoundedCornerShape(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             IconTile(R.drawable.ic_bell)
             Column(Modifier.weight(1f)) {
-                Text("Notify me", style = LodgeItType.BodyStrong, color = LodgeItColors.Text)
-                Text(if (on) "We'll tell you when a lottery opens here." else "Get a notification when a lottery opens.", style = LodgeItType.BodySmall, color = LodgeItColors.OnPrimaryContainer)
+                Text("Notify me", style = EventsType.BodyStrong, color = EventsColors.Text)
+                Text(if (on) "We'll tell you when a lottery opens here." else "Get a notification when a lottery opens.", style = EventsType.BodySmall, color = EventsColors.OnPrimaryContainer)
             }
             androidx.compose.material3.Switch(
                 on, { onToggle() }, Modifier.testTag("details_follow_switch"),
-                colors = androidx.compose.material3.SwitchDefaults.colors(checkedThumbColor = LodgeItColors.OnPrimary, checkedTrackColor = LodgeItColors.Primary),
+                colors = androidx.compose.material3.SwitchDefaults.colors(checkedThumbColor = EventsColors.OnPrimary, checkedTrackColor = EventsColors.Primary),
             )
         }
     }

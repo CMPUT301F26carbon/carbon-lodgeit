@@ -26,7 +26,7 @@ class CancellationNoticeTest {
     private val lot = TestData.lottery().copy(status = LotteryStatus.DRAWN, bookingStartDay = today + 2, bookingEndDay = today + 20)
     private val maya = WaitlistEntry(lot.id, "maya", "Maya Chen", now, EntryStatus.WON, today + 4, today + 6, now, lot.campsiteId, lot.campsiteName, lot.ownerId, 2, true)
     private val liam = WaitlistEntry(lot.id, "liam", "Liam Okafor", now, EntryStatus.WON, campsiteId = lot.campsiteId, campsiteName = lot.campsiteName, ownerId = lot.ownerId)
-    private val store = InMemoryLodgeItStore(LodgeItSnapshot(lotteries = mapOf(lot.id to lot), entries = listOf(maya, liam)))
+    private val store = InMemoryEventsStore(EventsSnapshot(lotteries = mapOf(lot.id to lot), entries = listOf(maya, liam)))
 
     private fun noticesFor(id: String) = store.snapshot.notifications.filter { it.recipientId == id }
 
@@ -72,7 +72,7 @@ class CancellationNoticeTest {
 
     @Test fun theStore_judgesTheChargeByTheCampsitesPolicy() = runTest {
         val site = TestData.campsite().copy(id = lot.campsiteId, cancellation = CancellationPolicy.STRICT, pricePerNight = 42)
-        val withSite = InMemoryLodgeItStore(LodgeItSnapshot(campsites = mapOf(site.id to site), lotteries = mapOf(lot.id to lot), entries = listOf(maya, liam)))
+        val withSite = InMemoryEventsStore(EventsSnapshot(campsites = mapOf(site.id to site), lotteries = mapOf(lot.id to lot), entries = listOf(maya, liam)))
         withSite.giveUpSpot(lot.id, "maya", now)
         assertTrue(withSite.snapshot.notifications.single { it.recipientId == "maya" }.body.contains("the first night ($42) isn't refunded"))
     }

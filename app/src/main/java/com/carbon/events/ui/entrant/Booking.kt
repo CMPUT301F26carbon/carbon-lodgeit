@@ -259,7 +259,7 @@ private fun BookDatesContent(
     var showRules by rememberSaveable { mutableStateOf(false) }
     val lot = s.lottery
     val site = s.campsite
-    if (s.loading) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = LodgeItColors.Coral) }; return }
+    if (s.loading) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = EventsColors.Coral) }; return }
     val entry = s.entry
     if (lot == null || entry == null || entry.status != EntryStatus.WON) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
@@ -282,32 +282,32 @@ private fun BookDatesContent(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Box(
-                    Modifier.offset(y = (-30).dp).size(60.dp).clip(CircleShape).background(LodgeItColors.Surface).padding(4.dp)
-                        .clip(CircleShape).background(LodgeItColors.PrimaryContainer),
+                    Modifier.offset(y = (-30).dp).size(60.dp).clip(CircleShape).background(EventsColors.Surface).padding(4.dp)
+                        .clip(CircleShape).background(EventsColors.PrimaryContainer),
                     contentAlignment = Alignment.Center,
-                ) { LodgeItIcon(R.drawable.ic_trophy, tint = LodgeItColors.Amber, size = 28.dp) }
+                ) { EventsIcon(R.drawable.ic_trophy, tint = EventsColors.Amber, size = 28.dp) }
                 Column(Modifier.offset(y = (-26).dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     StatusTag("Lottery won", TagTone.GREEN)
                     val severalSites = s.wonSites.size > 1
                     Text(
                         if (severalSites) "You Won ${s.wonSites.size} Sites!" else "You Won ${lot.campsiteName}!",
-                        style = LodgeItType.Headline, color = LodgeItColors.Text, modifier = Modifier.testTag("book_title"),
+                        style = EventsType.Headline, color = EventsColors.Text, modifier = Modifier.testTag("book_title"),
                     )
                     Text(
                         if (severalSites) "Choose a site, then your dates${lot.bookingEndDay?.let { " between ${formatStay(lot.bookingStartDay!!, it).substringBefore(" ·")}" } ?: ""}. The other site${if (s.wonSites.size > 2) "s go" else " goes"} to the next person on the waitlist."
                         else "Choose your dates${lot.bookingEndDay?.let { " between ${formatStay(lot.bookingStartDay!!, it).substringBefore(" ·")}" } ?: ""}. If none work, decline and your spot goes to the next person on the waitlist.",
-                        style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary,
+                        style = EventsType.BodySmall, color = EventsColors.TextSecondary,
                     )
                     LotteryDrawer.replyDeadline(lot, entry)?.let { by ->
-                        MetaItem(R.drawable.ic_clock, "Book by ${formatDayTime(by)}, or the spot goes to the next person", LodgeItColors.Coral, Modifier.testTag("book_deadline"))
+                        MetaItem(R.drawable.ic_clock, "Book by ${formatDayTime(by)}, or the spot goes to the next person", EventsColors.Coral, Modifier.testTag("book_deadline"))
                     }
                     if (severalSites) {
                         // Figma E-WON-PICK "Choose your site".
-                        Text("Choose your site", style = LodgeItType.LabelSmall, color = LodgeItColors.TextSoft)
+                        Text("Choose your site", style = EventsType.LabelSmall, color = EventsColors.TextSoft)
                         Row(Modifier.horizontalScroll(rememberScrollState()).testTag("site_choices"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             s.wonSites.forEach { won ->
                                 val on = won.id == lot.id
-                                LodgeItChip(
+                                EventsChip(
                                     won.campsiteName, if (on) ChipStyle.CORAL else ChipStyle.GLASS, { if (!on) onChooseSite(won.id) },
                                     Modifier.testTag("site_choice_${won.campsiteId}"), if (on) R.drawable.ic_check else R.drawable.ic_tent,
                                 )
@@ -326,15 +326,15 @@ private fun BookDatesContent(
                         val outDay = s.checkOut
                         if (inDay != null && outDay != null && site != null) {
                             val price = StayPrice(outDay - inDay, site.pricePerNight)
-                            MetaItem(R.drawable.ic_money, "$${price.perNight} × ${price.nights} night${if (price.nights == 1L) "" else "s"} + GST = $${price.total} · pay at check-in", LodgeItColors.TextSecondary)
+                            MetaItem(R.drawable.ic_money, "$${price.perNight} × ${price.nights} night${if (price.nights == 1L) "" else "s"} + GST = $${price.total} · pay at check-in", EventsColors.TextSecondary)
                         }
                         Row(Modifier.fillMaxWidth().clickable { vm.onAgreed(!s.agreed) }.testTag("book_agree"), verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(s.agreed, vm::onAgreed, colors = CheckboxDefaults.colors(checkedColor = LodgeItColors.Primary, uncheckedColor = LodgeItColors.TextSecondary, checkmarkColor = LodgeItColors.OnPrimary))
-                            Text("I've read the campground ", style = LodgeItType.BodySmall, color = LodgeItColors.Text)
-                            Text("rules & policies", style = LodgeItType.BodySmall, color = LodgeItColors.Coral, modifier = Modifier.clickable { showRules = true }.testTag("book_rules"))
+                            Checkbox(s.agreed, vm::onAgreed, colors = CheckboxDefaults.colors(checkedColor = EventsColors.Primary, uncheckedColor = EventsColors.TextSecondary, checkmarkColor = EventsColors.OnPrimary))
+                            Text("I've read the campground ", style = EventsType.BodySmall, color = EventsColors.Text)
+                            Text("rules & policies", style = EventsType.BodySmall, color = EventsColors.Coral, modifier = Modifier.clickable { showRules = true }.testTag("book_rules"))
                         }
                     }
-                    s.message?.let { Text(it, style = LodgeItType.BodySmall, color = LodgeItColors.Danger, modifier = Modifier.testTag("book_error")) }
+                    s.message?.let { Text(it, style = EventsType.BodySmall, color = EventsColors.Danger, modifier = Modifier.testTag("book_error")) }
                 }
             }
         }
@@ -360,7 +360,7 @@ private fun BookDatesContent(
 private fun RulesSheet(campsiteName: String, site: Campsite?, agreed: Boolean, onAgreed: (Boolean) -> Unit, onDismiss: () -> Unit) {
     var ticked by remember { mutableStateOf(agreed) }
     Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
-        Box(Modifier.fillMaxSize().background(LodgeItColors.SkyTop.copy(alpha = 0.55f)).clickable(onClick = onDismiss), contentAlignment = Alignment.BottomCenter) {
+        Box(Modifier.fillMaxSize().background(EventsColors.SkyTop.copy(alpha = 0.55f)).clickable(onClick = onDismiss), contentAlignment = Alignment.BottomCenter) {
             RulesCard(campsiteName, site, ticked, { ticked = it }) { onAgreed(ticked); onDismiss() }
         }
     }
@@ -375,29 +375,29 @@ private fun RulesSheet(campsiteName: String, site: Campsite?, agreed: Boolean, o
 fun RulesCard(campsiteName: String, site: Campsite?, ticked: Boolean, onTick: (Boolean) -> Unit, onGotIt: () -> Unit) {
     Column(
         Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-            .background(LodgeItColors.Surface).clickable(enabled = false) {}.navigationBarsPadding().padding(PageMargin).testTag("rules_sheet"),
+            .background(EventsColors.Surface).clickable(enabled = false) {}.navigationBarsPadding().padding(PageMargin).testTag("rules_sheet"),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(campsiteName, style = LodgeItType.Title, color = LodgeItColors.Text)
-        Text("Campsite rules & cancellation policy", style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary)
-        DuskCard(Modifier.fillMaxWidth(), color = LodgeItColors.SurfaceSoft, spacing = 8.dp) {
-            Text("Rules", style = LodgeItType.BodyStrong, color = LodgeItColors.Text)
+        Text(campsiteName, style = EventsType.Title, color = EventsColors.Text)
+        Text("Campsite rules & cancellation policy", style = EventsType.BodySmall, color = EventsColors.TextSecondary)
+        DuskCard(Modifier.fillMaxWidth(), color = EventsColors.SurfaceSoft, spacing = 8.dp) {
+            Text("Rules", style = EventsType.BodyStrong, color = EventsColors.Text)
             rulesList(site?.rules?.ifBlank { null } ?: DEFAULT_RULES, site).forEach { rule ->
                 Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.size(18.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(5.dp)).background(LodgeItColors.GreenContainer), contentAlignment = Alignment.Center) {
-                        LodgeItIcon(R.drawable.ic_check, size = 12.dp, tint = LodgeItColors.Green)
+                    Box(Modifier.size(18.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(5.dp)).background(EventsColors.GreenContainer), contentAlignment = Alignment.Center) {
+                        EventsIcon(R.drawable.ic_check, size = 12.dp, tint = EventsColors.Green)
                     }
-                    Text(rule, style = LodgeItType.BodySmall, color = LodgeItColors.Text)
+                    Text(rule, style = EventsType.BodySmall, color = EventsColors.Text)
                 }
             }
         }
-        DuskCard(Modifier.fillMaxWidth(), color = LodgeItColors.SurfaceSoft, spacing = 6.dp) {
-            Text("Cancellation", style = LodgeItType.BodyStrong, color = LodgeItColors.Text)
-            Text("${(site?.cancellation ?: CancellationPolicy.FLEXIBLE).summary} $CANCELLATION_POLICY", style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary)
+        DuskCard(Modifier.fillMaxWidth(), color = EventsColors.SurfaceSoft, spacing = 6.dp) {
+            Text("Cancellation", style = EventsType.BodyStrong, color = EventsColors.Text)
+            Text("${(site?.cancellation ?: CancellationPolicy.FLEXIBLE).summary} $CANCELLATION_POLICY", style = EventsType.BodySmall, color = EventsColors.TextSecondary)
         }
         Row(Modifier.fillMaxWidth().clickable { onTick(!ticked) }.testTag("rules_tick"), verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(ticked, onTick, colors = CheckboxDefaults.colors(checkedColor = LodgeItColors.Primary, uncheckedColor = LodgeItColors.TextSecondary, checkmarkColor = LodgeItColors.OnPrimary))
-            Text("I've read the rules and cancellation policy", style = LodgeItType.BodySmall, color = LodgeItColors.Text)
+            Checkbox(ticked, onTick, colors = CheckboxDefaults.colors(checkedColor = EventsColors.Primary, uncheckedColor = EventsColors.TextSecondary, checkmarkColor = EventsColors.OnPrimary))
+            Text("I've read the rules and cancellation policy", style = EventsType.BodySmall, color = EventsColors.Text)
         }
         PrimaryButton("Got it", onGotIt, Modifier.fillMaxWidth().testTag("rules_got_it"))
     }
@@ -431,29 +431,29 @@ private fun ConfirmedContent(lot: Lottery, site: Campsite?, entry: WaitlistEntry
             Modifier.weight(1f).verticalScroll(rememberScrollState()).statusBarsPadding().padding(horizontal = PageMargin).padding(top = 24.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp), horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Box(Modifier.size(64.dp).clip(CircleShape).background(LodgeItColors.GreenContainer), contentAlignment = Alignment.Center) {
-                LodgeItIcon(R.drawable.ic_check, tint = LodgeItColors.Green, size = 32.dp)
+            Box(Modifier.size(64.dp).clip(CircleShape).background(EventsColors.GreenContainer), contentAlignment = Alignment.Center) {
+                EventsIcon(R.drawable.ic_check, tint = EventsColors.Green, size = 32.dp)
             }
-            Text("You're Booked!", style = LodgeItType.Headline, color = LodgeItColors.Text, modifier = Modifier.testTag("book_done"))
+            Text("You're Booked!", style = EventsType.Headline, color = EventsColors.Text, modifier = Modifier.testTag("book_done"))
             val paid = site?.let { StayPrice(entry.checkOutDay!! - entry.checkInDay!!, it.pricePerNight).total }
             Text(
                 "Payment successful · ${paid?.let { "$$it " } ?: ""}paid with CarbonPay. Your confirmation is in Bookings.",
-                style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                style = EventsType.BodySmall, color = EventsColors.TextSecondary, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             )
             DuskCard(Modifier.fillMaxWidth(), padding = PaddingValues(0.dp)) {
                 Box(Modifier.fillMaxWidth().height(110.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))) {
                     CampsiteImage(lot.campsiteId, lot.imageBase64 ?: site?.imageBase64)
                 }
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(lot.campsiteName, style = LodgeItType.BodyStrong, color = LodgeItColors.Text)
+                    Text(lot.campsiteName, style = EventsType.BodyStrong, color = EventsColors.Text)
                     SummaryRow("Dates", formatStay(entry.checkInDay!!, entry.checkOutDay!!).substringBefore(" ·"))
                     SummaryRow("Guests", "${entry.guests ?: 1}")
                     if (site != null) {
                         val price = StayPrice(entry.checkOutDay - entry.checkInDay, site.pricePerNight)
                         SummaryRow("Paid", "$${price.perNight} × ${price.nights} nights + GST = $${price.total}")
                     }
-                    SummaryRow("Free cancellation", "Until ${formatDayNum((site?.cancellation ?: CancellationPolicy.FLEXIBLE).freeUntil(entry.checkInDay))}", valueColor = LodgeItColors.Green)
-                    SummaryRow("Code", code, valueColor = LodgeItColors.Coral)
+                    SummaryRow("Free cancellation", "Until ${formatDayNum((site?.cancellation ?: CancellationPolicy.FLEXIBLE).freeUntil(entry.checkInDay))}", valueColor = EventsColors.Green)
+                    SummaryRow("Code", code, valueColor = EventsColors.Coral)
                 }
             }
             entry.toReservation()?.let { r ->
@@ -468,10 +468,10 @@ private fun ConfirmedContent(lot: Lottery, site: Campsite?, entry: WaitlistEntry
 }
 
 @Composable
-internal fun SummaryRow(label: String, value: String, valueColor: androidx.compose.ui.graphics.Color = LodgeItColors.Text) {
+internal fun SummaryRow(label: String, value: String, valueColor: androidx.compose.ui.graphics.Color = EventsColors.Text) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary, modifier = Modifier.weight(1f))
-        Text(value, style = LodgeItType.BodyStrong, color = valueColor)
+        Text(label, style = EventsType.BodySmall, color = EventsColors.TextSecondary, modifier = Modifier.weight(1f))
+        Text(value, style = EventsType.BodyStrong, color = valueColor)
     }
 }
 
@@ -487,8 +487,8 @@ fun PriceCard(price: StayPrice) {
         DetailRow(R.drawable.ic_info, "GST (5%)", "$${price.tax}")
         CardDivider()
         Row(Modifier.fillMaxWidth()) {
-            Text("Total at check-in", style = LodgeItType.BodyStrong, color = LodgeItColors.Text, modifier = Modifier.weight(1f))
-            Text("$${price.total}", style = LodgeItType.BodyStrong, color = LodgeItColors.Text)
+            Text("Total at check-in", style = EventsType.BodyStrong, color = EventsColors.Text, modifier = Modifier.weight(1f))
+            Text("$${price.total}", style = EventsType.BodyStrong, color = EventsColors.Text)
         }
     }
 }

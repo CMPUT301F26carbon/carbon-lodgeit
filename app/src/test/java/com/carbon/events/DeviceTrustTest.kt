@@ -32,13 +32,13 @@ import org.junit.Test
 class DeviceTrustTest {
     private val dispatcher = UnconfinedTestDispatcher()
     private val models = ViewModelStore()
-    private lateinit var store: InMemoryLodgeItStore
+    private lateinit var store: InMemoryEventsStore
     private lateinit var auth: InMemoryAuth
     private lateinit var container: AppContainer
 
     @Before fun setUp() {
         Dispatchers.setMain(dispatcher)
-        store = InMemoryLodgeItStore()
+        store = InMemoryEventsStore()
         auth = InMemoryAuth(null)
         container = AppContainer.inMemory("phone", FixedClock(TestData.NOW), store, auth)
     }

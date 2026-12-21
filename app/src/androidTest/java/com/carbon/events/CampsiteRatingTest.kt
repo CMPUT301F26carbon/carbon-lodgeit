@@ -36,7 +36,7 @@ class CampsiteRatingTest {
     )
     @get:Rule(order = 1) val compose = createComposeRule()
     private val clock = FixedClock(NOW)
-    private val store = InMemoryLodgeItStore(SampleData.snapshot(NOW))
+    private val store = InMemoryEventsStore(SampleData.snapshot(NOW))
 
     /** A winner whose stay at Johnston Canyon has ended. */
     private val guest = "sample-entrant-0"
@@ -49,8 +49,8 @@ class CampsiteRatingTest {
         }
         val c = AppContainer.inMemory(userId, clock, store)
         compose.setContent {
-            LodgeItTheme {
-                LodgeItApp(c, showSplash = false, splash = {}, setup = {}, alerts = {},
+            EventsTheme {
+                EventsApp(c, showSplash = false, splash = {}, setup = {}, alerts = {},
                     entrant = { LocalAppSession.current.let { EntrantShell(it.container, it.requireProfile(), it.profileVm, null, {}) } },
                     owner = {}, admin = {},
                 )

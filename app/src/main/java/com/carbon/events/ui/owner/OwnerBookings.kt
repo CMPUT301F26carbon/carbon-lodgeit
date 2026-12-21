@@ -93,14 +93,14 @@ fun OwnerBookingsScreen(
     ) {
         if (onBack == null) item {
             Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Bookings", style = LodgeItType.DisplaySmall, color = LodgeItColors.Coral, modifier = Modifier.weight(1f))
+                Text("Bookings", style = EventsType.DisplaySmall, color = EventsColors.Coral, modifier = Modifier.weight(1f))
             }
         }
         if (campsiteId == null && s.campsites.size > 1) item {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                LodgeItChip("All", if (s.siteFilter == null) ChipStyle.CORAL else ChipStyle.GLASS, { vm.filter(null) }, Modifier.testTag("bookings_site_all"))
+                EventsChip("All", if (s.siteFilter == null) ChipStyle.CORAL else ChipStyle.GLASS, { vm.filter(null) }, Modifier.testTag("bookings_site_all"))
                 s.campsites.forEach { site ->
-                    LodgeItChip(site.name, if (s.siteFilter == site.id) ChipStyle.CORAL else ChipStyle.GLASS, { vm.filter(site.id) }, Modifier.testTag("bookings_site_${site.id}"))
+                    EventsChip(site.name, if (s.siteFilter == site.id) ChipStyle.CORAL else ChipStyle.GLASS, { vm.filter(site.id) }, Modifier.testTag("bookings_site_${site.id}"))
                 }
             }
         }
@@ -120,7 +120,7 @@ fun OwnerBookingsScreen(
             }
         }
         if (list.isNotEmpty()) item {
-            Column(Modifier.fillMaxWidth().clip(LodgeItShapes.Large).background(LodgeItColors.Surface).padding(6.dp)) {
+            Column(Modifier.fillMaxWidth().clip(EventsShapes.Large).background(EventsColors.Surface).padding(6.dp)) {
                 list.forEach { r ->
                     val site = s.campsites.firstOrNull { it.id == r.campsiteId }
                     GuestReservationRow(
@@ -153,16 +153,16 @@ private fun GuestReservationDialog(r: Reservation, site: Campsite?, today: Long,
     var reason by remember { mutableStateOf("") }
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
         DuskCard(Modifier.fillMaxWidth().testTag("guest_dialog"), padding = PaddingValues(20.dp), spacing = 10.dp) {
-            Text(r.entrantName.ifBlank { "Guest" }, style = LodgeItType.Title, color = LodgeItColors.Text)
+            Text(r.entrantName.ifBlank { "Guest" }, style = EventsType.Title, color = EventsColors.Text)
             ReservationTag(r, today)
             DetailRow(R.drawable.ic_tent, "Campsite", r.campsiteName)
             DetailRow(R.drawable.ic_calendar, "Stay", formatStay(r.checkInDay, r.checkOutDay))
             DetailRow(R.drawable.ic_group, "Guests", "${r.guests}")
             if (site != null) DetailRow(R.drawable.ic_money, "Pays at check-in", "$${StayPrice(r.nights, site.pricePerNight).total}")
-            if (r.status == EntryStatus.REJECTED) Text("Rejected: ${r.note.ifBlank { "no reason given" }}", style = LodgeItType.BodySmall, color = LodgeItColors.Danger)
+            if (r.status == EntryStatus.REJECTED) Text("Rejected: ${r.note.ifBlank { "no reason given" }}", style = EventsType.BodySmall, color = EventsColors.Danger)
             if (rejecting) {
-                LodgeItTextField(reason, { if (it.length <= 200) reason = it }, "Reason (sent to the guest)", Modifier.testTag("reject_reason"), "e.g. The site is closed for repairs that week", singleLine = false, minLines = 2)
-                Text("The guest is refunded in full to CarbonPay. The spot is offered to the next entrant.", style = LodgeItType.Caption, color = LodgeItColors.TextTertiary)
+                EventsTextField(reason, { if (it.length <= 200) reason = it }, "Reason (sent to the guest)", Modifier.testTag("reject_reason"), "e.g. The site is closed for repairs that week", singleLine = false, minLines = 2)
+                Text("The guest is refunded in full to CarbonPay. The spot is offered to the next entrant.", style = EventsType.Caption, color = EventsColors.TextTertiary)
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     SecondaryButton("Back", { rejecting = false }, Modifier.weight(1f), size = ButtonSize.SMALL)
                     DangerButton("Reject", { onReject(reason.trim()) }, Modifier.weight(1f).testTag("reject_confirm"), size = ButtonSize.SMALL, loading = working)
@@ -192,8 +192,8 @@ private fun BookedDatesStrip(today: Long, reservations: List<Reservation>) {
     DuskCard(Modifier.fillMaxWidth().testTag("booked_dates"), padding = PaddingValues(14.dp), spacing = 10.dp) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Column(Modifier.weight(1f)) {
-                Text("Booked dates · ${bookedRangeLabel(days.first(), days.last())}", style = LodgeItType.BodyStrong, color = LodgeItColors.Text)
-                Text("$nights night${if (nights == 1) "" else "s"} booked", style = LodgeItType.Caption, color = LodgeItColors.TextSecondary)
+                Text("Booked dates · ${bookedRangeLabel(days.first(), days.last())}", style = EventsType.BodyStrong, color = EventsColors.Text)
+                Text("$nights night${if (nights == 1) "" else "s"} booked", style = EventsType.Caption, color = EventsColors.TextSecondary)
             }
             WeekArrow(R.drawable.ic_chevron_right, "Earlier dates", enabled = start > today, Modifier.testTag("booked_prev"), flipped = true) {
                 start = maxOf(today, start - 14); picked = null
@@ -206,25 +206,25 @@ private fun BookedDatesStrip(today: Long, reservations: List<Reservation>) {
             days.forEach { d ->
                 val date = java.time.LocalDate.ofEpochDay(d)
                 val on = d in byNight
-                val bg = when (d) { picked -> LodgeItColors.CoralContainer; today -> LodgeItColors.PrimaryContainer; else -> Color.Transparent }
+                val bg = when (d) { picked -> EventsColors.CoralContainer; today -> EventsColors.PrimaryContainer; else -> Color.Transparent }
                 Column(
                     Modifier.width(40.dp).clip(RoundedCornerShape(12.dp)).background(bg)
                         .clickable { picked = if (picked == d) null else d }.padding(vertical = 6.dp).testTag("booked_day_$d"),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
-                    Text(date.dayOfWeek.getDisplayName(java.time.format.TextStyle.NARROW, java.util.Locale.CANADA), style = LodgeItType.Caption, color = LodgeItColors.TextSecondary)
-                    Text("${date.dayOfMonth}", style = LodgeItType.BodyStrong, color = LodgeItColors.Text)
-                    Box(Modifier.size(6.dp).clip(CircleShape).background(if (on) LodgeItColors.Coral else Color.Transparent))
+                    Text(date.dayOfWeek.getDisplayName(java.time.format.TextStyle.NARROW, java.util.Locale.CANADA), style = EventsType.Caption, color = EventsColors.TextSecondary)
+                    Text("${date.dayOfMonth}", style = EventsType.BodyStrong, color = EventsColors.Text)
+                    Box(Modifier.size(6.dp).clip(CircleShape).background(if (on) EventsColors.Coral else Color.Transparent))
                 }
             }
         }
         picked?.let { d ->
             val staying = byNight[d].orEmpty()
             Column(Modifier.fillMaxWidth().testTag("booked_day_detail"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(java.time.format.DateTimeFormatter.ofPattern("EEE, MMM d", java.util.Locale.CANADA).format(java.time.LocalDate.ofEpochDay(d)), style = LodgeItType.Caption, color = LodgeItColors.TextTertiary)
-                if (staying.isEmpty()) Text("No one booked this night.", style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary)
+                Text(java.time.format.DateTimeFormatter.ofPattern("EEE, MMM d", java.util.Locale.CANADA).format(java.time.LocalDate.ofEpochDay(d)), style = EventsType.Caption, color = EventsColors.TextTertiary)
+                if (staying.isEmpty()) Text("No one booked this night.", style = EventsType.BodySmall, color = EventsColors.TextSecondary)
                 staying.forEach { r ->
-                    Text("${r.entrantName.ifBlank { "Guest" }} · ${r.campsiteName} · ${r.guests} guest${if (r.guests == 1) "" else "s"}", style = LodgeItType.BodySmall, color = LodgeItColors.Text)
+                    Text("${r.entrantName.ifBlank { "Guest" }} · ${r.campsiteName} · ${r.guests} guest${if (r.guests == 1) "" else "s"}", style = EventsType.BodySmall, color = EventsColors.Text)
                 }
             }
         }
@@ -234,11 +234,11 @@ private fun BookedDatesStrip(today: Long, reservations: List<Reservation>) {
 @Composable
 private fun WeekArrow(icon: Int, label: String, enabled: Boolean, modifier: Modifier, flipped: Boolean = false, onClick: () -> Unit) {
     Box(
-        modifier.size(32.dp).clip(CircleShape).background(LodgeItColors.Surface).clickable(enabled = enabled, onClick = onClick),
+        modifier.size(32.dp).clip(CircleShape).background(EventsColors.Surface).clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Box(Modifier.rotate(if (flipped) 180f else 0f)) {
-            LodgeItIcon(icon, size = 16.dp, tint = if (enabled) LodgeItColors.Text else LodgeItColors.TextTertiary, contentDescription = label)
+            EventsIcon(icon, size = 16.dp, tint = if (enabled) EventsColors.Text else EventsColors.TextTertiary, contentDescription = label)
         }
     }
 }
@@ -259,29 +259,29 @@ internal fun bookedRangeLabel(first: Long, last: Long): String {
 @Composable
 private fun GuestReservationRow(r: Reservation, showCampsite: Boolean, today: Long, onClick: () -> Unit, onChat: () -> Unit = {}, onReject: (() -> Unit)? = null) {
     Row(
-        Modifier.fillMaxWidth().clip(LodgeItShapes.Medium).clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 12.dp).testTag("reservation_${r.lotteryId}_${r.entrantId}"),
+        Modifier.fillMaxWidth().clip(EventsShapes.Medium).clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 12.dp).testTag("reservation_${r.lotteryId}_${r.entrantId}"),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         val tone = avatarTones[(r.entrantId.hashCode() and 0x7fffffff) % avatarTones.size]
         Avatar(initialsOf(r.entrantName), size = 40.dp, bg = tone.first, fg = tone.second)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(r.entrantName.ifBlank { "Guest" }, style = LodgeItType.BodyStrong, color = LodgeItColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(r.entrantName.ifBlank { "Guest" }, style = EventsType.BodyStrong, color = EventsColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 "${formatStayShort(r.checkInDay, r.checkOutDay).substringBefore(" ·")} · ${r.guests} guest${if (r.guests == 1) "" else "s"}",
-                style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = EventsType.BodySmall, color = EventsColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
-            if (showCampsite) Text(r.campsiteName, style = LodgeItType.Caption, color = LodgeItColors.TextTertiary, maxLines = 1)
+            if (showCampsite) Text(r.campsiteName, style = EventsType.Caption, color = EventsColors.TextTertiary, maxLines = 1)
             if (r.status != EntryStatus.WON) ReservationTag(r, today)
         }
-        RoundIconButton(R.drawable.ic_chat, "Message ${r.entrantName}", LodgeItColors.PrimaryContainer, LodgeItColors.Text, Modifier.testTag("guest_chat_${r.entrantId}"), onChat)
-        if (onReject != null) RoundIconButton(R.drawable.ic_close, "Reject", LodgeItColors.DangerContainer, LodgeItColors.Danger, Modifier.testTag("guest_reject_${r.entrantId}"), onReject)
+        RoundIconButton(R.drawable.ic_chat, "Message ${r.entrantName}", EventsColors.PrimaryContainer, EventsColors.Text, Modifier.testTag("guest_chat_${r.entrantId}"), onChat)
+        if (onReject != null) RoundIconButton(R.drawable.ic_close, "Reject", EventsColors.DangerContainer, EventsColors.Danger, Modifier.testTag("guest_reject_${r.entrantId}"), onReject)
     }
 }
 
 @Composable
 internal fun RoundIconButton(icon: Int, label: String, bg: Color, tint: Color, modifier: Modifier, onClick: () -> Unit) {
     Box(modifier.size(34.dp).clip(CircleShape).background(bg).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
-        LodgeItIcon(icon, size = 16.dp, tint = tint, contentDescription = label)
+        EventsIcon(icon, size = 16.dp, tint = tint, contentDescription = label)
     }
 }
 
@@ -289,10 +289,10 @@ private fun initialsOf(name: String) = name.split(" ").filter { it.isNotBlank() 
 
 /** Avatar fills and initials colours used on the Figma waitlist rows. */
 private val avatarTones = listOf(
-    LodgeItColors.CoralContainer to LodgeItColors.Coral,
-    LodgeItColors.PrimaryContainer to LodgeItColors.Primary,
-    LodgeItColors.GreenContainer to LodgeItColors.Green,
-    LodgeItColors.AmberContainer to LodgeItColors.Amber,
+    EventsColors.CoralContainer to EventsColors.Coral,
+    EventsColors.PrimaryContainer to EventsColors.Primary,
+    EventsColors.GreenContainer to EventsColors.Green,
+    EventsColors.AmberContainer to EventsColors.Amber,
 )
 
 /**

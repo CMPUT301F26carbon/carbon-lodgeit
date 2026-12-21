@@ -35,7 +35,7 @@ class SearchFiltersTest {
     )
     @get:Rule(order = 1) val compose = createComposeRule()
     private val clock = FixedClock(NOW)
-    private val store = InMemoryLodgeItStore(SampleData.snapshot(NOW))
+    private val store = InMemoryEventsStore(SampleData.snapshot(NOW))
     private val entrant = "test-phone"
 
     /** Opens Explore, then Search with the Filters sheet up. */
@@ -46,8 +46,8 @@ class SearchFiltersTest {
         }
         val c = AppContainer.inMemory(entrant, clock, store)
         compose.setContent {
-            LodgeItTheme {
-                LodgeItApp(c, showSplash = false, splash = {}, setup = {}, alerts = {},
+            EventsTheme {
+                EventsApp(c, showSplash = false, splash = {}, setup = {}, alerts = {},
                     entrant = { LocalAppSession.current.let { EntrantShell(it.container, it.requireProfile(), it.profileVm, null, {}) } },
                     owner = {}, admin = {},
                 )

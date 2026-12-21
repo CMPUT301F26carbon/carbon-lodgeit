@@ -44,7 +44,7 @@ class WinnerChoosesSiteTest {
             bookingStartDay = today + 2, bookingEndDay = today + 16, groupId = "grp-test")
 
     /** Sample data plus a lottery over Tunnel Mountain and Waterfowl Lakes, open or already drawn. */
-    private fun storeWith(status: LotteryStatus, entries: List<WaitlistEntry> = emptyList()) = InMemoryLodgeItStore(SampleData.snapshot(NOW).let { s ->
+    private fun storeWith(status: LotteryStatus, entries: List<WaitlistEntry> = emptyList()) = InMemoryEventsStore(SampleData.snapshot(NOW).let { s ->
         val regEnd = if (status == LotteryStatus.DRAWN) NOW - DAY else NOW + 3 * DAY
         s.copy(
             lotteries = s.lotteries + listOf(lot(TUNNEL, "tunnel-mountain", "Tunnel Mountain Village", status, regEnd), lot(WATERFOWL, "waterfowl-lakes", "Waterfowl Lakes", status, regEnd)).associateBy { it.id },
@@ -64,8 +64,8 @@ class WinnerChoosesSiteTest {
         }
         val c = AppContainer.inMemory(profile.id, clock, store)
         compose.setContent {
-            LodgeItTheme {
-                LodgeItApp(c, showSplash = false, splash = {}, setup = {}, alerts = {},
+            EventsTheme {
+                EventsApp(c, showSplash = false, splash = {}, setup = {}, alerts = {},
                     entrant = { LocalAppSession.current.let { EntrantShell(it.container, it.requireProfile(), it.profileVm, null, {}) } },
                     owner = {}, admin = {},
                 )

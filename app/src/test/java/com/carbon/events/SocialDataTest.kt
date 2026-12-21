@@ -25,7 +25,7 @@ import org.junit.Test
 class SocialDataTest {
     private val now = TestData.NOW
     private val lot = TestData.lottery()
-    private val store = InMemoryLodgeItStore(LodgeItSnapshot(
+    private val store = InMemoryEventsStore(EventsSnapshot(
         campsites = mapOf("two-jack" to TestData.campsite()),
         lotteries = mapOf(lot.id to lot),
         entries = listOf(

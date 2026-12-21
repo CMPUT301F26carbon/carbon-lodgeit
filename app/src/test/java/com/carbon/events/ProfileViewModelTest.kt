@@ -33,7 +33,7 @@ import org.junit.Test
 class ProfileViewModelTest {
     private val dispatcher = UnconfinedTestDispatcher()
     private val models = ViewModelStore()
-    private val store = InMemoryLodgeItStore()
+    private val store = InMemoryEventsStore()
 
     @Before fun setUp() { Dispatchers.setMain(dispatcher) }
 

@@ -27,7 +27,7 @@ class LotteriesTest {
     @get:Rule val compose = createComposeRule()
     private val open = TestData.lottery("lot-open")
     private val drawn = TestData.lottery("lot-drawn", campsiteId = "lake-louise").copy(status = LotteryStatus.DRAWN, drawnAt = TestData.NOW - 1)
-    private val store = InMemoryLodgeItStore(LodgeItSnapshot(
+    private val store = InMemoryEventsStore(EventsSnapshot(
         campsites = mapOf("two-jack" to TestData.campsite(), "lake-louise" to TestData.campsite("lake-louise", "Lake Louise Tent Sites")),
         lotteries = mapOf(open.id to open, drawn.id to drawn),
         entries = listOf(WaitlistEntry(open.id, "maya", "Maya Chen", TestData.NOW), WaitlistEntry(drawn.id, "maya", "Maya Chen", TestData.NOW, EntryStatus.WON)),
@@ -36,14 +36,14 @@ class LotteriesTest {
     private val c = AppContainer.inMemory("maya", FixedClock(TestData.NOW), store)
 
     @Test fun myLotteries_showsAnOpenEntry() {
-        compose.setContent { LodgeItTheme { MyLotteriesScreen(c, onOpen = {}, onExplore = {}, onNotifications = {}) } }
+        compose.setContent { EventsTheme { MyLotteriesScreen(c, onOpen = {}, onExplore = {}, onNotifications = {}) } }
         compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("my_lottery_lot-open")).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("my_lottery_lot-open").assertExists()
     }
 
     @Test fun tappingAnEntry_opensTheLotterysPage_notTheCampsites() {
         val opened = mutableListOf<String>()
-        compose.setContent { LodgeItTheme { MyLotteriesScreen(c, onOpen = { opened += it }, onExplore = {}, onNotifications = {}) } }
+        compose.setContent { EventsTheme { MyLotteriesScreen(c, onOpen = { opened += it }, onExplore = {}, onNotifications = {}) } }
         compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("my_lottery_lot-open")).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("my_lottery_lot-open").performClick()
         assertEquals(listOf("lot-open"), opened)
@@ -51,7 +51,7 @@ class LotteriesTest {
 
     @Test fun aWinnersCard_opensTheLottery_andItsButtonStillBooks() {
         val opened = mutableListOf<String>(); val booked = mutableListOf<String>()
-        compose.setContent { LodgeItTheme { MyLotteriesScreen(c, onOpen = { opened += it }, onExplore = {}, onNotifications = {}, onBook = { booked += it }) } }
+        compose.setContent { EventsTheme { MyLotteriesScreen(c, onOpen = { opened += it }, onExplore = {}, onNotifications = {}, onBook = { booked += it }) } }
         compose.onNodeWithText("Results", substring = true).performClick()
         compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("book_lot-drawn")).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("book_lot-drawn").performClick()
@@ -62,7 +62,7 @@ class LotteriesTest {
     }
 
     @Test fun aWinnersCard_leavesRoomAboveTheButton() {
-        compose.setContent { LodgeItTheme { MyLotteriesScreen(c, onOpen = {}, onExplore = {}, onNotifications = {}) } }
+        compose.setContent { EventsTheme { MyLotteriesScreen(c, onOpen = {}, onExplore = {}, onNotifications = {}) } }
         compose.onNodeWithText("Results", substring = true).performClick()
         compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("book_lot-drawn")).fetchSemanticsNodes().isNotEmpty() }
         val tag = compose.onNodeWithText("You won!", substring = true, ignoreCase = true, useUnmergedTree = true).getBoundsInRoot()
@@ -72,7 +72,7 @@ class LotteriesTest {
 
     @Test fun tappingALotteryNotice_opensThatLottery() {
         val lotteries = mutableListOf<String>(); val campsites = mutableListOf<String>()
-        compose.setContent { LodgeItTheme { NotificationsScreen(c, onBack = {}, onOpen = { campsites += it }, onLottery = { lotteries += it }) } }
+        compose.setContent { EventsTheme { NotificationsScreen(c, onBack = {}, onOpen = { campsites += it }, onLottery = { lotteries += it }) } }
         compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("notification_LOTTERY_WON")).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("notification_LOTTERY_WON").performClick()
         assertEquals(listOf(drawn.id), lotteries)
@@ -80,7 +80,7 @@ class LotteriesTest {
     }
 
     @Test fun notifications_listTheWin() {
-        compose.setContent { LodgeItTheme { NotificationsScreen(c, onBack = {}, onOpen = {}) } }
+        compose.setContent { EventsTheme { NotificationsScreen(c, onBack = {}, onOpen = {}) } }
         compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("notification_LOTTERY_WON")).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("You won Lake Louise Tent Sites!").assertExists()
     }

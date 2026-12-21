@@ -20,7 +20,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Maya Chen with a warning from the LodgeIt team.
+ * Maya Chen with a warning from the Events team.
  *
  * @author Suvir Duggal
  */
@@ -34,7 +34,7 @@ class NotificationsTest {
     )
     @get:Rule(order = 1) val compose = createComposeRule()
     private val clock = FixedClock(NOW)
-    private val store = InMemoryLodgeItStore(SampleData.snapshot(NOW))
+    private val store = InMemoryEventsStore(SampleData.snapshot(NOW))
 
     /** Signs [profile] in on this phone and opens the entrant app on Explore. */
     private fun launchEntrant(profile: UserProfile, seed: suspend () -> Unit = {}) {
@@ -45,8 +45,8 @@ class NotificationsTest {
         }
         val c = AppContainer.inMemory(profile.id, clock, store)
         compose.setContent {
-            LodgeItTheme {
-                LodgeItApp(c, showSplash = false, splash = {}, setup = {}, alerts = {},
+            EventsTheme {
+                EventsApp(c, showSplash = false, splash = {}, setup = {}, alerts = {},
                     entrant = { LocalAppSession.current.let { EntrantShell(it.container, it.requireProfile(), it.profileVm, null, {}) } },
                     owner = {}, admin = {},
                 )
@@ -77,7 +77,7 @@ class NotificationsTest {
         compose.onNodeWithTag("nav_Lotteries").performClick()
         compose.onNodeWithContentDescription("Notifications").performClick()
         waitFor("notifs_manage")
-        compose.onNodeWithText("Warning from the LodgeIt team", substring = true).assertExists()
+        compose.onNodeWithText("Warning from the Events team", substring = true).assertExists()
         compose.onNodeWithTag("notification_WARNING", useUnmergedTree = true).assertExists()
     }
 

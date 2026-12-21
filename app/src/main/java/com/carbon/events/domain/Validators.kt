@@ -61,7 +61,7 @@ object ProfileValidator {
         if (password != null && !isStrongPassword(password)) put(Field.PASSWORD, "Use 8 or more characters with at least one number")
         val years = age.trim().toIntOrNull()
         if (years == null) put(Field.AGE, "Enter your age")
-        else if (years < MIN_AGE || years > 120) put(Field.AGE, "You must be $MIN_AGE+ to use LodgeIt")
+        else if (years < MIN_AGE || years > 120) put(Field.AGE, "You must be $MIN_AGE+ to use Events")
     }
 }
 

@@ -84,8 +84,8 @@ fun InboxScreen(container: AppContainer, asOwner: Boolean, onOpen: (Chat) -> Uni
     Column(Modifier.fillMaxSize().statusBarsPadding().testTag("inbox")) {
         if (onBack != null) BackTopBar("Messages", onBack)
         else Row(Modifier.height(52.dp).padding(horizontal = PageMargin), verticalAlignment = Alignment.CenterVertically) {
-            if (asOwner) Text("Inbox", style = LodgeItType.DisplaySmall, color = LodgeItColors.Coral)
-            else Text("Inbox", style = LodgeItType.Headline, color = LodgeItColors.Text)
+            if (asOwner) Text("Inbox", style = EventsType.DisplaySmall, color = EventsColors.Coral)
+            else Text("Inbox", style = EventsType.Headline, color = EventsColors.Text)
         }
         LazyColumn(contentPadding = PaddingValues(start = PageMargin, end = PageMargin, top = 8.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (asOwner) item {
@@ -114,18 +114,18 @@ fun InboxScreen(container: AppContainer, asOwner: Boolean, onOpen: (Chat) -> Uni
 @Composable
 private fun ChatRow(c: Chat, me: String, onClick: () -> Unit) {
     val unread = c.unreadFor(me)
-    DuskCard(Modifier.fillMaxWidth().testTag("chat_${c.id}"), onClick = onClick, padding = PaddingValues(12.dp), borderColor = if (unread) LodgeItColors.Primary else null) {
+    DuskCard(Modifier.fillMaxWidth().testTag("chat_${c.id}"), onClick = onClick, padding = PaddingValues(12.dp), borderColor = if (unread) EventsColors.Primary else null) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Avatar(c.otherName(me).split(" ").take(2).joinToString("") { it.take(1).uppercase() }, size = 44.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(c.otherName(me), style = LodgeItType.BodyStrong, color = LodgeItColors.Text, maxLines = 1, modifier = Modifier.weight(1f))
-                    if (c.lastAt > 0) Text(formatDay(c.lastAt), style = LodgeItType.Caption, color = LodgeItColors.TextTertiary)
+                    Text(c.otherName(me), style = EventsType.BodyStrong, color = EventsColors.Text, maxLines = 1, modifier = Modifier.weight(1f))
+                    if (c.lastAt > 0) Text(formatDay(c.lastAt), style = EventsType.Caption, color = EventsColors.TextTertiary)
                 }
-                Text(c.campsiteName, style = LodgeItType.Caption, color = LodgeItColors.Coral, maxLines = 1)
+                Text(c.campsiteName, style = EventsType.Caption, color = EventsColors.Coral, maxLines = 1)
                 Text(
-                    (if (c.lastSenderId == me) "You: " else "") + c.lastText, style = if (unread) LodgeItType.BodySmallStrong else LodgeItType.BodySmall,
-                    color = if (unread) LodgeItColors.Text else LodgeItColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    (if (c.lastSenderId == me) "You: " else "") + c.lastText, style = if (unread) EventsType.BodySmallStrong else EventsType.BodySmall,
+                    color = if (unread) EventsColors.Text else EventsColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
             // Unread count, WhatsApp-style.
@@ -147,15 +147,15 @@ fun ReportDialog(campsiteName: String, onDismiss: () -> Unit, onSubmit: (String)
     var details by remember { mutableStateOf("") }
     Dialog(onDismissRequest = onDismiss) {
         DuskCard(Modifier.fillMaxWidth().testTag("report_dialog"), padding = PaddingValues(20.dp), spacing = 10.dp) {
-            Text("Report $campsiteName", style = LodgeItType.Title, color = LodgeItColors.Text)
-            Text("An admin will review it. The owner won't see who reported.", style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary)
+            Text("Report $campsiteName", style = EventsType.Title, color = EventsColors.Text)
+            Text("An admin will review it. The owner won't see who reported.", style = EventsType.BodySmall, color = EventsColors.TextSecondary)
             REPORT_REASONS.forEach { r ->
                 Row(Modifier.fillMaxWidth().clickable { reason = r }, verticalAlignment = Alignment.CenterVertically) {
-                    RadioButton(reason == r, { reason = r }, colors = RadioButtonDefaults.colors(selectedColor = LodgeItColors.Primary, unselectedColor = LodgeItColors.TextSecondary))
-                    Text(r, style = LodgeItType.Body, color = LodgeItColors.Text)
+                    RadioButton(reason == r, { reason = r }, colors = RadioButtonDefaults.colors(selectedColor = EventsColors.Primary, unselectedColor = EventsColors.TextSecondary))
+                    Text(r, style = EventsType.Body, color = EventsColors.Text)
                 }
             }
-            LodgeItTextField(details, { if (it.length <= 280) details = it }, "Details (optional)", singleLine = false, minLines = 2)
+            EventsTextField(details, { if (it.length <= 280) details = it }, "Details (optional)", singleLine = false, minLines = 2)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 SecondaryButton("Cancel", onDismiss, Modifier.weight(1f), size = ButtonSize.SMALL)
                 DangerButton("Report", { onSubmit(if (details.isBlank()) reason else "$reason: ${details.trim()}") }, Modifier.weight(1f).testTag("report_submit"), size = ButtonSize.SMALL)
@@ -176,18 +176,18 @@ fun ReviewsSection(ratings: List<Rating>, average: Double, count: Int) {
     Column(Modifier.fillMaxWidth().testTag("reviews"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         SectionTitle("Reviews")
         if (count == 0) {
-            Text("No ratings yet. Guests can rate after they book a stay.", style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary)
+            Text("No ratings yet. Guests can rate after they book a stay.", style = EventsType.BodySmall, color = EventsColors.TextSecondary)
             return
         }
         RatingLine(average, count, "($count rating${if (count == 1) "" else "s"})")
         ratings.filter { it.comment.isNotBlank() }.take(5).forEach { r ->
             DuskCard(Modifier.fillMaxWidth(), spacing = 4.dp) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(r.userName.substringBefore(' '), style = LodgeItType.BodyStrong, color = LodgeItColors.Text, modifier = Modifier.weight(1f))
+                    Text(r.userName.substringBefore(' '), style = EventsType.BodyStrong, color = EventsColors.Text, modifier = Modifier.weight(1f))
                     StarRow(r.stars, null, size = 14)
                 }
-                Text(r.comment, style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary)
-                Text(formatDay(r.createdAt), style = LodgeItType.Caption, color = LodgeItColors.TextTertiary)
+                Text(r.comment, style = EventsType.BodySmall, color = EventsColors.TextSecondary)
+                Text(formatDay(r.createdAt), style = EventsType.Caption, color = EventsColors.TextTertiary)
             }
         }
     }
@@ -231,16 +231,16 @@ fun NewMessageBannerHost(container: AppContainer, modifier: Modifier = Modifier,
         DuskCard(
             Modifier.fillMaxWidth().testTag("message_banner"),
             onClick = { shown = null; onOpen(c) },
-            padding = PaddingValues(12.dp), color = LodgeItColors.SurfaceSoft, borderColor = LodgeItColors.Primary,
+            padding = PaddingValues(12.dp), color = EventsColors.SurfaceSoft, borderColor = EventsColors.Primary,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                IconTile(R.drawable.ic_chat, bg = LodgeItColors.CoralContainer, tint = LodgeItColors.Coral)
+                IconTile(R.drawable.ic_chat, bg = EventsColors.CoralContainer, tint = EventsColors.Coral)
                 Column(Modifier.weight(1f)) {
                     Text(
                         if (me == c.ownerId) "${c.entrantName} · ${c.campsiteName}" else "${c.ownerName} · ${c.campsiteName}",
-                        style = LodgeItType.BodyStrong, color = LodgeItColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        style = EventsType.BodyStrong, color = EventsColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
-                    Text(c.lastText, style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(c.lastText, style = EventsType.BodySmall, color = EventsColors.TextSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
         }

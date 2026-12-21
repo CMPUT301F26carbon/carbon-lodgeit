@@ -64,6 +64,6 @@ class BookingTest {
     @Test fun csvCells_andFileNamesAreSafe() {
         assertEquals("plain", ReceiptCsv.cell("plain"))
         assertEquals("\"a, \"\"b\"\"\"", ReceiptCsv.cell("a, \"b\""))
-        assertEquals("lodgeit-cancellation-EV-NOV26-AB3C.csv", ReceiptCsv.fileName(reservation(EntryStatus.CANCELLED), "EV-NOV26-AB3C"))
+        assertEquals("events-cancellation-EV-NOV26-AB3C.csv", ReceiptCsv.fileName(reservation(EntryStatus.CANCELLED), "EV-NOV26-AB3C"))
     }
 }

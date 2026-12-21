@@ -31,11 +31,11 @@ class ControllerTest {
     private val dispatcher = UnconfinedTestDispatcher()
     private val models = ViewModelStore()
     private val clock = FixedClock(TestData.NOW)
-    private lateinit var store: InMemoryLodgeItStore
+    private lateinit var store: InMemoryEventsStore
 
     @Before fun setUp() {
         Dispatchers.setMain(dispatcher)
-        store = InMemoryLodgeItStore()
+        store = InMemoryEventsStore()
     }
 
     @After fun tearDown() {
@@ -101,7 +101,7 @@ class ControllerTest {
     }
 
     @Test fun campsiteForm_editsExistingListingWithoutDuplicatingIt() = runTest(dispatcher) {
-        store = InMemoryLodgeItStore(LodgeItSnapshot(campsites = mapOf("two-jack" to TestData.campsite())))
+        store = InMemoryEventsStore(EventsSnapshot(campsites = mapOf("two-jack" to TestData.campsite())))
         val vm = track(CampsiteFormViewModel(container("owner-1"), "two-jack"))
         observe(vm.state)
         vm.update(Field.NAME) { it.copy(name = "Two Jack North") }
@@ -129,7 +129,7 @@ class ControllerTest {
         val today = dayOf(clock.now())
         val lot = TestData.lottery().copy(status = LotteryStatus.DRAWN, bookingStartDay = today, bookingEndDay = today + 14)
         val entry = WaitlistEntry(lot.id, "phone", "Maya Chen", clock.now(), status = EntryStatus.WON)
-        store = InMemoryLodgeItStore(LodgeItSnapshot(campsites = mapOf("two-jack" to TestData.campsite()), lotteries = mapOf(lot.id to lot), entries = listOf(entry)))
+        store = InMemoryEventsStore(EventsSnapshot(campsites = mapOf("two-jack" to TestData.campsite()), lotteries = mapOf(lot.id to lot), entries = listOf(entry)))
         val vm = track(BookDatesViewModel(container(), lot.id))
         observe(vm.state)
         vm.pick(today + 1, today + 4); vm.onGuests(2); vm.confirm()
@@ -144,7 +144,7 @@ class ControllerTest {
         val today = dayOf(clock.now())
         val lot = TestData.lottery().copy(status = LotteryStatus.DRAWN, bookingStartDay = today - 7, bookingEndDay = today + 7)
         val entry = WaitlistEntry(lot.id, "phone", "Maya Chen", clock.now(), status = EntryStatus.WON)
-        store = InMemoryLodgeItStore(LodgeItSnapshot(campsites = mapOf("two-jack" to TestData.campsite()), lotteries = mapOf(lot.id to lot), entries = listOf(entry)))
+        store = InMemoryEventsStore(EventsSnapshot(campsites = mapOf("two-jack" to TestData.campsite()), lotteries = mapOf(lot.id to lot), entries = listOf(entry)))
         val vm = track(BookDatesViewModel(container(), lot.id))
         observe(vm.state)
         vm.pick(today - 3, today - 1); vm.onAgreed(true); vm.confirm()

@@ -95,8 +95,8 @@ data class AppSession(
     fun requireProfile(): UserProfile = checkNotNull(profile) { "No profile yet" }
 }
 
-/** The session for the screen being drawn, provided by [LodgeItApp]. */
-val LocalAppSession = staticCompositionLocalOf<AppSession> { error("LodgeItApp provides the session") }
+/** The session for the screen being drawn, provided by [EventsApp]. */
+val LocalAppSession = staticCompositionLocalOf<AppSession> { error("EventsApp provides the session") }
 
 /**
  * The whole app: splash while the profile loads, first-launch setup, then the area for the
@@ -107,7 +107,7 @@ val LocalAppSession = staticCompositionLocalOf<AppSession> { error("LodgeItApp p
  * @author Tausif Hasnine Choudhury
  */
 @Composable
-fun LodgeItApp(
+fun EventsApp(
     container: AppContainer,
     deepLinkCampsiteId: String? = null,
     onDeepLinkConsumed: () -> Unit = {},
@@ -192,11 +192,11 @@ fun OfflineDemoFrame(enabled: Boolean, content: @Composable () -> Unit) {
         content()
         Text(
             "Offline demo – no Firebase, nothing is saved",
-            style = LodgeItType.Caption,
-            color = LodgeItColors.OnPrimary,
+            style = EventsType.Caption,
+            color = EventsColors.OnPrimary,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth()
-                .background(LodgeItColors.Danger).statusBarsPadding().padding(vertical = 2.dp)
+                .background(EventsColors.Danger).statusBarsPadding().padding(vertical = 2.dp)
                 .testTag("offline_demo_banner"),
         )
     }
@@ -216,11 +216,11 @@ fun LoadErrorFrame(content: @Composable () -> Unit) {
         content()
         problem?.let { message ->
             Row(
-                Modifier.align(Alignment.TopCenter).fillMaxWidth().background(LodgeItColors.AmberContainer).statusBarsPadding()
+                Modifier.align(Alignment.TopCenter).fillMaxWidth().background(EventsColors.AmberContainer).statusBarsPadding()
                     .padding(start = PageMargin, end = 4.dp).testTag("load_error_banner"),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(message, style = LodgeItType.BodySmall, color = LodgeItColors.Text, modifier = Modifier.weight(1f).padding(vertical = 8.dp))
+                Text(message, style = EventsType.BodySmall, color = EventsColors.Text, modifier = Modifier.weight(1f).padding(vertical = 8.dp))
                 TextLinkButton("Try again", LoadErrors::tryAgain, Modifier.testTag("load_error_retry"))
             }
         }
@@ -281,7 +281,7 @@ fun Throwable.userMessage(): String {
         if (t is AuthException) return t.error.message
         if (t is LotteryEditException) return t.message ?: break
         if (t is com.google.firebase.firestore.FirebaseFirestoreException) {
-            android.util.Log.w("LodgeIt", "Firestore error ${t.code}", this)
+            android.util.Log.w("Events", "Firestore error ${t.code}", this)
             return when (t.code) {
                 com.google.firebase.firestore.FirebaseFirestoreException.Code.PERMISSION_DENIED ->
                     "The server didn't allow that. If you're setting up Firebase, publish the latest security rules."
@@ -294,7 +294,7 @@ fun Throwable.userMessage(): String {
         }
         t = t.cause
     }
-    android.util.Log.w("LodgeIt", "Unexpected error", this)
+    android.util.Log.w("Events", "Unexpected error", this)
     return "Something went wrong. Try again."
 }
 
@@ -305,7 +305,7 @@ fun Throwable.userMessage(): String {
  */
 @Composable
 fun MapPreview(lat: Double, lng: Double, label: String, modifier: Modifier = Modifier, height: androidx.compose.ui.unit.Dp = 96.dp, onClick: (() -> Unit)? = null) {
-    Box(modifier.fillMaxWidth().height(height).clip(LodgeItShapes.Medium).background(LodgeItColors.SurfaceSoft)) {
+    Box(modifier.fillMaxWidth().height(height).clip(EventsShapes.Medium).background(EventsColors.SurfaceSoft)) {
         OsmPreview(lat, lng, label, Modifier.fillMaxSize(), onClick)
     }
 }
@@ -325,14 +325,14 @@ fun MapPickerDialog(initial: Pair<Double, Double>?, onConfirm: (Double, Double) 
         TwilightSky {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                 BackTopBar("Set Location", onDismiss)
-                Box(Modifier.weight(1f).padding(horizontal = 16.dp).clip(LodgeItShapes.Large)) {
+                Box(Modifier.weight(1f).padding(horizontal = 16.dp).clip(EventsShapes.Large)) {
                     val start = remember { pin }
                     OsmMap(
                         start.first, start.second, 10.0, listOf(MapPin("pin", pin.first, pin.second, "Campsite")),
                         Modifier.fillMaxSize(), onTap = { lat, lng -> pin = lat to lng },
                     )
                 }
-                Text("Tap the map to drop the pin on your campsite.", style = LodgeItType.BodySmall, color = LodgeItColors.TextSoft, modifier = Modifier.padding(16.dp))
+                Text("Tap the map to drop the pin on your campsite.", style = EventsType.BodySmall, color = EventsColors.TextSoft, modifier = Modifier.padding(16.dp))
                 PrimaryButton("Confirm location", { onConfirm(pin.first, pin.second) }, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), icon = R.drawable.ic_check)
             }
         }
@@ -360,7 +360,7 @@ private fun qrAndroidBitmap(text: String, sizePx: Int): Bitmap {
 /**
  * Shows the QR code for [payload] on a white rounded tile (Figma: radius 9).
  *
- * @param withLogo draws the LodgeIt mark in the centre, as on the Figma promo QR.
+ * @param withLogo draws the Events mark in the centre, as on the Figma promo QR.
  *
  * @author Tausif Hasnine Choudhury
  */
@@ -379,7 +379,7 @@ fun QrCodeImage(payload: String, size: Dp = 180.dp, modifier: Modifier = Modifie
 }
 
 /**
- * Saves the promo QR for [payload] as a PNG in Pictures/LodgeIt so owners can print it
+ * Saves the promo QR for [payload] as a PNG in Pictures/Events so owners can print it
  * (US 02.02.01). Uses MediaStore, which needs no storage permission on Android 10+.
  *
  * @return true if the image was written.
@@ -391,7 +391,7 @@ fun saveQrToPhotos(context: Context, payload: String, title: String): Boolean = 
     val values = ContentValues().apply {
         put(MediaStore.Images.Media.DISPLAY_NAME, title.replace(Regex("[^A-Za-z0-9 _-]"), "") + ".png")
         put(MediaStore.Images.Media.MIME_TYPE, "image/png")
-        put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/LodgeIt")
+        put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Events")
     }
     val uri = context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return false
     context.contentResolver.openOutputStream(uri)?.use { qrAndroidBitmap(payload, 1024).compress(Bitmap.CompressFormat.PNG, 100, it) } != null
@@ -474,12 +474,12 @@ fun BlockedScreen(profile: UserProfile, onSignOut: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            IconTile(R.drawable.ic_shield, bg = LodgeItColors.CoralContainer)
-            Text(if (profile.removed) "Your account was removed" else "Your account is blocked", style = LodgeItType.Headline, color = LodgeItColors.Text)
+            IconTile(R.drawable.ic_shield, bg = EventsColors.CoralContainer)
+            Text(if (profile.removed) "Your account was removed" else "Your account is blocked", style = EventsType.Headline, color = EventsColors.Text)
             Text(
-                if (profile.removed) "An administrator removed ${profile.firstName}'s account for breaking the LodgeIt guidelines, so it can't be used any more."
+                if (profile.removed) "An administrator removed ${profile.firstName}'s account for breaking the Events guidelines, so it can't be used any more."
                 else "An administrator blocked ${profile.firstName}'s account, so you can't join lotteries, list campsites or book.",
-                style = LodgeItType.Body, color = LodgeItColors.TextSecondary,
+                style = EventsType.Body, color = EventsColors.TextSecondary,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             )
             SecondaryButton("Sign out", onSignOut, Modifier.fillMaxWidth(), icon = R.drawable.ic_logout)
@@ -500,11 +500,11 @@ fun ProfileLoadFailedScreen(onRetry: () -> Unit, onSignOut: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            IconTile(R.drawable.ic_warning, bg = LodgeItColors.CoralContainer)
-            Text("Couldn't load your profile", style = LodgeItType.Headline, color = LodgeItColors.Text)
+            IconTile(R.drawable.ic_warning, bg = EventsColors.CoralContainer)
+            Text("Couldn't load your profile", style = EventsType.Headline, color = EventsColors.Text)
             Text(
                 "Check your connection and try again. Your profile and bookings are safe.",
-                style = LodgeItType.Body, color = LodgeItColors.TextSecondary,
+                style = EventsType.Body, color = EventsColors.TextSecondary,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             )
             PrimaryButton("Try again", onRetry, Modifier.fillMaxWidth().testTag("profile_load_retry"))

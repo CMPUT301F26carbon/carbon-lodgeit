@@ -38,13 +38,13 @@ class CampsiteInfoTest {
     )
     @get:Rule(order = 1) val compose = createComposeRule()
     private val clock = FixedClock(NOW)
-    private val store = InMemoryLodgeItStore(SampleData.snapshot(NOW))
+    private val store = InMemoryEventsStore(SampleData.snapshot(NOW))
     private val site = "johnston-canyon"
     private val guest = "sample-entrant-0"
 
     private fun open(userId: String = guest, name: String = "Maya Chen", campsite: String = site) {
         val c = AppContainer.inMemory(userId, clock, store)
-        compose.setContent { LodgeItTheme { CampsiteDetailsScreen(c, UserProfile(userId, name, "$userId@example.com"), campsite, onBack = {}, onMyLotteries = {}) } }
+        compose.setContent { EventsTheme { CampsiteDetailsScreen(c, UserProfile(userId, name, "$userId@example.com"), campsite, onBack = {}, onMyLotteries = {}) } }
         waitFor("details_name")
     }
 

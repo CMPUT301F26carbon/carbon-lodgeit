@@ -46,11 +46,11 @@ class SharedOwnerLotteryTest {
     /** Parks Lodge runs Two Jack; Jasper Outfitters runs Whistlers, a different owner. */
     private val twoJack = TestData.campsite("two-jack", "Two Jack Lakeside", owner = "parks")
     private val whistlers = TestData.campsite("whistlers", "Whistlers Hollow", "Jasper, AB", owner = "jasper").copy(ownerName = "Jasper Outfitters")
-    private lateinit var store: InMemoryLodgeItStore
+    private lateinit var store: InMemoryEventsStore
 
     @Before fun setUp() {
         Dispatchers.setMain(dispatcher)
-        store = InMemoryLodgeItStore(LodgeItSnapshot(
+        store = InMemoryEventsStore(EventsSnapshot(
             profiles = mapOf("parks" to UserProfile("parks", "Parks Lodge", "p@example.com"), "jasper" to UserProfile("jasper", "Jasper Outfitters", "j@example.com")),
             campsites = mapOf(twoJack.id to twoJack, whistlers.id to whistlers),
         ))

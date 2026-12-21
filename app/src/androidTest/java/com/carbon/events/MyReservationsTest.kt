@@ -51,7 +51,7 @@ class MyReservationsTest {
      * Adam's stays on top of the sample data: one coming up, one he is on right now, one that has
      * finished and one he cancelled.
      */
-    private val store = InMemoryLodgeItStore(SampleData.snapshot(NOW).let { s ->
+    private val store = InMemoryEventsStore(SampleData.snapshot(NOW).let { s ->
         s.copy(
             lotteries = s.lotteries + listOf(
                 drawn(UPCOMING, "tunnel-mountain", "Tunnel Mountain Village"), drawn(NOW_STAYING, "two-jack", "Two Jack Lakeside"),
@@ -75,8 +75,8 @@ class MyReservationsTest {
         }
         val c = AppContainer.inMemory(profile.id, clock, store)
         compose.setContent {
-            LodgeItTheme {
-                LodgeItApp(c, showSplash = false, splash = {}, setup = {}, alerts = {},
+            EventsTheme {
+                EventsApp(c, showSplash = false, splash = {}, setup = {}, alerts = {},
                     entrant = { LocalAppSession.current.let { EntrantShell(it.container, it.requireProfile(), it.profileVm, null, {}) } },
                     owner = {}, admin = {},
                 )

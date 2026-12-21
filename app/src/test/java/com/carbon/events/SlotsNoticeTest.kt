@@ -2,7 +2,7 @@
  * SlotsNoticeTest.kt (Vaibhav)
  *
  * Purpose: Unit tests for the slots update after a winner books (LotteryRules.kt and
- * InMemoryLodgeItStore.kt): one slot is one guest for one night, out of the campsite's guests times
+ * InMemoryEventsStore.kt): one slot is one guest for one night, out of the campsite's guests times
  * the nights in the booking period, and every winner and the owner are told.
  *
  * Outstanding issues: none known.
@@ -40,7 +40,7 @@ class SlotsNoticeTest {
     }
 
     @Test fun booking_inTheStore_tellsEveryWinnerAndTheOwner() = runTest {
-        val store = InMemoryLodgeItStore(LodgeItSnapshot(
+        val store = InMemoryEventsStore(EventsSnapshot(
             campsites = mapOf(site.id to site), lotteries = mapOf(lot.id to lot), entries = listOf(won("maya"), won("sam")),
         ))
         store.bookDates(lot.id, "maya", today + 6, today + 8, now, 4, true)

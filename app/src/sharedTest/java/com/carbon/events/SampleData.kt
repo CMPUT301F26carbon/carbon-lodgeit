@@ -51,7 +51,7 @@ object SampleData {
     )
 
     /** Builds the complete starting snapshot for [now]. */
-    fun snapshot(now: Long): LodgeItSnapshot {
+    fun snapshot(now: Long): EventsSnapshot {
         val sites = campsites(now).associateBy { it.id }
         val today = dayOf(now)
         val lotteries = listOf(
@@ -80,7 +80,7 @@ object SampleData {
             }
         }
         val counted = lotteries.associate { lot -> lot.id to lot.copy(entrantCount = entries.count { it.lotteryId == lot.id }) }
-        return LodgeItSnapshot(
+        return EventsSnapshot(
             profiles = mapOf(OWNER_ID to owner(now)),
             campsites = sites,
             lotteries = counted,

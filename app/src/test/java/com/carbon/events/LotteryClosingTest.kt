@@ -38,7 +38,7 @@ class LotteryClosingTest {
         "inv-1", "grp-1", "parks", "Parks Lodge", "two-jack", "Two Jack Lakeside", "whistlers", "Whistlers Hollow", "jasper",
         host.registrationStart, host.registrationEnd, host.bookingStartDay, host.bookingEndDay, 2, null, lotteryName = "Summer Weekends",
     )
-    private fun store() = InMemoryLodgeItStore(LodgeItSnapshot(
+    private fun store() = InMemoryEventsStore(EventsSnapshot(
         campsites = mapOf(twoJack.id to twoJack, whistlers.id to whistlers), lotteries = mapOf(host.id to host), invites = listOf(invite),
     ))
 

@@ -34,13 +34,13 @@ class RatingModerationTest {
     private val dispatcher = UnconfinedTestDispatcher()
     private val models = ViewModelStore()
     private val clock = FixedClock(TestData.NOW)
-    private lateinit var store: InMemoryLodgeItStore
+    private lateinit var store: InMemoryEventsStore
 
     private fun rating(user: String, stars: Int, comment: String = "") = Rating("two-jack", user, "Guest $user", stars, comment, "two-jack/may-2026", TestData.NOW)
 
     @Before fun setUp() {
         Dispatchers.setMain(dispatcher)
-        store = InMemoryLodgeItStore(LodgeItSnapshot(campsites = mapOf("two-jack" to TestData.campsite())))
+        store = InMemoryEventsStore(EventsSnapshot(campsites = mapOf("two-jack" to TestData.campsite())))
     }
 
     @After fun tearDown() {

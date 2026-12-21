@@ -39,9 +39,9 @@ class StartupRoutingTest {
     @Test fun configuredAppWrapper_displaysWelcomeForSignedOutUser() {
         val c = AppContainer.inMemory("new-phone", FixedClock(0), auth = InMemoryAuth(null))
         compose.setContent {
-            LodgeItTheme {
+            EventsTheme {
                 OfflineDemoFrame(enabled = false) {
-                    LodgeItApp(c, showSplash = false,
+                    EventsApp(c, showSplash = false,
                         splash = { Text("Loading") },
                         setup = { SetupScreen(LocalAppSession.current.profileVm) },
                         alerts = {}, entrant = {}, owner = {}, admin = {},
@@ -63,9 +63,9 @@ class StartupRoutingTest {
     @Test fun buildWithoutFirebase_opensOnWelcome() {
         val c = AppContainer.create(ApplicationProvider.getApplicationContext())
         compose.setContent {
-            LodgeItTheme {
+            EventsTheme {
                 OfflineDemoFrame(enabled = !c.usingServer) {
-                    LodgeItApp(c, showSplash = false,
+                    EventsApp(c, showSplash = false,
                         splash = { Text("Loading") },
                         setup = { SetupScreen(LocalAppSession.current.profileVm) },
                         alerts = {}, entrant = {}, owner = {}, admin = {},
@@ -80,15 +80,15 @@ class StartupRoutingTest {
     /** Turning a tablet recreates the activity; it must come back on the app, not the loading splash. */
     @Test fun rotating_keepsTheApp_insteadOfShowingTheSplashAgain() {
         val adam = UserProfile("adam-kent", "Adam Kent", "adam@example.com", authUid = "uid-1", createdAt = TestData.NOW)
-        val store = InMemoryLodgeItStore(LodgeItSnapshot(
+        val store = InMemoryEventsStore(EventsSnapshot(
             profiles = mapOf(adam.id to adam),
             devices = mapOf("tablet" to TrustedDevice("tablet", adam.id, "Tablet", TestData.NOW)),
         ))
         val c = AppContainer.inMemory("tablet", FixedClock(TestData.NOW), store, InMemoryAuth(adam.authUid))
         val rotation = StateRestorationTester(compose)
         rotation.setContent {
-            LodgeItTheme {
-                LodgeItApp(c, showSplash = true,
+            EventsTheme {
+                EventsApp(c, showSplash = true,
                     splash = { Text("Loading", Modifier.testTag("test_splash")) },
                     setup = {}, alerts = {},
                     entrant = { Text("Explore", Modifier.testTag("test_entrant")) },

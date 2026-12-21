@@ -110,7 +110,7 @@ fun CampsiteDetailsScreen(
 
     val site = state.campsite
     when {
-        state.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = LodgeItColors.Coral) }
+        state.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = EventsColors.Coral) }
         site == null -> Column(Modifier.fillMaxSize().statusBarsPadding()) {
             BackTopBar(null, onBack)
             EmptyState(R.drawable.ic_info, "Campsite not found", "This campsite is no longer listed.")
@@ -125,7 +125,7 @@ fun CampsiteDetailsScreen(
                         .fillMaxWidth()
                         .heightIn(min = screenHeight - 236.dp)
                         .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-                        .background(LodgeItColors.Surface)
+                        .background(EventsColors.Surface)
                         .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 120.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
@@ -168,13 +168,13 @@ fun CampsiteDetailsScreen(
 @Composable
 private fun DetailsBody(site: Campsite, lottery: Lottery?, here: GeoPoint?, onMap: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(site.name, style = LodgeItType.Headline, color = LodgeItColors.Text, modifier = Modifier.testTag("details_name"))
+        Text(site.name, style = EventsType.Headline, color = EventsColors.Text, modifier = Modifier.testTag("details_name"))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             MetaItem(R.drawable.ic_location, site.location, modifier = Modifier.weight(1f, fill = false))
             if (site.ratingCount > 0) RatingLine(site.rating, site.ratingCount, "· ${site.ratingCount} rating${if (site.ratingCount == 1) "" else "s"}")
-            else Text("No ratings yet", style = LodgeItType.Caption, color = LodgeItColors.TextTertiary)
+            else Text("No ratings yet", style = EventsType.Caption, color = EventsColors.TextTertiary)
         }
-        distanceKm(here, site)?.let { MetaItem(R.drawable.ic_my_location, "${formatKm(it)} from you", LodgeItColors.TextSecondary) }
+        distanceKm(here, site)?.let { MetaItem(R.drawable.ic_my_location, "${formatKm(it)} from you", EventsColors.TextSecondary) }
     }
     CampsiteAbout(site)
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -200,7 +200,7 @@ private fun DetailsActionBar(
     onRate: () -> Unit, onReservation: (String) -> Unit,
 ) {
     ActionBar(modifier, header = {
-        if (state.message != null) Text(state.message, style = LodgeItType.BodySmall, color = LodgeItColors.Danger, modifier = Modifier.padding(bottom = 10.dp).testTag("details_message"))
+        if (state.message != null) Text(state.message, style = EventsType.BodySmall, color = EventsColors.Danger, modifier = Modifier.padding(bottom = 10.dp).testTag("details_message"))
     }) {
         val full = Modifier.weight(1.4f).testTag("lottery_action")
         // Figma E-DETAILS: "Rate" sits beside the main button.
@@ -225,11 +225,11 @@ private fun DetailsActionBar(
 private fun LotteriesSection(lotteries: List<Lottery>, now: Long, onView: (String) -> Unit, modifier: Modifier = Modifier) {
     val (later, open) = lotteries.partition { it.isUpcoming(now) }
     Column(modifier.fillMaxWidth().testTag("details_lotteries"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Lotteries", style = LodgeItType.Title, color = LodgeItColors.Text)
-        if (lotteries.isEmpty()) Text("No lotteries are open or coming up here right now.", style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary)
-        if (open.isNotEmpty()) Text("Open now", style = LodgeItType.LabelSmall, color = LodgeItColors.TextSoft)
+        Text("Lotteries", style = EventsType.Title, color = EventsColors.Text)
+        if (lotteries.isEmpty()) Text("No lotteries are open or coming up here right now.", style = EventsType.BodySmall, color = EventsColors.TextSecondary)
+        if (open.isNotEmpty()) Text("Open now", style = EventsType.LabelSmall, color = EventsColors.TextSoft)
         open.forEach { LotteryRow(it, now, later = false, onView) }
-        if (later.isNotEmpty()) Text("Opening soon", style = LodgeItType.LabelSmall, color = LodgeItColors.TextSoft)
+        if (later.isNotEmpty()) Text("Opening soon", style = EventsType.LabelSmall, color = EventsColors.TextSoft)
         later.forEach { LotteryRow(it, now, later = true, onView) }
     }
 }
@@ -242,19 +242,19 @@ private fun monthDay(millis: Long): String = java.time.Instant.ofEpochMilli(mill
 private fun LotteryRow(lot: Lottery, now: Long, later: Boolean, onView: (String) -> Unit) {
     val alpha = if (later) 0.6f else 1f
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(LodgeItColors.PrimaryContainer.copy(alpha = if (later) 0.5f else 1f))
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(EventsColors.PrimaryContainer.copy(alpha = if (later) 0.5f else 1f))
             .clickable(role = Role.Button) { onView(lot.id) }
             .padding(horizontal = 14.dp, vertical = 12.dp).testTag("details_lottery_${lot.id}"),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(lot.title, style = LodgeItType.BodyStrong, color = LodgeItColors.Text.copy(alpha = alpha), maxLines = 2, modifier = Modifier.weight(1f, fill = false))
+                Text(lot.title, style = EventsType.BodyStrong, color = EventsColors.Text.copy(alpha = alpha), maxLines = 2, modifier = Modifier.weight(1f, fill = false))
                 LotteryStatusTag(lot, now)
             }
             Text(
                 "${monthDay(lot.registrationStart)} – ${monthDay(lot.registrationEnd)} · draw ${monthDay(lot.registrationEnd)}",
-                style = LodgeItType.Caption, color = LodgeItColors.TextSecondary.copy(alpha = alpha), maxLines = 1,
+                style = EventsType.Caption, color = EventsColors.TextSecondary.copy(alpha = alpha), maxLines = 1,
             )
         }
         if (later) SecondaryButton("View", { onView(lot.id) }, Modifier.testTag("details_lottery_view_${lot.id}"), size = ButtonSize.SMALL)
@@ -267,19 +267,19 @@ private fun LotteryRow(lot: Lottery, now: Long, later: Boolean, onView: (String)
 private fun JoinedSnackbar(text: String) {
     Row(
         Modifier.padding(horizontal = PageMargin, vertical = 10.dp).fillMaxWidth().heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(16.dp)).background(LodgeItColors.SkyTop.copy(alpha = 0.94f))
+            .clip(RoundedCornerShape(16.dp)).background(EventsColors.SkyTop.copy(alpha = 0.94f))
             .padding(horizontal = 16.dp, vertical = 12.dp).testTag("joined_snackbar"),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        LodgeItIcon(R.drawable.ic_check, tint = LodgeItColors.Green, size = 18.dp)
-        Text(text, style = LodgeItType.BodySmall, color = LodgeItColors.TextSoft)
+        EventsIcon(R.drawable.ic_check, tint = EventsColors.Green, size = 18.dp)
+        Text(text, style = EventsType.BodySmall, color = EventsColors.TextSoft)
     }
 }
 
 @Composable
 private fun androidx.compose.foundation.layout.RowScope.ResultBanner(text: String, tone: TagTone) {
     Box(Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(26.dp)).background(tone.bg).padding(horizontal = 18.dp).testTag("lottery_result"), contentAlignment = Alignment.CenterStart) {
-        Text(text, style = LodgeItType.Label, color = tone.fg)
+        Text(text, style = EventsType.Label, color = tone.fg)
     }
 }
 
@@ -461,7 +461,7 @@ class CampsiteDetailsViewModel(private val container: AppContainer, private val 
 }
 
 /**
- * Promo QR links (carbon-lodgeit://campsite/<id>) waiting to open on the details screen.
+ * Promo QR links (carbon-events://campsite/<id>) waiting to open on the details screen.
  *
  * @author Ansh Rajput
  * @author Vaibhav Baswala

@@ -26,11 +26,11 @@ class RepositoriesTest {
 
     // ---- The lottery lists the app reads ----
 
-    private fun storeWithLotteries(): InMemoryLodgeItStore {
+    private fun storeWithLotteries(): InMemoryEventsStore {
         val a = TestData.lottery(id = "a", start = now - 3 * day, end = now - day).copy(status = LotteryStatus.DRAWN)
         val b = TestData.lottery(id = "b", start = now - day, end = now + day)
         val c = TestData.lottery(id = "c", campsiteId = "johnston", start = now, end = now + 2 * day, owner = "owner-2")
-        return InMemoryLodgeItStore(LodgeItSnapshot(lotteries = listOf(a, b, c).associateBy { it.id }))
+        return InMemoryEventsStore(EventsSnapshot(lotteries = listOf(a, b, c).associateBy { it.id }))
     }
 
     @Test fun openLotteries_areTheOnesNotDrawnYet() = runTest {
@@ -56,7 +56,7 @@ class RepositoriesTest {
             WaitlistEntry(lot.id, "l1", "L1", now, status = EntryStatus.LOST),
             WaitlistEntry(lot.id, "l2", "L2", now, status = EntryStatus.LOST),
         )
-        val store = InMemoryLodgeItStore(LodgeItSnapshot(lotteries = mapOf(lot.id to lot), entries = list))
+        val store = InMemoryEventsStore(EventsSnapshot(lotteries = mapOf(lot.id to lot), entries = list))
         assertEquals(1, store.fillFreeSpots(lot.id, now, Random(3)))
         val winners = store.snapshot.entries.filter { it.status == EntryStatus.WON }.map { it.entrantId }
         assertEquals(2, winners.size)
@@ -68,7 +68,7 @@ class RepositoriesTest {
     // ---- Profiles ----
 
     @Test fun profiles_areListedByName_forTheAdmin() = runTest {
-        val store = InMemoryLodgeItStore()
+        val store = InMemoryEventsStore()
         store.saveProfile(UserProfile("z", "zoe Park", "z@example.com"))
         store.saveProfile(UserProfile("a", "Adam Kent", "a@example.com"))
         store.saveProfile(UserProfile("m", "Maya Chen", "m@example.com"))
@@ -78,7 +78,7 @@ class RepositoriesTest {
     // ---- Built into every repository ----
 
     @Test fun trustCheck_bydefault_readsWhoThePhoneIsTrustedFor() = runTest {
-        val store = InMemoryLodgeItStore(LodgeItSnapshot(devices = mapOf("pixel" to TrustedDevice("pixel", "adam", "Pixel 8", now))))
+        val store = InMemoryEventsStore(EventsSnapshot(devices = mapOf("pixel" to TrustedDevice("pixel", "adam", "Pixel 8", now))))
         val plain = object : ProfileRepository by store {
             override suspend fun trustedUserIdNow(deviceId: String): String? = observeUserIdForDevice(deviceId).first()
         }
@@ -87,7 +87,7 @@ class RepositoriesTest {
     }
 
     @Test fun logOutMark_isSavedOnTheProfile() = runTest {
-        val store = InMemoryLodgeItStore()
+        val store = InMemoryEventsStore()
         store.saveProfile(UserProfile("adam", "Adam Kent", "adam@example.com"))
         store.signOutEverywhere("adam", now)
         assertEquals(now, store.snapshot.profiles.getValue("adam").signedOutAt)

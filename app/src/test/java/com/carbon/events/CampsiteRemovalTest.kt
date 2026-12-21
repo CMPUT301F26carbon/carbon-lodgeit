@@ -53,11 +53,11 @@ class CampsiteRemovalTest {
     private val cancelled = entry("cancelled", EntryStatus.CANCELLED, today + 3, today + 5)
     private val everyone = listOf(waiting, upcoming, staying, unbooked, stayed, lost, cancelled)
 
-    private lateinit var store: InMemoryLodgeItStore
+    private lateinit var store: InMemoryEventsStore
 
     @Before fun setUp() {
         Dispatchers.setMain(dispatcher)
-        store = InMemoryLodgeItStore(LodgeItSnapshot(campsites = mapOf(site.id to site), lotteries = mapOf(lot.id to lot), entries = everyone))
+        store = InMemoryEventsStore(EventsSnapshot(campsites = mapOf(site.id to site), lotteries = mapOf(lot.id to lot), entries = everyone))
     }
 
     @After fun tearDown() { models.clear(); Dispatchers.resetMain() }

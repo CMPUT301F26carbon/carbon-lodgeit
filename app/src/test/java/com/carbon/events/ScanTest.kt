@@ -28,7 +28,7 @@ class ScanTest {
 
     private fun enter(code: String): String? {
         var opened: String? = null
-        compose.setContent { LodgeItTheme { ScanScreen(onClose = {}, onCampsite = { opened = it }) } }
+        compose.setContent { EventsTheme { ScanScreen(onClose = {}, onCampsite = { opened = it }) } }
         compose.onNodeWithTag("scan_manual").performClick()
         compose.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("scan_screen"))).performTextInput(code)
         compose.onNodeWithTag("scan_open").performClick()
@@ -40,15 +40,15 @@ class ScanTest {
 
     @Test fun otherCode_isRefused() {
         assertNull(enter("https://example.com/hello"))
-        compose.onNodeWithText("That isn't an LodgeIt campsite code.").assertExists()
+        compose.onNodeWithText("That isn't an Events campsite code.").assertExists()
     }
 
     @Test fun typedCode_isKept_whenThePhoneTurns() {
         val rotation = StateRestorationTester(compose)
-        rotation.setContent { LodgeItTheme { ScanScreen(onClose = {}, onCampsite = {}) } }
+        rotation.setContent { EventsTheme { ScanScreen(onClose = {}, onCampsite = {}) } }
         compose.onNodeWithTag("scan_manual").performClick()
-        compose.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("scan_screen"))).performTextInput("carbon-lodgeit://camp")
+        compose.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("scan_screen"))).performTextInput("carbon-events://camp")
         rotation.emulateSavedInstanceStateRestore()
-        compose.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("scan_screen"))).assert(hasText("carbon-lodgeit://camp"))
+        compose.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("scan_screen"))).assert(hasText("carbon-events://camp"))
     }
 }

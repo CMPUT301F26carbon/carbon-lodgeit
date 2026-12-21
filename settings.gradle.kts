@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "LodgeIt"
+rootProject.name = "CarbonEvents"
 include(":app")
