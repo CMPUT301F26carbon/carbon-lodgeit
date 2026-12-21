@@ -45,12 +45,12 @@ class BrandingTest {
     }
 
     @Test fun splash_greetsAReturningUser() {
-        compose.setContent { EventsTheme { SplashScreen(usingServer = false, returningName = "Maya") } }
+        compose.setContent { LodgeItTheme { SplashScreen(usingServer = false, returningName = "Maya") } }
         compose.onNode(hasText("Maya", substring = true)).assertExists()
     }
 
     @Test fun twilightSky_drawsWithItsContentOnTop() {
-        compose.setContent { EventsTheme { TwilightSky(variant = SkyVariant.MOON) { androidx.compose.material3.Text("On the sky") } } }
+        compose.setContent { LodgeItTheme { TwilightSky(variant = SkyVariant.MOON) { androidx.compose.material3.Text("On the sky") } } }
         compose.mainClock.advanceTimeBy(5_000)
         compose.onNodeWithText("On the sky").assertExists()
     }

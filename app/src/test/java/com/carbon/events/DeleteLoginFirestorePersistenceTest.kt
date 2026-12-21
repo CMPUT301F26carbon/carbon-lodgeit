@@ -43,7 +43,7 @@ import java.util.UUID
 class DeleteLoginFirestorePersistenceTest {
     private lateinit var db: FirebaseFirestore
     private lateinit var auth: FirebaseAuthStore
-    private lateinit var store: FirestoreEventsStore
+    private lateinit var store: FirestoreLodgeItStore
     private val tag = UUID.randomUUID().toString().take(8)
     private val email = "delete-$tag@example.com"
     private val password = "campfire8"
@@ -52,7 +52,7 @@ class DeleteLoginFirestorePersistenceTest {
 
     @Before fun setUp() {
         assumeTrue("Local Firebase services are not configured", System.getenv("FIRESTORE_EMULATOR") != null && System.getenv("AUTH_EMULATOR") != null)
-        val options = FirebaseOptions.Builder().setProjectId("demo-carbon-events")
+        val options = FirebaseOptions.Builder().setProjectId("demo-carbon-lodgeit")
             .setApplicationId("1:1:android:1").setApiKey("emulator-only").build()
         val app = FirebaseApp.initializeApp(ApplicationProvider.getApplicationContext(), options, "delete-${UUID.randomUUID()}")
         db = FirebaseFirestore.getInstance(app)
@@ -63,7 +63,7 @@ class DeleteLoginFirestorePersistenceTest {
         val (authHost, authPort) = requireNotNull(System.getenv("AUTH_EMULATOR")).split(":")
         firebaseAuth.useEmulator(authHost, authPort.toInt())
         auth = FirebaseAuthStore(firebaseAuth)
-        store = FirestoreEventsStore(db)
+        store = FirestoreLodgeItStore(db)
     }
 
     private fun signUp(): String {

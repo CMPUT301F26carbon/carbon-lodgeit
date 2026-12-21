@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.sp
  *
  * @author Aditya Nair
  */
-object EventsColors {
+object LodgeItColors {
     /** Main accent (lavender) for buttons and selection. */
     val Primary = Color(0xFFB9A9FF)
     /** Primary while pressed. */
@@ -141,7 +141,7 @@ val Fraunces = FontFamily(
  *
  * @author Aditya Nair
  */
-object EventsType {
+object LodgeItType {
     /** Greeting name, e.g. "Adam" on Explore: Fraunces 34/38. */
     val Display = TextStyle(fontFamily = Fraunces, fontWeight = FontWeight.SemiBold, fontSize = 34.sp, lineHeight = 38.sp)
     /** Owner dashboard name: Fraunces 30/34. */
@@ -152,7 +152,7 @@ object EventsType {
     val Headline = TextStyle(fontFamily = Fraunces, fontWeight = FontWeight.SemiBold, fontSize = 22.sp, lineHeight = 30.sp)
     /** Section headers, top-bar titles, dialog titles: Fraunces 18/26. */
     val Title = TextStyle(fontFamily = Fraunces, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, lineHeight = 26.sp)
-    /** Wordmark "Events" on splash: Plus Jakarta ExtraBold 34/36. */
+    /** Wordmark "LodgeIt" on splash: Plus Jakarta ExtraBold 34/36. */
     val Wordmark = TextStyle(fontFamily = Jakarta, fontWeight = FontWeight.ExtraBold, fontSize = 34.sp, lineHeight = 36.sp)
     /** Small titles and card headings. */
     val TitleSmall = TextStyle(fontFamily = Jakarta, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 24.sp)
@@ -176,18 +176,18 @@ object EventsType {
     val Overline = TextStyle(fontFamily = Jakarta, fontWeight = FontWeight.Bold, fontSize = 11.sp, lineHeight = 14.sp, letterSpacing = 0.8.sp)
 }
 
-/** Material typography mapped onto the Events styles. */
-val EventsTypography = Typography(
-    displaySmall = EventsType.Display,
-    headlineMedium = EventsType.Headline,
-    titleLarge = EventsType.Title,
-    titleMedium = EventsType.TitleSmall,
-    bodyLarge = EventsType.Body,
-    bodyMedium = EventsType.Body,
-    bodySmall = EventsType.BodySmall,
-    labelLarge = EventsType.Label,
-    labelMedium = EventsType.LabelSmall,
-    labelSmall = EventsType.Caption,
+/** Material typography mapped onto the LodgeIt styles. */
+val LodgeItTypography = Typography(
+    displaySmall = LodgeItType.Display,
+    headlineMedium = LodgeItType.Headline,
+    titleLarge = LodgeItType.Title,
+    titleMedium = LodgeItType.TitleSmall,
+    bodyLarge = LodgeItType.Body,
+    bodyMedium = LodgeItType.Body,
+    bodySmall = LodgeItType.BodySmall,
+    labelLarge = LodgeItType.Label,
+    labelMedium = LodgeItType.LabelSmall,
+    labelSmall = LodgeItType.Caption,
 )
 
 /**
@@ -195,7 +195,7 @@ val EventsTypography = Typography(
  *
  * @author Aditya Nair
  */
-object EventsShapes {
+object LodgeItShapes {
     /** Chips and small cards (12 dp corners). */
     val Small = RoundedCornerShape(12.dp)
     /** Fields and list cards (16 dp). */
@@ -209,42 +209,42 @@ object EventsShapes {
 }
 
 private val scheme = darkColorScheme(
-    primary = EventsColors.Primary,
-    onPrimary = EventsColors.OnPrimary,
-    primaryContainer = EventsColors.PrimaryContainer,
-    onPrimaryContainer = EventsColors.OnPrimaryContainer,
-    secondary = EventsColors.Coral,
-    onSecondary = EventsColors.OnCoral,
-    secondaryContainer = EventsColors.CoralContainer,
-    onSecondaryContainer = EventsColors.Coral,
-    tertiary = EventsColors.Green,
-    background = EventsColors.Background,
-    onBackground = EventsColors.Text,
-    surface = EventsColors.Surface,
-    onSurface = EventsColors.Text,
-    surfaceVariant = EventsColors.SurfaceSoft,
-    onSurfaceVariant = EventsColors.TextSecondary,
-    surfaceContainer = EventsColors.Surface,
-    surfaceContainerHigh = EventsColors.SurfaceSoft,
-    surfaceContainerHighest = EventsColors.SurfaceSoft,
-    outline = EventsColors.Outline,
-    outlineVariant = EventsColors.Outline,
-    error = EventsColors.Danger,
-    errorContainer = EventsColors.DangerContainer,
-    scrim = EventsColors.Scrim,
+    primary = LodgeItColors.Primary,
+    onPrimary = LodgeItColors.OnPrimary,
+    primaryContainer = LodgeItColors.PrimaryContainer,
+    onPrimaryContainer = LodgeItColors.OnPrimaryContainer,
+    secondary = LodgeItColors.Coral,
+    onSecondary = LodgeItColors.OnCoral,
+    secondaryContainer = LodgeItColors.CoralContainer,
+    onSecondaryContainer = LodgeItColors.Coral,
+    tertiary = LodgeItColors.Green,
+    background = LodgeItColors.Background,
+    onBackground = LodgeItColors.Text,
+    surface = LodgeItColors.Surface,
+    onSurface = LodgeItColors.Text,
+    surfaceVariant = LodgeItColors.SurfaceSoft,
+    onSurfaceVariant = LodgeItColors.TextSecondary,
+    surfaceContainer = LodgeItColors.Surface,
+    surfaceContainerHigh = LodgeItColors.SurfaceSoft,
+    surfaceContainerHighest = LodgeItColors.SurfaceSoft,
+    outline = LodgeItColors.Outline,
+    outlineVariant = LodgeItColors.Outline,
+    error = LodgeItColors.Danger,
+    errorContainer = LodgeItColors.DangerContainer,
+    scrim = LodgeItColors.Scrim,
 )
 
 /**
- * Applies the Events twilight theme to [content].
+ * Applies the LodgeIt twilight theme to [content].
  *
  * @author Aditya Nair
  */
 @Composable
-fun EventsTheme(content: @Composable () -> Unit) {
+fun LodgeItTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = scheme,
-        typography = EventsTypography,
-        shapes = Shapes(small = EventsShapes.Small, medium = EventsShapes.Medium, large = EventsShapes.Large),
+        typography = LodgeItTypography,
+        shapes = Shapes(small = LodgeItShapes.Small, medium = LodgeItShapes.Medium, large = LodgeItShapes.Large),
         content = content,
     )
 }
@@ -258,6 +258,6 @@ val PageMargin = 16.dp
  * @author Aditya Nair
  */
 @Composable
-fun EventsIcon(@DrawableRes icon: Int, modifier: Modifier = Modifier, tint: Color = EventsColors.Text, size: Dp = 22.dp, contentDescription: String? = null) {
+fun LodgeItIcon(@DrawableRes icon: Int, modifier: Modifier = Modifier, tint: Color = LodgeItColors.Text, size: Dp = 22.dp, contentDescription: String? = null) {
     Icon(painterResource(icon), contentDescription, modifier.size(size), tint = tint)
 }

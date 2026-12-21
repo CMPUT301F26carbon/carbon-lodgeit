@@ -38,7 +38,7 @@ class SignOutTest {
     private val dispatcher = UnconfinedTestDispatcher()
     private val models = ViewModelStore()
     private val adam = UserProfile("adam-kent", "Adam Kent", "adam@example.com", authUid = "uid-1", createdAt = TestData.NOW)
-    private val store = InMemoryEventsStore(EventsSnapshot(
+    private val store = InMemoryLodgeItStore(LodgeItSnapshot(
         profiles = mapOf(adam.id to adam),
         devices = listOf("pixel", "tablet").associateWith { TrustedDevice(it, adam.id, "Pixel 8", TestData.NOW) },
     ))

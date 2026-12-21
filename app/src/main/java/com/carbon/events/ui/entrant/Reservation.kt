@@ -151,23 +151,23 @@ fun ReservationScreen(container: AppContainer, profile: UserProfile, lotteryId: 
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = PageMargin).padding(top = 8.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             DuskCard(Modifier.fillMaxWidth(), onClick = { onCampsite(lot.campsiteId) }, padding = PaddingValues(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Box(Modifier.size(60.dp).clip(EventsShapes.Medium)) { CampsiteImage(lot.campsiteId, lot.imageBase64 ?: site?.imageBase64) }
+                    Box(Modifier.size(60.dp).clip(LodgeItShapes.Medium)) { CampsiteImage(lot.campsiteId, lot.imageBase64 ?: site?.imageBase64) }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(lot.campsiteName, style = EventsType.BodyStrong, color = EventsColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(lot.campsiteName, style = LodgeItType.BodyStrong, color = LodgeItColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         site?.let { MetaItem(R.drawable.ic_location, it.location) }
                         ReservationTag(r, s.today)
                     }
-                    EventsIcon(R.drawable.ic_chevron_right, tint = EventsColors.TextSecondary, size = 20.dp)
+                    LodgeItIcon(R.drawable.ic_chevron_right, tint = LodgeItColors.TextSecondary, size = 20.dp)
                 }
             }
-            if (r.status == EntryStatus.REJECTED) DuskCard(Modifier.fillMaxWidth(), color = EventsColors.DangerContainer, spacing = 4.dp) {
-                Text("Rejected by the owner", style = EventsType.BodyStrong, color = EventsColors.Text)
-                Text(r.note.ifBlank { "No reason given." }, style = EventsType.BodySmall, color = EventsColors.Text)
+            if (r.status == EntryStatus.REJECTED) DuskCard(Modifier.fillMaxWidth(), color = LodgeItColors.DangerContainer, spacing = 4.dp) {
+                Text("Rejected by the owner", style = LodgeItType.BodyStrong, color = LodgeItColors.Text)
+                Text(r.note.ifBlank { "No reason given." }, style = LodgeItType.BodySmall, color = LodgeItColors.Text)
             }
             DuskCard(Modifier.fillMaxWidth().testTag("reservation_details"), spacing = 10.dp) {
                 if (r.status == EntryStatus.WON) {
-                    Text(reservationCode(lot.id, profile.id), style = EventsType.Title, color = EventsColors.Coral)
-                    Text("Show this code at check-in", style = EventsType.Caption, color = EventsColors.TextTertiary)
+                    Text(reservationCode(lot.id, profile.id), style = LodgeItType.Title, color = LodgeItColors.Coral)
+                    Text("Show this code at check-in", style = LodgeItType.Caption, color = LodgeItColors.TextTertiary)
                     CardDivider()
                 }
                 DetailRow(R.drawable.ic_calendar, "Check-in", "${formatDayNum(r.checkInDay)} · ${site?.checkInTime.orEmpty()}")
@@ -186,21 +186,21 @@ fun ReservationScreen(container: AppContainer, profile: UserProfile, lotteryId: 
                 ReceiptCsv.fileName(r, code), { ReceiptCsv.build(r, code, site) }, Modifier.fillMaxWidth(),
             )
             DuskCard(Modifier.fillMaxWidth(), spacing = 6.dp) {
-                Text("Campsite rules", style = EventsType.TitleSmall, color = EventsColors.Text)
-                Text(site?.rules?.ifBlank { null } ?: DEFAULT_RULES, style = EventsType.BodySmall, color = EventsColors.TextSecondary)
+                Text("Campsite rules", style = LodgeItType.TitleSmall, color = LodgeItColors.Text)
+                Text(site?.rules?.ifBlank { null } ?: DEFAULT_RULES, style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary)
             }
             if (r.status == EntryStatus.WON) {
                 val mine = s.myRating
                 DuskCard(Modifier.fillMaxWidth(), spacing = 8.dp) {
-                    Text(if (mine == null) "How was your stay?" else "Your rating", style = EventsType.TitleSmall, color = EventsColors.Text)
+                    Text(if (mine == null) "How was your stay?" else "Your rating", style = LodgeItType.TitleSmall, color = LodgeItColors.Text)
                     if (mine != null) {
                         StarRow(mine.stars, null, size = 22)
-                        if (mine.comment.isNotBlank()) Text("“${mine.comment}”", style = EventsType.BodySmall, color = EventsColors.TextSecondary)
+                        if (mine.comment.isNotBlank()) Text("“${mine.comment}”", style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary)
                     }
                     SecondaryButton(if (mine == null) "Rate your stay" else "Edit rating", { rating = true }, Modifier.fillMaxWidth().testTag("rate_stay"), icon = R.drawable.ic_star, size = ButtonSize.SMALL)
                 }
             }
-            s.message?.let { Text(it, style = EventsType.BodySmall, color = EventsColors.Danger) }
+            s.message?.let { Text(it, style = LodgeItType.BodySmall, color = LodgeItColors.Danger) }
         }
         if (site != null) ActionBar {
             // Only entrants selected in the lottery can message the owner.
@@ -241,25 +241,25 @@ fun BookingCancelledScreen(r: Reservation, site: Campsite?, code: String, onBack
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Box(Modifier.padding(top = 24.dp).size(72.dp).clip(CircleShape).background(EventsColors.PrimaryContainer), contentAlignment = Alignment.Center) {
-            EventsIcon(R.drawable.ic_event_check, tint = EventsColors.Text, size = 32.dp)
+        Box(Modifier.padding(top = 24.dp).size(72.dp).clip(CircleShape).background(LodgeItColors.PrimaryContainer), contentAlignment = Alignment.Center) {
+            LodgeItIcon(R.drawable.ic_event_check, tint = LodgeItColors.Text, size = 32.dp)
         }
-        Text("Booking Cancelled", style = EventsType.Headline, color = EventsColors.Text)
+        Text("Booking Cancelled", style = LodgeItType.Headline, color = LodgeItColors.Text)
         Text(
             "${r.campsiteName} · ${formatStay(r.checkInDay, r.checkOutDay).substringBefore(" ·")}. Your spot goes to the next person on the waitlist.",
-            style = EventsType.BodySmall, color = EventsColors.TextSecondary, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         )
         DuskCard(Modifier.fillMaxWidth(), spacing = 10.dp) {
             r.endedAt?.let { SummaryRow("Cancelled on", formatDay(it)) }
             val owed = cancellationCharge(r, site)
-            if (owed == 0) SummaryRow("Refund", "Full refund to CarbonPay", EventsColors.Green)
-            else SummaryRow("First night not refunded", "$$owed", EventsColors.Amber)
+            if (owed == 0) SummaryRow("Refund", "Full refund to CarbonPay", LodgeItColors.Green)
+            else SummaryRow("First night not refunded", "$$owed", LodgeItColors.Amber)
             SummaryRow("Reservation code", code)
         }
         DuskCard(Modifier.fillMaxWidth(), padding = PaddingValues(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                EventsIcon(R.drawable.ic_bell, tint = EventsColors.TextSecondary, size = 18.dp)
-                Text("Cancellation confirmation sent to your notifications.", style = EventsType.BodySmall, color = EventsColors.TextSecondary)
+                LodgeItIcon(R.drawable.ic_bell, tint = LodgeItColors.TextSecondary, size = 18.dp)
+                Text("Cancellation confirmation sent to your notifications.", style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary)
             }
         }
         CsvDownloadButton("Download cancellation (CSV)", ReceiptCsv.fileName(r, code), { ReceiptCsv.build(r, code, site) }, Modifier.fillMaxWidth())

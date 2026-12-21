@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Status-bar icon for phone notifications: the Events logo (moon over a tent between pines) in one colour, as Android requires. -->
+<!-- Status-bar icon for phone notifications: the LodgeIt logo (moon over a tent between pines) in one colour, as Android requires. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
     android:viewportWidth="60" android:viewportHeight="60">

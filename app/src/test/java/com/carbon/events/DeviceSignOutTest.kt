@@ -23,7 +23,7 @@ class DeviceSignOutTest {
     private fun device(id: String, user: String) = TrustedDevice(id, user, "Pixel", TestData.NOW)
 
     @Test fun removeAllDevices_removesEveryPhoneOfThatPersonOnly() = runTest {
-        val store = InMemoryEventsStore(EventsSnapshot(devices = mapOf(
+        val store = InMemoryLodgeItStore(LodgeItSnapshot(devices = mapOf(
             "a1" to device("a1", "adam"), "a2" to device("a2", "adam"), "m1" to device("m1", "maya"),
         )))
         store.removeAllDevices("adam")
@@ -32,13 +32,13 @@ class DeviceSignOutTest {
     }
 
     @Test fun removeAllDevices_withNoPhones_doesNothing() = runTest {
-        val store = InMemoryEventsStore()
+        val store = InMemoryLodgeItStore()
         store.removeAllDevices("nobody")
         assertTrue(store.observeDevices("nobody").first().isEmpty())
     }
 
     @Test fun signedOutPhone_noLongerResolvesToThePerson() = runTest {
-        val store = InMemoryEventsStore(EventsSnapshot(devices = mapOf("a1" to device("a1", "adam"))))
+        val store = InMemoryLodgeItStore(LodgeItSnapshot(devices = mapOf("a1" to device("a1", "adam"))))
         assertEquals("adam", store.observeUserIdForDevice("a1").first())
         store.removeAllDevices("adam")
         assertEquals(null, store.observeUserIdForDevice("a1").first())

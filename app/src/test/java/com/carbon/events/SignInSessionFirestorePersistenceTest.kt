@@ -57,10 +57,10 @@ class SignInSessionFirestorePersistenceTest {
     private class Phone {
         val db: FirebaseFirestore
         val auth: FirebaseAuthStore
-        val store: FirestoreEventsStore
+        val store: FirestoreLodgeItStore
 
         init {
-            val options = FirebaseOptions.Builder().setProjectId("demo-carbon-events")
+            val options = FirebaseOptions.Builder().setProjectId("demo-carbon-lodgeit")
                 .setApplicationId("1:1:android:1").setApiKey("emulator-only").build()
             val app = FirebaseApp.initializeApp(ApplicationProvider.getApplicationContext(), options, "session-${UUID.randomUUID()}")
             db = FirebaseFirestore.getInstance(app)
@@ -71,7 +71,7 @@ class SignInSessionFirestorePersistenceTest {
             val (authHost, authPort) = requireNotNull(System.getenv("AUTH_EMULATOR")).split(":")
             firebaseAuth.useEmulator(authHost, authPort.toInt())
             auth = FirebaseAuthStore(firebaseAuth)
-            store = FirestoreEventsStore(db)
+            store = FirestoreLodgeItStore(db)
         }
     }
 

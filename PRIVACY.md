@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Events was built as a university project. This page explains what the app stores, why, and how
+LodgeIt was built as a university project. This page explains what the app stores, why, and how
 to remove it.
 
 ## What we collect

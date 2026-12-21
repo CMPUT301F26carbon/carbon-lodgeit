@@ -43,7 +43,7 @@ class WinnerBookingTest {
     private val today = dayOf(NOW)
 
     /** The sample data, plus Adam as a winner at Johnston Canyon who hasn't booked yet. Two other winners already have. */
-    private val store = InMemoryEventsStore(SampleData.snapshot(NOW).let { s ->
+    private val store = InMemoryLodgeItStore(SampleData.snapshot(NOW).let { s ->
         s.copy(entries = s.entries + WaitlistEntry(lot, me.id, me.name, NOW - 10 * DAY, EntryStatus.WON, campsiteId = "johnston-canyon", campsiteName = "Johnston Canyon", ownerId = SampleData.OWNER_ID, wonAt = NOW - 2 * HOUR))
     })
 
@@ -56,8 +56,8 @@ class WinnerBookingTest {
         }
         val c = AppContainer.inMemory(profile.id, clock, store)
         compose.setContent {
-            EventsTheme {
-                EventsApp(c, showSplash = false, splash = {}, setup = {}, alerts = {},
+            LodgeItTheme {
+                LodgeItApp(c, showSplash = false, splash = {}, setup = {}, alerts = {},
                     entrant = { LocalAppSession.current.let { EntrantShell(it.container, it.requireProfile(), it.profileVm, null, {}) } },
                     owner = {}, admin = {},
                 )

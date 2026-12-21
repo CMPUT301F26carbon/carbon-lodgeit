@@ -28,7 +28,7 @@ class ReplyDeadlineTest {
 
     private fun entry(id: String, status: EntryStatus, wonAt: Long? = null) = WaitlistEntry(lot.id, id, id.replaceFirstChar { it.uppercase() }, drawnAt - hour, status, wonAt = wonAt)
 
-    private fun store(maya: WaitlistEntry = entry("maya", EntryStatus.WON, drawnAt)) = InMemoryEventsStore(EventsSnapshot(
+    private fun store(maya: WaitlistEntry = entry("maya", EntryStatus.WON, drawnAt)) = InMemoryLodgeItStore(LodgeItSnapshot(
         campsites = mapOf(lot.campsiteId to TestData.campsite()),
         lotteries = mapOf(lot.id to lot),
         entries = listOf(maya, entry("sam", EntryStatus.LOST), entry("ella", EntryStatus.LOST)),

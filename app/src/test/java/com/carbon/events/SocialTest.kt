@@ -27,7 +27,7 @@ import org.robolectric.annotation.Config
 class SocialTest {
     @get:Rule val compose = createComposeRule()
     private val lot = TestData.lottery()
-    private val store = InMemoryEventsStore(EventsSnapshot(
+    private val store = InMemoryLodgeItStore(LodgeItSnapshot(
         campsites = mapOf("two-jack" to TestData.campsite()), lotteries = mapOf(lot.id to lot),
         entries = TestData.entries(count = 2).mapIndexed { i, e -> e.copy(status = if (i == 0) EntryStatus.WON else EntryStatus.LOST) },
     ))
@@ -35,7 +35,7 @@ class SocialTest {
 
     private fun open(userId: String, name: String, chat: Chat) {
         val c = AppContainer.inMemory(userId, FixedClock(TestData.NOW), store)
-        compose.setContent { EventsTheme { ChatScreen(c, UserProfile(userId, name, "$userId@example.com"), chat, onBack = {}) } }
+        compose.setContent { LodgeItTheme { ChatScreen(c, UserProfile(userId, name, "$userId@example.com"), chat, onBack = {}) } }
         compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("chat_screen")).fetchSemanticsNodes().isNotEmpty() }
     }
 

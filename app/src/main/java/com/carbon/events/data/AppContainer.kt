@@ -46,7 +46,7 @@ open class AppContainer(
     val usingServer: Boolean,
     val userId: String = deviceId,
     val auth: AuthRepository = InMemoryAuth(deviceId),
-    val social: SocialRepository = InMemoryEventsStore(),
+    val social: SocialRepository = InMemoryLodgeItStore(),
 ) {
     /** The same data layer, acting as the signed-in person [id] (set once their profile loads). */
     fun forUser(id: String): AppContainer =
@@ -90,7 +90,7 @@ open class AppContainer(
             val deviceId = readDeviceId(context)
             val firebase = FirebaseApp.getApps(context).firstOrNull() ?: FirebaseApp.initializeApp(context)
             return if (firebase != null) {
-                val store = FirestoreEventsStore(FirebaseFirestore.getInstance(firebase))
+                val store = FirestoreLodgeItStore(FirebaseFirestore.getInstance(firebase))
                 AppContainer(
                     deviceId, readDeviceName(), store, store, store, store, Clock.System, usingServer = true,
                     auth = FirebaseAuthStore(FirebaseAuth.getInstance(firebase)), social = store,
@@ -109,7 +109,7 @@ open class AppContainer(
         }
 
         /** A container on an in-memory store, for tests and builds without Firebase. */
-        fun inMemory(deviceId: String, clock: Clock, store: InMemoryEventsStore = InMemoryEventsStore(), auth: AuthRepository = InMemoryAuth(deviceId)) =
+        fun inMemory(deviceId: String, clock: Clock, store: InMemoryLodgeItStore = InMemoryLodgeItStore(), auth: AuthRepository = InMemoryAuth(deviceId)) =
             AppContainer(deviceId, "This phone", store, store, store, store, clock, usingServer = false, auth = auth, social = store)
 
         /**

@@ -1,6 +1,6 @@
 # Architecture
 
-How Events is put together, and why. For the data layout and security rules, see
+How LodgeIt is put together, and why. For the data layout and security rules, see
 [FIREBASE_SETUP.md](FIREBASE_SETUP.md). For the full API reference, run
 `./gradlew :app:dokkaGenerateHtml`.
 
@@ -17,8 +17,8 @@ How Events is put together, and why. For the data layout and security rules, see
                           │ rules                        │ reads and writes
            ┌──────────────▼─────────── domain/ ┐  ┌──────▼─────── data/ ─────────────┐
  Model     │ Lottery draws, shared lotteries, │  │ Repository interfaces             │
-           │ bookings, search, validation, QR │  │  ├─ FirestoreEventsStore (live)   │
-           └──────────────────────────────────┘  │  └─ InMemoryEventsStore (demo,    │
+           │ bookings, search, validation, QR │  │  ├─ FirestoreLodgeItStore (live)   │
+           └──────────────────────────────────┘  │  └─ InMemoryLodgeItStore (demo,    │
                                                  │      tests)                       │
                                                  │ Auth, BackgroundSync, mapping     │
                                                  └───────────────────────────────────┘

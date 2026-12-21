@@ -1,6 +1,6 @@
-# Contributing to Events
+# Contributing to LodgeIt
 
-Thanks for helping build Events. This guide covers how we branch, commit, review and document
+Thanks for helping build LodgeIt. This guide covers how we branch, commit, review and document
 changes so the project stays easy to work on.
 
 ## Getting set up

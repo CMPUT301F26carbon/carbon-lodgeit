@@ -23,8 +23,8 @@ import org.junit.Test
 class RepositoryLifecycleTest {
     private val now = TestData.NOW
     private val lot = TestData.lottery().copy(bookingStartDay = 100, bookingEndDay = 114)
-    private fun store() = InMemoryEventsStore(EventsSnapshot(campsites = mapOf("two-jack" to TestData.campsite()), lotteries = mapOf(lot.id to lot)))
-    private suspend fun winner(s: InMemoryEventsStore): String {
+    private fun store() = InMemoryLodgeItStore(LodgeItSnapshot(campsites = mapOf("two-jack" to TestData.campsite()), lotteries = mapOf(lot.id to lot)))
+    private suspend fun winner(s: InMemoryLodgeItStore): String {
         s.joinWaitlist(lot.id, "maya", "Maya Chen", now)
         s.runDrawIfDue(lot.id, lot.registrationEnd, Random(1))
         return "maya"
@@ -50,7 +50,7 @@ class RepositoryLifecycleTest {
     }
 
     @Test fun fullWaitlist_rejectionDoesNotChangeEntryCount() = runTest {
-        val s = InMemoryEventsStore(EventsSnapshot(lotteries = mapOf(lot.id to lot.copy(waitlistCap = 1))))
+        val s = InMemoryLodgeItStore(LodgeItSnapshot(lotteries = mapOf(lot.id to lot.copy(waitlistCap = 1))))
         s.joinWaitlist(lot.id, "maya", "Maya", now)
         try { s.joinWaitlist(lot.id, "liam", "Liam", now); fail("Capacity must be enforced") }
         catch (e: WaitlistException) { assertEquals(WaitlistError.FULL, e.error) }
@@ -105,7 +105,7 @@ class RepositoryLifecycleTest {
         val clock = FixedClock(now)
         val own = lot.copy(registrationEnd = now + 500)
         val other = own.copy(id = "other", ownerId = "other-owner")
-        val s = InMemoryEventsStore(EventsSnapshot(lotteries = mapOf(own.id to own, other.id to other)))
+        val s = InMemoryLodgeItStore(LodgeItSnapshot(lotteries = mapOf(own.id to own, other.id to other)))
         val scheduler = DrawScheduler(s, clock, tickMillis = 100)
         scheduler.actAs(lot.ownerId)
         val job = scheduler.start(backgroundScope)

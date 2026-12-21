@@ -1,5 +1,5 @@
 /**
- * InMemoryEventsStoreTest.kt (Vaibhav)
+ * InMemoryLodgeItStoreTest.kt (Vaibhav)
  *
  * Purpose: unit tests for the repository contract using the in-memory store: creating
  * campsites (US 02.01.01), joining / leaving waiting lists (US 01.02.01, US 01.02.02),
@@ -25,9 +25,9 @@ import kotlin.random.Random
 /**
  * @author Vaibhav Baswala
  */
-class InMemoryEventsStoreTest {
+class InMemoryLodgeItStoreTest {
 
-    private fun store() = InMemoryEventsStore(EventsSnapshot(
+    private fun store() = InMemoryLodgeItStore(LodgeItSnapshot(
         campsites = mapOf("two-jack" to TestData.campsite()),
         lotteries = mapOf("lot-1" to TestData.lottery(winners = 2)),
     ))
@@ -116,7 +116,7 @@ class InMemoryEventsStoreTest {
     @Test
     fun scheduler_drawsOnlyDueLotteries() = runTest {
         val clock = FixedClock(NOW)
-        val s = InMemoryEventsStore(SampleData.snapshot(NOW))
+        val s = InMemoryLodgeItStore(SampleData.snapshot(NOW))
         val scheduler = DrawScheduler(s, clock)
         assertEquals(0, scheduler.drawDue(s.observeLotteries().first()))
         clock.advanceBy(3 * TestData.MIN) // the sample Lake Louise lottery closes 2 min after "now"

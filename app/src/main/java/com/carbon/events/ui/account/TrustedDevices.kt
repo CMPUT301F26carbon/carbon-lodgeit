@@ -45,9 +45,9 @@ fun TrustedDevicesScreen(vm: ProfileViewModel, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         BackTopBar("Trusted devices", onBack)
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = PageMargin).padding(top = 8.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text("These stay signed in without a password. Remove one to sign it out.", style = EventsType.Body, color = EventsColors.TextSecondary)
+            Text("These stay signed in without a password. Remove one to sign it out.", style = LodgeItType.Body, color = LodgeItColors.TextSecondary)
             DuskCard(Modifier.fillMaxWidth().testTag("trusted_phones"), padding = PaddingValues(6.dp)) {
-                if (devices.isEmpty()) Text("No trusted phones.", style = EventsType.BodySmall, color = EventsColors.TextTertiary, modifier = Modifier.padding(8.dp))
+                if (devices.isEmpty()) Text("No trusted phones.", style = LodgeItType.BodySmall, color = LodgeItColors.TextTertiary, modifier = Modifier.padding(8.dp))
                 devices.forEach { d ->
                     val here = d.deviceId == vm.deviceId
                     Row(
@@ -56,29 +56,29 @@ fun TrustedDevicesScreen(vm: ProfileViewModel, onBack: () -> Unit) {
                     ) {
                         IconTile(R.drawable.ic_smartphone)
                         Column(Modifier.weight(1f)) {
-                            Text(d.model.ifBlank { "Android phone" }, style = EventsType.BodyStrong, color = EventsColors.Text, maxLines = 1)
+                            Text(d.model.ifBlank { "Android phone" }, style = LodgeItType.BodyStrong, color = LodgeItColors.Text, maxLines = 1)
                             Text(
                                 (if (here) "This phone · " else "") + (if (d.addedAt > 0) "Added ${formatDay(d.addedAt)}" else "Trusted"),
-                                style = EventsType.Caption, color = EventsColors.TextTertiary,
+                                style = LodgeItType.Caption, color = LodgeItColors.TextTertiary,
                             )
                         }
-                        TextLinkButton("Remove", { confirm = d }, Modifier.testTag("device_remove_${d.deviceId}"), color = EventsColors.Danger)
+                        TextLinkButton("Remove", { confirm = d }, Modifier.testTag("device_remove_${d.deviceId}"), color = LodgeItColors.Danger)
                     }
                 }
             }
             if (!trustedHere) {
-                Text("This phone isn't trusted, so you'll sign in again next time.", style = EventsType.BodySmall, color = EventsColors.TextSecondary)
+                Text("This phone isn't trusted, so you'll sign in again next time.", style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary)
                 SecondaryButton("Trust this phone", vm::trustThisPhone, Modifier.fillMaxWidth().testTag("device_trust_here"), icon = R.drawable.ic_shield)
             }
-            message?.let { Text(it, style = EventsType.BodySmall, color = EventsColors.Text, modifier = Modifier.testTag("device_message")) }
+            message?.let { Text(it, style = LodgeItType.BodySmall, color = LodgeItColors.Text, modifier = Modifier.testTag("device_message")) }
         }
     }
     confirm?.let { d ->
         val here = d.deviceId == vm.deviceId
         ConfirmDialog(
             R.drawable.ic_smartphone, if (here) "Stop trusting this phone?" else "Remove ${d.model.ifBlank { "this phone" }}?",
-            if (here) "You'll stay signed in for now, but you'll need your password next time you open Events."
-            else "It will be signed out the next time it opens Events.",
+            if (here) "You'll stay signed in for now, but you'll need your password next time you open LodgeIt."
+            else "It will be signed out the next time it opens LodgeIt.",
             "Remove", onConfirm = { confirm = null; vm.removeDevice(d) }, onDismiss = { confirm = null }, destructive = true,
         )
     }

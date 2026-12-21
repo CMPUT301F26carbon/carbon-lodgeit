@@ -1,7 +1,7 @@
 # Code of Conduct
 
 ## Our commitment
-We want Events to be a welcoming project for everyone, whatever their background, identity or
+We want LodgeIt to be a welcoming project for everyone, whatever their background, identity or
 level of experience. We commit to making taking part a respectful, harassment-free experience.
 
 ## What we expect

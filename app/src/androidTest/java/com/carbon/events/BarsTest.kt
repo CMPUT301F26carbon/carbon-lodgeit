@@ -29,14 +29,14 @@ class BarsTest {
     @Test fun navBar_opensTheTabTapped() {
         val items = listOf(NavItem("explore", "Explore", R.drawable.ic_explore), NavItem("profile", "Profile", R.drawable.ic_person))
         var route by mutableStateOf("explore")
-        compose.setContent { EventsTheme { EventsNavBar(items, route) { route = it.route } } }
+        compose.setContent { LodgeItTheme { LodgeItNavBar(items, route) { route = it.route } } }
         compose.onNodeWithTag("nav_Profile").performClick()
         assertEquals("profile", route)
     }
 
     @Test fun topBar_showsItsTitle_andGoesBack() {
         var back = 0
-        compose.setContent { EventsTheme { BackTopBar("Trusted devices", { back++ }) } }
+        compose.setContent { LodgeItTheme { BackTopBar("Trusted devices", { back++ }) } }
         compose.onNodeWithText("Trusted devices").assertExists()
         compose.onNodeWithContentDescription("Back").performClick()
         assertEquals(1, back)
@@ -44,7 +44,7 @@ class BarsTest {
 
     @Test fun confirmDialog_confirmsOrCancels() {
         val said = mutableListOf<String>()
-        compose.setContent { EventsTheme { ConfirmDialog(R.drawable.ic_logout, "Sign out?", "You'll need your password.", "Sign out", { said += "yes" }, { said += "no" }) } }
+        compose.setContent { LodgeItTheme { ConfirmDialog(R.drawable.ic_logout, "Sign out?", "You'll need your password.", "Sign out", { said += "yes" }, { said += "no" }) } }
         compose.onNodeWithText("Sign out?").assertExists()
         compose.onNodeWithText("Cancel").performClick()
         compose.onNodeWithText("Sign out").performClick()

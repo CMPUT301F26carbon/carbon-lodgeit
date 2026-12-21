@@ -1,7 +1,7 @@
 /**
- * FirestoreEventsStoreTest.kt (Vaibhav)
+ * FirestoreLodgeItStoreTest.kt (Vaibhav)
  *
- * Purpose: Tests for FirestoreEventsStore.kt against the security rules on the local Firebase
+ * Purpose: Tests for FirestoreLodgeItStore.kt against the security rules on the local Firebase
  * emulators, never the production project (enabled only when FIRESTORE_EMULATOR and
  * AUTH_EMULATOR are set): an owner's campsite keeps every detail through the server
  * (US 02.01.01, US 02.01.03), shows in their list, can be edited, and goes when deleted. The class name ends in FirestorePersistenceTest so the
@@ -41,8 +41,8 @@ import java.util.UUID
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 @LooperMode(LooperMode.Mode.INSTRUMENTATION_TEST)
-class FirestoreEventsStoreFirestorePersistenceTest {
-    private lateinit var store: FirestoreEventsStore
+class FirestoreLodgeItStoreFirestorePersistenceTest {
+    private lateinit var store: FirestoreLodgeItStore
     private lateinit var auth: FirebaseAuthStore
     private val tag = UUID.randomUUID().toString().take(8)
 
@@ -50,7 +50,7 @@ class FirestoreEventsStoreFirestorePersistenceTest {
 
     @Before fun setUp() {
         assumeTrue("Local Firebase services are not configured", System.getenv("FIRESTORE_EMULATOR") != null && System.getenv("AUTH_EMULATOR") != null)
-        val options = FirebaseOptions.Builder().setProjectId("demo-carbon-events").setApplicationId("1:1:android:1").setApiKey("emulator-only").build()
+        val options = FirebaseOptions.Builder().setProjectId("demo-carbon-lodgeit").setApplicationId("1:1:android:1").setApiKey("emulator-only").build()
         val app = FirebaseApp.initializeApp(ApplicationProvider.getApplicationContext(), options, "store-${UUID.randomUUID()}")
         val db = FirebaseFirestore.getInstance(app)
         val (host, port) = requireNotNull(System.getenv("FIRESTORE_EMULATOR")).split(":")
@@ -60,7 +60,7 @@ class FirestoreEventsStoreFirestorePersistenceTest {
         val (authHost, authPort) = requireNotNull(System.getenv("AUTH_EMULATOR")).split(":")
         firebaseAuth.useEmulator(authHost, authPort.toInt())
         auth = FirebaseAuthStore(firebaseAuth)
-        store = FirestoreEventsStore(db)
+        store = FirestoreLodgeItStore(db)
     }
 
     private fun owner(): String {

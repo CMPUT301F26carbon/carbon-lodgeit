@@ -64,13 +64,13 @@ private val BarShape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
  * @author Aditya Nair
  */
 @Composable
-fun EventsNavBar(items: List<NavItem>, selectedRoute: String?, onSelect: (NavItem) -> Unit) {
+fun LodgeItNavBar(items: List<NavItem>, selectedRoute: String?, onSelect: (NavItem) -> Unit) {
     Box(
         Modifier
             .fillMaxWidth()
             .shadow(24.dp, BarShape, ambientColor = Color(0x471F1459), spotColor = Color(0x471F1459))
             .clip(BarShape)
-            .background(EventsColors.Bar)
+            .background(LodgeItColors.Bar)
             .navigationBarsPadding(),
     ) {
         Row(Modifier.fillMaxWidth().height(80.dp).padding(horizontal = 8.dp)) {
@@ -93,11 +93,11 @@ private fun RowScope.TabItem(item: NavItem, selected: Boolean, onClick: () -> Un
         verticalArrangement = Arrangement.Center,
     ) {
         Box(
-            Modifier.size(width = 56.dp, height = 30.dp).clip(RoundedCornerShape(15.dp)).background(if (selected) EventsColors.Pill else Color.Transparent),
+            Modifier.size(width = 56.dp, height = 30.dp).clip(RoundedCornerShape(15.dp)).background(if (selected) LodgeItColors.Pill else Color.Transparent),
             contentAlignment = Alignment.Center,
-        ) { EventsIcon(item.icon, tint = if (selected) Color.White else EventsColors.OnBar, size = 24.dp) }
+        ) { LodgeItIcon(item.icon, tint = if (selected) Color.White else LodgeItColors.OnBar, size = 24.dp) }
         Spacer(Modifier.height(4.dp))
-        Text(item.label, style = if (selected) EventsType.LabelSmall else EventsType.Caption, color = if (selected) Color.White else EventsColors.OnBar, maxLines = 1)
+        Text(item.label, style = if (selected) LodgeItType.LabelSmall else LodgeItType.Caption, color = if (selected) Color.White else LodgeItColors.OnBar, maxLines = 1)
     }
 }
 
@@ -118,11 +118,11 @@ private fun RowScope.RaisedItem(item: NavItem, onClick: () -> Unit) {
                 .size(52.dp)
                 .clip(CircleShape)
                 .background(Brush.linearGradient(listOf(Color(0xFFF59A92), Color(0xFFC77DB5))))
-                .border(3.dp, EventsColors.Bar, CircleShape),
+                .border(3.dp, LodgeItColors.Bar, CircleShape),
             contentAlignment = Alignment.Center,
-        ) { EventsIcon(item.icon, tint = Color.White, size = 24.dp) }
+        ) { LodgeItIcon(item.icon, tint = Color.White, size = 24.dp) }
         Spacer(Modifier.height(3.dp))
-        Text(item.label, style = EventsType.Caption, color = EventsColors.OnBar)
+        Text(item.label, style = LodgeItType.Caption, color = LodgeItColors.OnBar)
     }
 }
 
@@ -143,7 +143,7 @@ fun BackTopBar(
         GlassIconButton(icon, if (icon == R.drawable.ic_close) "Close" else "Back", onBack)
         if (title != null) {
             Spacer(Modifier.width(8.dp))
-            Text(title, style = EventsType.Title, color = EventsColors.Text, modifier = Modifier.weight(1f), maxLines = 1)
+            Text(title, style = LodgeItType.Title, color = LodgeItColors.Text, modifier = Modifier.weight(1f), maxLines = 1)
         } else {
             Spacer(Modifier.weight(1f))
         }
@@ -163,7 +163,7 @@ fun ActionBar(modifier: Modifier = Modifier, header: (@Composable () -> Unit)? =
             .fillMaxWidth()
             .shadow(24.dp, BarShape, ambientColor = Color(0x471F1459), spotColor = Color(0x471F1459))
             .clip(BarShape)
-            .background(EventsColors.Bar)
+            .background(LodgeItColors.Bar)
             .navigationBarsPadding()
             .padding(horizontal = PageMargin, vertical = 18.dp),
     ) {
@@ -196,24 +196,24 @@ fun ConfirmDialog(
         Column(
             Modifier
                 .width(312.dp)
-                .clip(EventsShapes.XLarge)
-                .background(EventsColors.Surface)
+                .clip(LodgeItShapes.XLarge)
+                .background(LodgeItColors.Surface)
                 .padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 20.dp)
                 .testTag("confirm_dialog"),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (destructive) {
-                Box(Modifier.size(52.dp).clip(RoundedCornerShape(18.dp)).background(EventsColors.Danger.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
-                    EventsIcon(icon, tint = EventsColors.Danger, size = 26.dp)
+                Box(Modifier.size(52.dp).clip(RoundedCornerShape(18.dp)).background(LodgeItColors.Danger.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
+                    LodgeItIcon(icon, tint = LodgeItColors.Danger, size = 26.dp)
                 }
             } else {
-                Box(Modifier.size(56.dp).clip(CircleShape).background(EventsColors.PrimaryContainer), contentAlignment = Alignment.Center) {
-                    EventsIcon(icon, size = 28.dp)
+                Box(Modifier.size(56.dp).clip(CircleShape).background(LodgeItColors.PrimaryContainer), contentAlignment = Alignment.Center) {
+                    LodgeItIcon(icon, size = 28.dp)
                 }
             }
-            Text(title, style = EventsType.Title, color = EventsColors.Text, textAlign = TextAlign.Center)
-            Text(message, style = EventsType.BodySmall, color = EventsColors.TextSecondary, textAlign = TextAlign.Center)
+            Text(title, style = LodgeItType.Title, color = LodgeItColors.Text, textAlign = TextAlign.Center)
+            Text(message, style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary, textAlign = TextAlign.Center)
             extra?.invoke()
             Spacer(Modifier.height(2.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
