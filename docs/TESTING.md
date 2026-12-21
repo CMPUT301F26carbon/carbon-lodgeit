@@ -27,7 +27,7 @@ Firestore tests need the emulators (Node.js and `firebase-tools`):
 
 ```bash
 FIRESTORE_EMULATOR=127.0.0.1:8180 AUTH_EMULATOR=127.0.0.1:9199 \
-firebase emulators:exec --project demo-carbon-events --config firebase.test.json --only auth,firestore \
+firebase emulators:exec --project demo-carbon-lodgeit --config firebase.test.json --only auth,firestore \
   "./gradlew :app:testDebugUnitTest --tests '*FirestorePersistenceTest' --tests '*AccessRulesTest'"
 ```
 

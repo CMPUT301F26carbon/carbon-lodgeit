@@ -22,7 +22,7 @@ and a red "Offline demo – no Firebase, nothing is saved" strip shows at the to
 
 ## 1. Create the project
 1. Go to <https://console.firebase.google.com> and sign in with a team Google account.
-2. **Add project** and name it, for example `carbon-events`. Google Analytics is optional.
+2. **Add project** and name it, for example `carbon-lodgeit`. Google Analytics is optional.
 3. Stay on the **Spark** plan.
 
 ## 2. Register the Android app
@@ -42,7 +42,7 @@ offline demo mode.
 
 1. **Sign-in method → Email/Password → Enable** (leave "Email link" off). People who sign up
    with a phone number also use this provider: the app turns the number into a private login
-   address ending in `@phone.carbon-events.app`, so no SMS service is needed.
+   address ending in `@phone.carbon-lodgeit.app`, so no SMS service is needed.
 2. **Settings → User actions → Email enumeration protection → turn it off.** With it on,
    Firebase won't change a login's email directly and sends a verification link instead, so
    changing your email in Profile would wait on that link. With it off, the change happens straight
@@ -174,12 +174,12 @@ The full rules, with a comment on each, are in [`docs/firestore.rules`](firestor
 
 ## 11. Testing the rules locally
 The rules and the Firestore code are tested against the local Firebase emulators, never the real
-project (the demo project ID `demo-carbon-events` can't reach the internet).
+project (the demo project ID `demo-carbon-lodgeit` can't reach the internet).
 
 ```bash
 npm install --global firebase-tools
 FIRESTORE_EMULATOR=127.0.0.1:8180 AUTH_EMULATOR=127.0.0.1:9199 \
-firebase emulators:exec --project demo-carbon-events --config firebase.test.json --only auth,firestore \
+firebase emulators:exec --project demo-carbon-lodgeit --config firebase.test.json --only auth,firestore \
   "./gradlew :app:testDebugUnitTest --tests '*FirestorePersistenceTest' --tests '*AccessRulesTest'"
 ```
 

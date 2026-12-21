@@ -75,4 +75,4 @@ Halfway checkpoint (Part 3): the 30 selected user stories.
 - Real-time owner–guest messaging.
 - Firestore security rules, and unit, UI and rules tests in CI.
 
-[Unreleased]: https://github.com/CMPUT301F26carbon/carbon-events/compare/master...fix/new
+[Unreleased]: https://github.com/CMPUT301F26carbon/carbon-lodgeit/compare/master...fix/new

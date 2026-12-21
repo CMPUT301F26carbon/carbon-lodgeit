@@ -33,7 +33,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="carbon-events" android:host="campsite" />
+                <data android:scheme="carbon-lodgeit" android:host="campsite" />
             </intent-filter>
         </activity>
     </application>
