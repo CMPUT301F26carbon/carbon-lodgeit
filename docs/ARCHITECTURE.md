@@ -89,4 +89,4 @@ user trusts stays signed in, and admins can block a phone to keep a removed user
 * [FIREBASE_SETUP.md](FIREBASE_SETUP.md): collections, fields, indexes and rules
 * [TESTING.md](TESTING.md): how each layer is tested
 * [UML class diagrams](../images/uml) and the
-  [MVC Design](https://github.com/CMPUT301F26carbon/carbon-events/wiki/Part-4:-MVC-Design) wiki page
+  [MVC Design](https://github.com/CMPUT301F26carbon/carbon-lodgeit/wiki/Part-4:-MVC-Design) wiki page
