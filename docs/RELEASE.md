@@ -7,7 +7,6 @@ How to build a version of LodgeIt to install on phones or hand in.
 - [ ] The Firebase project has the latest rules and indexes from `docs/` published
       ([FIREBASE_SETUP.md, steps 5 and 6](FIREBASE_SETUP.md#5-publish-the-security-rules)).
 - [ ] `google-services.json` for the right Firebase project is in `app/`.
-- [ ] [CHANGELOG.md](../CHANGELOG.md) has a section for the new version.
 
 ## 2. Set the version
 In `app/build.gradle.kts`, under `defaultConfig`:
