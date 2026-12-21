@@ -156,10 +156,11 @@ class FirestoreLodgeItStore(private val db: FirebaseFirestore) :
                 db.batch().also { b -> group.forEach { b.update(it.reference, field, name) } }.commit().await()
             }
         }
-        rename(campsites.whereEqualTo("ownerId", userId).get().await().documents, "ownerName")
-        rename(allEntrants.whereEqualTo("userId", userId).get().await().documents, "userName")
-        rename(chats.whereEqualTo("ownerId", userId).get().await().documents, "ownerName")
-        rename(chats.whereEqualTo("entrantId", userId).get().await().documents, "entrantName")
+        suspend fun docsOf(query: Query) = runCatching { query.get().await().documents }.getOrDefault(emptyList())
+        rename(docsOf(campsites.whereEqualTo("ownerId", userId)), "ownerName")
+        rename(docsOf(allEntrants.whereEqualTo("userId", userId)), "userName")
+        rename(docsOf(chats.whereEqualTo("ownerId", userId)), "ownerName")
+        rename(docsOf(chats.whereEqualTo("entrantId", userId)), "entrantName")
     }
 
     override suspend fun saveProfile(profile: UserProfile) {
