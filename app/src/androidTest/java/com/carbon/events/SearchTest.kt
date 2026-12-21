@@ -34,7 +34,7 @@ class SearchTest {
     )
     @get:Rule(order = 1) val compose = createComposeRule()
     private val clock = FixedClock(NOW)
-    private val store = InMemoryLodgeItStore(SampleData.snapshot(NOW))
+    private val store = InMemoryEventsStore(SampleData.snapshot(NOW))
 
     /** Signs [profile] in on this phone and opens the entrant app on Explore. */
     private fun launchEntrant(profile: UserProfile, seed: suspend () -> Unit = {}) {
@@ -45,8 +45,8 @@ class SearchTest {
         }
         val c = AppContainer.inMemory(profile.id, clock, store)
         compose.setContent {
-            LodgeItTheme {
-                LodgeItApp(c, showSplash = false, splash = {}, setup = {}, alerts = {},
+            EventsTheme {
+                EventsApp(c, showSplash = false, splash = {}, setup = {}, alerts = {},
                     entrant = { LocalAppSession.current.let { EntrantShell(it.container, it.requireProfile(), it.profileVm, null, {}) } },
                     owner = {}, admin = {},
                 )

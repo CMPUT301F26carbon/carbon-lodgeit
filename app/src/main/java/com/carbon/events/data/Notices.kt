@@ -44,5 +44,5 @@ fun announcementNotice(lottery: Lottery, recipientId: String, text: String, now:
  */
 fun warningNotice(recipientId: String, text: String, now: Long) = AppNotification(
     id = "", recipientId = recipientId, type = NotificationType.WARNING,
-    title = "Warning from the LodgeIt team", body = text, lotteryId = "", campsiteId = "", createdAt = now,
+    title = "Warning from the Events team", body = text, lotteryId = "", campsiteId = "", createdAt = now,
 )

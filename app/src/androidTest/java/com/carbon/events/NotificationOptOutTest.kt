@@ -36,7 +36,7 @@ class NotificationOptOutTest {
     )
     @get:Rule(order = 1) val compose = createComposeRule()
     private val clock = FixedClock(NOW)
-    private val store = InMemoryLodgeItStore(SampleData.snapshot(NOW))
+    private val store = InMemoryEventsStore(SampleData.snapshot(NOW))
 
     /** Signs [profile] in on this phone and opens the whole app, whichever role it is using. */
     private fun launchApp(profile: UserProfile, firstScreen: String, seed: suspend () -> Unit = {}) {
@@ -47,8 +47,8 @@ class NotificationOptOutTest {
         }
         val c = AppContainer.inMemory(profile.id, clock, store)
         compose.setContent {
-            LodgeItTheme {
-                LodgeItApp(c, showSplash = false, splash = {},
+            EventsTheme {
+                EventsApp(c, showSplash = false, splash = {},
                     setup = { SetupScreen(LocalAppSession.current.profileVm) }, alerts = {},
                     entrant = { LocalAppSession.current.let { EntrantShell(it.container, it.requireProfile(), it.profileVm, null, {}) } },
                     owner = { LocalAppSession.current.let { OwnerShell(it.container, it.requireProfile(), it.profileVm) } },

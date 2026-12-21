@@ -37,7 +37,7 @@ class BellCountTest {
     private val chat = Chat(Chat.idFor("two-jack", "maya"), "two-jack", "Two Jack Lakeside", "owner-1", "Priya", "maya", "Maya", lotteryKey = "lot-1")
     private fun note(id: String, to: String = "maya") = AppNotification(id, to, NotificationType.MESSAGE, "Gates open at 2 pm", "", "lot-1", "two-jack", now)
 
-    private val store = InMemoryLodgeItStore(LodgeItSnapshot(
+    private val store = InMemoryEventsStore(EventsSnapshot(
         campsites = mapOf("two-jack" to TestData.campsite()),
         lotteries = mapOf("lot-1" to TestData.lottery()),
         entries = listOf(WaitlistEntry("lot-1", "maya", "Maya", now - TestData.DAY, EntryStatus.WON)),

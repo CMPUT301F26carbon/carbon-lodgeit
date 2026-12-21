@@ -39,7 +39,7 @@ class CancelErrorTest {
     private val today = dayOf(NOW)
 
     /** Adam's one booked stay, at Tunnel Mountain next week. */
-    private val store = InMemoryLodgeItStore(SampleData.snapshot(NOW).let { s ->
+    private val store = InMemoryEventsStore(SampleData.snapshot(NOW).let { s ->
         val lot = Lottery(LOT, "tunnel-mountain", "Tunnel Mountain Village", SampleData.OWNER_ID, NOW - 40 * DAY, NOW - 30 * DAY, 3,
             status = LotteryStatus.DRAWN, drawnAt = NOW - 30 * DAY, bookingStartDay = today - 25, bookingEndDay = today + 25)
         val stay = WaitlistEntry(LOT, me.id, me.name, NOW - 35 * DAY, EntryStatus.WON, today + 6, today + 8, NOW - 29 * DAY,
@@ -56,8 +56,8 @@ class CancelErrorTest {
         }
         val c = AppContainer.inMemory(profile.id, clock, store)
         compose.setContent {
-            LodgeItTheme {
-                LodgeItApp(c, showSplash = false, splash = {}, setup = {}, alerts = {},
+            EventsTheme {
+                EventsApp(c, showSplash = false, splash = {}, setup = {}, alerts = {},
                     entrant = { LocalAppSession.current.let { EntrantShell(it.container, it.requireProfile(), it.profileVm, null, {}) } },
                     owner = {}, admin = {},
                 )

@@ -1,6 +1,6 @@
 # Testing
 
-LodgeIt has three layers of automated tests: about 690 unit tests, about 390 UI tests, and
+Events has three layers of automated tests: about 690 unit tests, about 390 UI tests, and
 Firestore tests that run the real data code and the security rules against local emulators. All
 three run in GitHub Actions on every push and pull request to `master`.
 
@@ -50,7 +50,7 @@ misconfigured run can't pass silently.
 * **Name tests after the behaviour**, as a sentence:
   `aJoinThatFails_sendsNothing`, `tappingALotteryNotice_opensThatLottery`.
 * **Use a fixed clock.** Pass `FixedClock(TestData.NOW)` so dates never depend on when the test runs.
-* **Use the in-memory store** (`InMemoryLodgeItStore`) for unit and UI tests. Use the emulators only
+* **Use the in-memory store** (`InMemoryEventsStore`) for unit and UI tests. Use the emulators only
   for Firestore code and rules.
 * **Find UI elements by `testTag`,** not by text that may change.
 * **Cover the unhappy paths:** full waiting lists, closed registration, blocked users, slow or

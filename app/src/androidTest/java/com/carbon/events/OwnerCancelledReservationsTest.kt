@@ -43,7 +43,7 @@ class OwnerCancelledReservationsTest {
      * Johnston Canyon in the sample data has two booked winners (Maya's stay is over, Liam is
      * staying now). Added here: Sofia with a stay next week, and Noah who cancelled his.
      */
-    private val store = InMemoryLodgeItStore(SampleData.snapshot(NOW).let { s ->
+    private val store = InMemoryEventsStore(SampleData.snapshot(NOW).let { s ->
         fun guest(i: Int) = s.entries.first { it.lotteryId == lot && it.entrantId == "sample-entrant-$i" }
         s.copy(entries = s.entries.map { e ->
             when {
@@ -65,8 +65,8 @@ class OwnerCancelledReservationsTest {
         }
         val c = AppContainer.inMemory(owner, clock, store)
         compose.setContent {
-            LodgeItTheme {
-                LodgeItApp(c, showSplash = false, splash = {}, setup = {}, alerts = {},
+            EventsTheme {
+                EventsApp(c, showSplash = false, splash = {}, setup = {}, alerts = {},
                     entrant = {},
                     owner = { LocalAppSession.current.let { OwnerShell(it.container, it.requireProfile(), it.profileVm) } },
                     admin = {},

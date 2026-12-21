@@ -38,11 +38,11 @@ class OwnerLotteriesListTest {
     private var newTapped = 0
 
     private fun show(vararg invites: LotteryInvite, more: List<Lottery> = emptyList()) {
-        val store = InMemoryLodgeItStore(LodgeItSnapshot(
+        val store = InMemoryEventsStore(EventsSnapshot(
             campsites = mapOf("gym" to gym), lotteries = (listOf(lot) + more).associateBy { it.id }, invites = invites.toList(),
         ))
         val c = AppContainer.inMemory("owner-1", FixedClock(now), store)
-        compose.setContent { LodgeItTheme { OwnerLotteriesScreen(c, onOpen = {}, onNew = { newTapped++ }) } }
+        compose.setContent { EventsTheme { OwnerLotteriesScreen(c, onOpen = {}, onNew = { newTapped++ }) } }
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("owner_lottery_${lot.id}").fetchSemanticsNodes().isNotEmpty() }
     }
 
@@ -87,14 +87,14 @@ class OwnerLotteriesListTest {
 
     @Test fun onTheWaitingList_theOwnerCanMessageSomeoneNotSelected() {
         val drawn = lot.copy(status = LotteryStatus.DRAWN, drawnAt = now)
-        val store = InMemoryLodgeItStore(LodgeItSnapshot(
+        val store = InMemoryEventsStore(EventsSnapshot(
             campsites = mapOf("gym" to gym), lotteries = mapOf(drawn.id to drawn),
             entries = listOf(
                 WaitlistEntry(drawn.id, "wren", "Wren Won", now - TestData.DAY, EntryStatus.WON),
                 WaitlistEntry(drawn.id, "lee", "Lee Lost", now - TestData.DAY, EntryStatus.LOST),
             ),
         ))
-        compose.setContent { LodgeItTheme { WaitlistScreen(AppContainer.inMemory("owner-1", FixedClock(now), store), drawn.id, onBack = {}) } }
+        compose.setContent { EventsTheme { WaitlistScreen(AppContainer.inMemory("owner-1", FixedClock(now), store), drawn.id, onBack = {}) } }
         compose.waitUntil(10_000) { compose.onAllNodesWithText("Lee Lost", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithContentDescription("Message Lee Lost", useUnmergedTree = true).assertExists()
     }

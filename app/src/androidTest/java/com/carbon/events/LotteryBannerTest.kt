@@ -31,10 +31,10 @@ class LotteryBannerTest {
     private val now = TestData.NOW
     private val maya = UserProfile("maya", "Maya Chen", "maya@example.com")
 
-    private fun show(lot: Lottery, entries: List<WaitlistEntry> = emptyList()): InMemoryLodgeItStore {
-        val store = InMemoryLodgeItStore(LodgeItSnapshot(campsites = mapOf("two-jack" to TestData.campsite()), lotteries = mapOf(lot.id to lot), entries = entries))
+    private fun show(lot: Lottery, entries: List<WaitlistEntry> = emptyList()): InMemoryEventsStore {
+        val store = InMemoryEventsStore(EventsSnapshot(campsites = mapOf("two-jack" to TestData.campsite()), lotteries = mapOf(lot.id to lot), entries = entries))
         val c = AppContainer.inMemory("maya", FixedClock(now), store)
-        compose.setContent { LodgeItTheme { LotteryPageScreen(c, maya, lot.id, onBack = {}, onCampsite = {}, onMyLotteries = {}) } }
+        compose.setContent { EventsTheme { LotteryPageScreen(c, maya, lot.id, onBack = {}, onCampsite = {}, onMyLotteries = {}) } }
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("lottery_action").fetchSemanticsNodes().isNotEmpty() }
         return store
     }

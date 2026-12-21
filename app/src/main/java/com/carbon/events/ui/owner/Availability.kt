@@ -126,20 +126,20 @@ fun AvailabilityScreen(container: AppContainer, campsiteId: String, onBack: () -
         BackTopBar("Availability & Price", onBack, Modifier.statusBarsPadding())
         if (s.loading) return@Column
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = PageMargin).padding(top = 8.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text(s.campsite?.name.orEmpty(), style = LodgeItType.Title, color = LodgeItColors.Text)
-            LodgeItTextField(s.price, { v -> vm.update { it.copy(price = v.filter(Char::isDigit)) } }, "Price per night (CAD)", Modifier.testTag("avail_price"), "65", leadingIcon = R.drawable.ic_money, keyboardType = KeyboardType.Number, supporting = "Guests pay this plus 5% GST at check-in.")
+            Text(s.campsite?.name.orEmpty(), style = EventsType.Title, color = EventsColors.Text)
+            EventsTextField(s.price, { v -> vm.update { it.copy(price = v.filter(Char::isDigit)) } }, "Price per night (CAD)", Modifier.testTag("avail_price"), "65", leadingIcon = R.drawable.ic_money, keyboardType = KeyboardType.Number, supporting = "Guests pay this plus 5% GST at check-in.")
             DuskCard(Modifier.fillMaxWidth(), spacing = 14.dp) {
                 Stepper(s.maxGuests, { v -> vm.update { it.copy(maxGuests = v) } }, 1, CampsiteValidator.MAX_OCCUPANCY, "Max guests", supporting = "Per reservation")
                 Stepper(s.minNights, { v -> vm.update { it.copy(minNights = v) } }, 1, BookingPolicy.MAX_NIGHTS, "Shortest stay", supporting = "Nights", modifier = Modifier.testTag("avail_min"))
                 Stepper(s.maxNights, { v -> vm.update { it.copy(maxNights = v) } }, 1, BookingPolicy.MAX_NIGHTS, "Longest stay", supporting = "Nights", modifier = Modifier.testTag("avail_max"))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                LodgeItTextField(s.checkIn, { v -> vm.update { it.copy(checkIn = v) } }, "Check-in from", Modifier.weight(1f), "3:00 PM", leadingIcon = R.drawable.ic_clock)
-                LodgeItTextField(s.checkOut, { v -> vm.update { it.copy(checkOut = v) } }, "Check-out by", Modifier.weight(1f), "11:00 AM", leadingIcon = R.drawable.ic_clock)
+                EventsTextField(s.checkIn, { v -> vm.update { it.copy(checkIn = v) } }, "Check-in from", Modifier.weight(1f), "3:00 PM", leadingIcon = R.drawable.ic_clock)
+                EventsTextField(s.checkOut, { v -> vm.update { it.copy(checkOut = v) } }, "Check-out by", Modifier.weight(1f), "11:00 AM", leadingIcon = R.drawable.ic_clock)
             }
-            Text("The nights winners can pick are set on each lottery (booking period).", style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary)
-            s.message?.let { Text(it, style = LodgeItType.BodySmall, color = LodgeItColors.Danger) }
-            if (s.saved) Text("Saved", style = LodgeItType.BodyStrong, color = LodgeItColors.Green, modifier = Modifier.testTag("avail_saved"))
+            Text("The nights winners can pick are set on each lottery (booking period).", style = EventsType.BodySmall, color = EventsColors.TextSecondary)
+            s.message?.let { Text(it, style = EventsType.BodySmall, color = EventsColors.Danger) }
+            if (s.saved) Text("Saved", style = EventsType.BodyStrong, color = EventsColors.Green, modifier = Modifier.testTag("avail_saved"))
         }
         ActionBar { PrimaryButton("Save", vm::save, Modifier.weight(1f).testTag("avail_save"), icon = R.drawable.ic_check, loading = s.saving) }
     }

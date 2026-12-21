@@ -109,7 +109,7 @@ fun AdminShell(container: AppContainer, profile: UserProfile, profileVm: Profile
     var removedName by remember { mutableStateOf<String?>(null) }
     TwilightSky {
         Scaffold(containerColor = Color.Transparent,
-            contentWindowInsets = WindowInsets(0, 0, 0, 0), bottomBar = { if (route in tabs.map { it.route }) LodgeItNavBar(tabs, route) { nav.goToTab(it.route) } }) { padding ->
+            contentWindowInsets = WindowInsets(0, 0, 0, 0), bottomBar = { if (route in tabs.map { it.route }) EventsNavBar(tabs, route) { nav.goToTab(it.route) } }) { padding ->
             Box(Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding())) {
                 NavHost(nav, startDestination = AdminRoutes.CAMPSITES) {
                     composable(AdminRoutes.CAMPSITES) { AdminCampsitesScreen(container, removedName, { removedName = null }) { nav.navigate(AdminRoutes.campsite(it)) } }
@@ -164,12 +164,12 @@ private fun AdminCampsitesScreen(container: AppContainer, removedName: String?, 
             // Figma header: shield tile, "Admin console" over "Campsites", total tag.
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(
-                    Modifier.size(44.dp).clip(LodgeItShapes.Medium).background(LodgeItColors.SkyTop.copy(alpha = 0.6f)).border(1.dp, LodgeItColors.TintStroke, LodgeItShapes.Medium),
+                    Modifier.size(44.dp).clip(EventsShapes.Medium).background(EventsColors.SkyTop.copy(alpha = 0.6f)).border(1.dp, EventsColors.TintStroke, EventsShapes.Medium),
                     contentAlignment = Alignment.Center,
-                ) { LodgeItIcon(R.drawable.ic_shield, size = 22.dp) }
+                ) { EventsIcon(R.drawable.ic_shield, size = 22.dp) }
                 Column(Modifier.weight(1f)) {
-                    Text("Admin console", style = LodgeItType.Caption, color = LodgeItColors.TextSoft)
-                    Text("Campsites", style = LodgeItType.Headline, color = LodgeItColors.Text)
+                    Text("Admin console", style = EventsType.Caption, color = EventsColors.TextSoft)
+                    Text("Campsites", style = EventsType.Headline, color = EventsColors.Text)
                 }
                 StatusTag("${s.total} total", TagTone.BLUE)
             }
@@ -177,32 +177,32 @@ private fun AdminCampsitesScreen(container: AppContainer, removedName: String?, 
         item { SearchBar(s.query, vm::onQueryChange, placeholder = "Search campsites or owners…") }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                LodgeItChip("All", if (filter == 0) ChipStyle.CORAL else ChipStyle.GLASS, { filter = 0 })
-                LodgeItChip("Live lotteries", if (filter == 1) ChipStyle.CORAL else ChipStyle.GLASS, { filter = 1 }, icon = R.drawable.ic_ticket)
-                LodgeItChip("Flagged · ${s.flags.size}", if (filter == 2) ChipStyle.CORAL else ChipStyle.GLASS, { filter = 2 }, Modifier.testTag("admin_flagged"), icon = R.drawable.ic_warning)
+                EventsChip("All", if (filter == 0) ChipStyle.CORAL else ChipStyle.GLASS, { filter = 0 })
+                EventsChip("Live lotteries", if (filter == 1) ChipStyle.CORAL else ChipStyle.GLASS, { filter = 1 }, icon = R.drawable.ic_ticket)
+                EventsChip("Flagged · ${s.flags.size}", if (filter == 2) ChipStyle.CORAL else ChipStyle.GLASS, { filter = 2 }, Modifier.testTag("admin_flagged"), icon = R.drawable.ic_warning)
             }
         }
         if (removedName != null) item {
-            Row(Modifier.fillMaxWidth().clip(LodgeItShapes.Medium).background(LodgeItColors.GreenContainer).padding(14.dp).testTag("removed_banner"), verticalAlignment = Alignment.CenterVertically) {
-                LodgeItIcon(R.drawable.ic_check, tint = LodgeItColors.Green, size = 18.dp)
+            Row(Modifier.fillMaxWidth().clip(EventsShapes.Medium).background(EventsColors.GreenContainer).padding(14.dp).testTag("removed_banner"), verticalAlignment = Alignment.CenterVertically) {
+                EventsIcon(R.drawable.ic_check, tint = EventsColors.Green, size = 18.dp)
                 Spacer(Modifier.width(8.dp))
-                Text("$removedName was removed.", style = LodgeItType.BodyStrong, color = LodgeItColors.Green)
+                Text("$removedName was removed.", style = EventsType.BodyStrong, color = EventsColors.Green)
             }
         }
         if (!s.loading && shown.isEmpty()) item { EmptyState(R.drawable.ic_search, "No campsites", "Nothing matches that search.") }
         if (shown.isNotEmpty()) item {
             // Figma list: one Dusk card, 6dp padding, 66dp rows with a coral chevron button.
-            Column(Modifier.fillMaxWidth().clip(LodgeItShapes.Large).background(LodgeItColors.Surface).padding(6.dp)) {
+            Column(Modifier.fillMaxWidth().clip(EventsShapes.Large).background(EventsColors.Surface).padding(6.dp)) {
                 shown.forEach { item ->
                     val c = item.campsite
                     Row(
-                        Modifier.fillMaxWidth().clip(LodgeItShapes.Medium).clickable { onOpen(c.id) }.padding(horizontal = 10.dp, vertical = 8.dp).testTag("campsite_card_${c.id}"),
+                        Modifier.fillMaxWidth().clip(EventsShapes.Medium).clickable { onOpen(c.id) }.padding(horizontal = 10.dp, vertical = 8.dp).testTag("campsite_card_${c.id}"),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Box(Modifier.size(56.dp).clip(RoundedCornerShape(14.dp))) { CampsiteImage(c.id, c.imageBase64) }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text(c.name, style = LodgeItType.BodyStrong, color = LodgeItColors.Text, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
+                                Text(c.name, style = EventsType.BodyStrong, color = EventsColors.Text, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
                                 s.flags[c.id]?.let { StatusTag("$it flag${if (it == 1) "" else "s"}", TagTone.RED) }
                             }
                             val lot = item.lottery
@@ -212,11 +212,11 @@ private fun AdminCampsitesScreen(container: AppContainer, removedName: String?, 
                                     lot.status == LotteryStatus.DRAWN -> "winners drawn"
                                     else -> "${lot.entrantCount} waitlisted"
                                 },
-                                style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary, maxLines = 1,
+                                style = EventsType.BodySmall, color = EventsColors.TextSecondary, maxLines = 1,
                             )
                         }
-                        Box(Modifier.size(40.dp).clip(CircleShape).background(LodgeItColors.DangerContainer), contentAlignment = Alignment.Center) {
-                            LodgeItIcon(R.drawable.ic_chevron_right, tint = LodgeItColors.Coral, size = 20.dp)
+                        Box(Modifier.size(40.dp).clip(CircleShape).background(EventsColors.DangerContainer), contentAlignment = Alignment.Center) {
+                            EventsIcon(R.drawable.ic_chevron_right, tint = EventsColors.Coral, size = 20.dp)
                         }
                     }
                 }
@@ -248,19 +248,19 @@ private fun AdminCampsiteScreen(container: AppContainer, campsiteId: String, onB
         if (load == null) return@Column
         if (c == null) { if (!s.removed && !s.removing) EmptyState(R.drawable.ic_info, "Not found", "This campsite has already been removed."); return@Column }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = PageMargin).padding(top = 8.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.fillMaxWidth().height(180.dp).clip(LodgeItShapes.Large)) { CampsiteImage(c.id, c.imageBase64) }
-            Text(c.name, style = LodgeItType.Headline, color = LodgeItColors.Text, modifier = Modifier.testTag("admin_campsite_name"))
+            Box(Modifier.fillMaxWidth().height(180.dp).clip(EventsShapes.Large)) { CampsiteImage(c.id, c.imageBase64) }
+            Text(c.name, style = EventsType.Headline, color = EventsColors.Text, modifier = Modifier.testTag("admin_campsite_name"))
             DuskCard(Modifier.fillMaxWidth(), spacing = 10.dp) {
-                DetailRow(R.drawable.ic_person, "Owner", c.ownerName, LodgeItColors.TextSecondary)
-                DetailRow(R.drawable.ic_location, "Location", c.location, LodgeItColors.TextSecondary)
-                DetailRow(R.drawable.ic_group, "Max occupancy", "${c.maxOccupancy}", LodgeItColors.TextSecondary)
-                DetailRow(R.drawable.ic_calendar, "Listed", formatDayTime(c.createdAt), LodgeItColors.TextSecondary)
+                DetailRow(R.drawable.ic_person, "Owner", c.ownerName, EventsColors.TextSecondary)
+                DetailRow(R.drawable.ic_location, "Location", c.location, EventsColors.TextSecondary)
+                DetailRow(R.drawable.ic_group, "Max occupancy", "${c.maxOccupancy}", EventsColors.TextSecondary)
+                DetailRow(R.drawable.ic_calendar, "Listed", formatDayTime(c.createdAt), EventsColors.TextSecondary)
             }
-            if (c.description.isNotBlank()) Text(c.description, style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary)
+            if (c.description.isNotBlank()) Text(c.description, style = EventsType.BodySmall, color = EventsColors.TextSecondary)
             val reports by vm.reports.collectAsStateWithLifecycle()
             CampsiteReportsCard(reports) { vm.dismissReports() }
             AdminRatingsCard(ratings, c.rating, c.ratingCount, onRemoveRating = { removingRating = it.userId })
-            if (s.message != null) Text(s.message!!, style = LodgeItType.BodySmall, color = LodgeItColors.Danger)
+            if (s.message != null) Text(s.message!!, style = EventsType.BodySmall, color = EventsColors.Danger)
         }
         ActionBar {
             DangerButton("Remove campsite", { confirm = true }, Modifier.weight(1f).testTag("admin_remove"), icon = R.drawable.ic_delete, loading = s.removing)
@@ -412,22 +412,22 @@ class AdminCampsiteViewModel(private val container: AppContainer, private val ca
 fun AdminRatingsCard(ratings: List<Rating>, average: Double, count: Int, onRemoveRating: (Rating) -> Unit) {
     DuskCard(Modifier.fillMaxWidth().testTag("admin_ratings"), spacing = 10.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Ratings & reviews", style = LodgeItType.TitleSmall, color = LodgeItColors.Text, modifier = Modifier.weight(1f))
+            Text("Ratings & reviews", style = EventsType.TitleSmall, color = EventsColors.Text, modifier = Modifier.weight(1f))
             if (count > 0) RatingLine(average, count, "· $count")
         }
         if (ratings.isEmpty()) {
-            Text("No ratings yet.", style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary)
+            Text("No ratings yet.", style = EventsType.BodySmall, color = EventsColors.TextSecondary)
             return@DuskCard
         }
         ratings.forEachIndexed { i, r ->
             if (i > 0) CardDivider()
             Column(Modifier.fillMaxWidth().testTag("admin_rating_${r.userId}"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(r.userName.ifBlank { "Guest" }, style = LodgeItType.BodyStrong, color = LodgeItColors.Text, modifier = Modifier.weight(1f))
+                    Text(r.userName.ifBlank { "Guest" }, style = EventsType.BodyStrong, color = EventsColors.Text, modifier = Modifier.weight(1f))
                     StarRow(r.stars, null, size = 14)
                 }
-                if (r.comment.isNotBlank()) Text(r.comment, style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary)
-                Text(formatDay(r.createdAt), style = LodgeItType.Caption, color = LodgeItColors.TextTertiary)
+                if (r.comment.isNotBlank()) Text(r.comment, style = EventsType.BodySmall, color = EventsColors.TextSecondary)
+                Text(formatDay(r.createdAt), style = EventsType.Caption, color = EventsColors.TextTertiary)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     DangerButton("Remove rating & review", { onRemoveRating(r) }, Modifier.weight(1f).testTag("admin_remove_rating_${r.userId}"), size = ButtonSize.SMALL)
                 }

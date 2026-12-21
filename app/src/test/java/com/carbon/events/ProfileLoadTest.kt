@@ -37,7 +37,7 @@ import org.junit.Test
 class ProfileLoadTest {
     private val dispatcher = UnconfinedTestDispatcher()
     private val models = ViewModelStore()
-    private val store = InMemoryLodgeItStore()
+    private val store = InMemoryEventsStore()
     private val auth = InMemoryAuth("adam")
     private var offline = true
 

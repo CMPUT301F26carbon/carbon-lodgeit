@@ -55,7 +55,7 @@ import androidx.compose.ui.text.style.LineHeightStyle
 enum class ButtonSize(val height: Dp, val padding: Dp, val icon: Dp) { LARGE(52.dp, 28.dp, 20.dp), SMALL(40.dp, 18.dp, 18.dp) }
 
 @Composable
-private fun LodgeItButton(
+private fun EventsButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier,
@@ -69,13 +69,13 @@ private fun LodgeItButton(
     glow: Color? = null,
 ) {
     val shadowMod = if (glow != null && enabled && size == ButtonSize.LARGE) {
-        Modifier.shadow(12.dp, LodgeItShapes.Pill, ambientColor = glow, spotColor = glow)
+        Modifier.shadow(12.dp, EventsShapes.Pill, ambientColor = glow, spotColor = glow)
     } else Modifier
     Button(
         onClick = onClick,
         enabled = enabled && !loading,
         modifier = modifier.then(shadowMod).height(size.height),
-        shape = LodgeItShapes.Pill,
+        shape = EventsShapes.Pill,
         border = border,
         colors = ButtonDefaults.buttonColors(
             containerColor = container, contentColor = content,
@@ -87,10 +87,10 @@ private fun LodgeItButton(
             CircularProgressIndicator(Modifier.size(20.dp), color = content, strokeWidth = 2.dp)
         } else {
             if (icon != null) {
-                LodgeItIcon(icon, tint = content, size = size.icon)
+                EventsIcon(icon, tint = content, size = size.icon)
                 Spacer(Modifier.width(8.dp))
             }
-            Text(text, style = if (size == ButtonSize.LARGE) LodgeItType.Label else LodgeItType.LabelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(text, style = if (size == ButtonSize.LARGE) EventsType.Label else EventsType.LabelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -102,7 +102,7 @@ private fun LodgeItButton(
  */
 @Composable
 fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, @DrawableRes icon: Int? = null, enabled: Boolean = true, loading: Boolean = false, size: ButtonSize = ButtonSize.LARGE) =
-    LodgeItButton(text, onClick, modifier, LodgeItColors.Coral, LodgeItColors.OnCoral, icon, enabled, loading, size, glow = Color(0x59E57373))
+    EventsButton(text, onClick, modifier, EventsColors.Coral, EventsColors.OnCoral, icon, enabled, loading, size, glow = Color(0x59E57373))
 
 /**
  * Tonal (frosted) button: white 20% with a 14% white outline.
@@ -111,7 +111,7 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
  */
 @Composable
 fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, @DrawableRes icon: Int? = null, enabled: Boolean = true, size: ButtonSize = ButtonSize.LARGE) =
-    LodgeItButton(text, onClick, modifier, LodgeItColors.Tint, LodgeItColors.Text, icon, enabled, false, size, BorderStroke(1.dp, Color(0x24FFFFFF)))
+    EventsButton(text, onClick, modifier, EventsColors.Tint, EventsColors.Text, icon, enabled, false, size, BorderStroke(1.dp, Color(0x24FFFFFF)))
 
 /**
  * Destructive button: solid red with white text.
@@ -120,7 +120,7 @@ fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modi
  */
 @Composable
 fun DangerButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, @DrawableRes icon: Int? = null, loading: Boolean = false, size: ButtonSize = ButtonSize.LARGE, enabled: Boolean = true) =
-    LodgeItButton(text, onClick, modifier, LodgeItColors.Danger, Color.White, icon, enabled, loading, size, glow = Color(0x4DF2667A))
+    EventsButton(text, onClick, modifier, EventsColors.Danger, Color.White, icon, enabled, loading, size, glow = Color(0x4DF2667A))
 
 /**
  * Text-only button (e.g. "I already have an account", lottery "Edit").
@@ -128,10 +128,10 @@ fun DangerButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifie
  * @author Aditya Nair
  */
 @Composable
-fun TextLinkButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, color: Color = LodgeItColors.Primary) {
+fun TextLinkButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, color: Color = EventsColors.Primary) {
     Text(
-        text, style = LodgeItType.LabelSmall, color = color,
-        modifier = modifier.clip(LodgeItShapes.Pill).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 18.dp, vertical = 12.dp),
+        text, style = EventsType.LabelSmall, color = color,
+        modifier = modifier.clip(EventsShapes.Pill).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 18.dp, vertical = 12.dp),
     )
 }
 
@@ -148,8 +148,8 @@ fun GlassIconButton(@DrawableRes icon: Int, contentDescription: String, onClick:
             contentAlignment = Alignment.Center,
         ) {
             Box(Modifier.size(44.dp).clip(CircleShape).background(Color(0x61121846)).border(1.dp, Color(0x29FFFFFF), CircleShape))
-            LodgeItIcon(icon, contentDescription = contentDescription)
-            if (badgeText == null && badge) Box(Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 13.dp).size(8.dp).clip(CircleShape).background(LodgeItColors.Coral))
+            EventsIcon(icon, contentDescription = contentDescription)
+            if (badgeText == null && badge) Box(Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 13.dp).size(8.dp).clip(CircleShape).background(EventsColors.Coral))
         }
         if (badgeText != null) CountBadge(badgeText, Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = (-4).dp))
     }
@@ -163,12 +163,12 @@ fun GlassIconButton(@DrawableRes icon: Int, contentDescription: String, onClick:
 @Composable
 fun CountBadge(text: String, modifier: Modifier = Modifier) {
     Box(
-        modifier.testTag("count_badge").height(20.dp).widthIn(min = 20.dp).clip(CircleShape).background(LodgeItColors.Danger).padding(horizontal = 5.dp),
+        modifier.testTag("count_badge").height(20.dp).widthIn(min = 20.dp).clip(CircleShape).background(EventsColors.Danger).padding(horizontal = 5.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text, color = Color.White, maxLines = 1, softWrap = false,
-            style = LodgeItType.Caption.copy(
+            style = EventsType.Caption.copy(
                 fontWeight = FontWeight.Bold, lineHeight = 11.sp,
                 platformStyle = PlatformTextStyle(includeFontPadding = false),
                 lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),

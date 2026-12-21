@@ -19,7 +19,7 @@ import androidx.compose.runtime.Composable
 
 /**
  * The app's single activity. It sets up the data layer, draws and notifications, then shows
- * [LodgeItApp]; each teammate owns two of the small functions below.
+ * [EventsApp]; each teammate owns two of the small functions below.
  *
  * @author Rayner Dcunha
  */
@@ -76,7 +76,7 @@ class MainActivity : ComponentActivity() {
      */
     @Composable
     private fun AppTheme(content: @Composable () -> Unit) {
-        LodgeItTheme(content = content)
+        EventsTheme(content = content)
     }
 
     /**
@@ -173,7 +173,7 @@ class MainActivity : ComponentActivity() {
      */
     @Composable
     private fun AppScreens() {
-        LodgeItApp(
+        EventsApp(
             container = AppContainer.instance,
             deepLinkCampsiteId = PromoLinks.pending,
             onDeepLinkConsumed = PromoLinks::consume,

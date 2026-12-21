@@ -109,13 +109,13 @@ fun CampsiteFormScreen(container: AppContainer, profile: UserProfile, campsiteId
             return@Column
         }
         BackTopBar(if (campsiteId == null) "New Campsite" else "Edit Campsite", onBack, Modifier.statusBarsPadding(), icon = R.drawable.ic_close)
-        if (s.loading) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = LodgeItColors.Coral) }; return@Column }
+        if (s.loading) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = EventsColors.Coral) }; return@Column }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = PageMargin).padding(top = 8.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // Photo upload (Figma "Photo Upload": 104dp Dusk card with a 10% outline).
             val preview = remember(s.imageBase64) { decodeBase64Image(s.imageBase64) }
             Box(
-                Modifier.fillMaxWidth().height(104.dp).clip(LodgeItShapes.Large).background(LodgeItColors.Surface)
-                    .border(1.dp, Color(0x1AFFFFFF), LodgeItShapes.Large)
+                Modifier.fillMaxWidth().height(104.dp).clip(EventsShapes.Large).background(EventsColors.Surface)
+                    .border(1.dp, Color(0x1AFFFFFF), EventsShapes.Large)
                     .clickable { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }.testTag("form_photo"),
                 contentAlignment = Alignment.Center,
             ) {
@@ -123,19 +123,19 @@ fun CampsiteFormScreen(container: AppContainer, profile: UserProfile, campsiteId
                     Image(preview, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 } else {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { LodgeItIcon(R.drawable.ic_upload, size = 20.dp, tint = LodgeItColors.OnPrimaryContainer) }
-                        Text("Add a promo photo", style = LodgeItType.BodyStrong, color = LodgeItColors.Primary)
-                        Text("Optional · JPG or PNG up to 5 MB", style = LodgeItType.Caption, color = LodgeItColors.TextSecondary)
+                        Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { EventsIcon(R.drawable.ic_upload, size = 20.dp, tint = EventsColors.OnPrimaryContainer) }
+                        Text("Add a promo photo", style = EventsType.BodyStrong, color = EventsColors.Primary)
+                        Text("Optional · JPG or PNG up to 5 MB", style = EventsType.Caption, color = EventsColors.TextSecondary)
                     }
                 }
             }
-            if (photoError) Text("Couldn’t read that photo. Try another one.", style = LodgeItType.Caption, color = LodgeItColors.Danger)
+            if (photoError) Text("Couldn’t read that photo. Try another one.", style = EventsType.Caption, color = EventsColors.Danger)
 
-            LodgeItTextField(s.name, { v -> vm.update(Field.NAME) { it.copy(name = v.take(CampsiteValidator.MAX_NAME)) } }, "Campsite name", Modifier.testTag("form_name"), "e.g. Bow River Sites", s.errors[Field.NAME])
-            LodgeItTextField(s.location, { v -> vm.update(Field.LOCATION) { it.copy(location = v.take(CampsiteValidator.MAX_LOCATION)) } }, "Location", Modifier.testTag("form_location"), "e.g. Banff, AB", s.errors[Field.LOCATION], R.drawable.ic_location)
+            EventsTextField(s.name, { v -> vm.update(Field.NAME) { it.copy(name = v.take(CampsiteValidator.MAX_NAME)) } }, "Campsite name", Modifier.testTag("form_name"), "e.g. Bow River Sites", s.errors[Field.NAME])
+            EventsTextField(s.location, { v -> vm.update(Field.LOCATION) { it.copy(location = v.take(CampsiteValidator.MAX_LOCATION)) } }, "Location", Modifier.testTag("form_location"), "e.g. Banff, AB", s.errors[Field.LOCATION], R.drawable.ic_location)
             // Figma O-EDIT: a map preview under the location; tap it to set or move the pin.
             Box(
-                Modifier.fillMaxWidth().height(84.dp).clip(LodgeItShapes.Medium).clickable { showMap = true }.testTag("form_map"),
+                Modifier.fillMaxWidth().height(84.dp).clip(EventsShapes.Medium).clickable { showMap = true }.testTag("form_map"),
             ) {
                 val phone = here
                 when {
@@ -144,17 +144,17 @@ fun CampsiteFormScreen(container: AppContainer, profile: UserProfile, campsiteId
                         MapPreview(phone.latitude, phone.longitude, "Your location", height = 84.dp, onClick = { showMap = true })
                         Text(
                             "Your location · tap to change",
-                            style = LodgeItType.Caption, color = LodgeItColors.Text,
-                            modifier = Modifier.align(Alignment.BottomStart).padding(8.dp).clip(LodgeItShapes.Small)
-                                .background(LodgeItColors.Surface).padding(horizontal = 8.dp, vertical = 4.dp),
+                            style = EventsType.Caption, color = EventsColors.Text,
+                            modifier = Modifier.align(Alignment.BottomStart).padding(8.dp).clip(EventsShapes.Small)
+                                .background(EventsColors.Surface).padding(horizontal = 8.dp, vertical = 4.dp),
                         )
                     }
-                    else -> Box(Modifier.fillMaxSize().background(LodgeItColors.SurfaceSoft), contentAlignment = Alignment.Center) {
-                        MetaItem(R.drawable.ic_map, "Tap to set the location on the map", LodgeItColors.TextSecondary)
+                    else -> Box(Modifier.fillMaxSize().background(EventsColors.SurfaceSoft), contentAlignment = Alignment.Center) {
+                        MetaItem(R.drawable.ic_map, "Tap to set the location on the map", EventsColors.TextSecondary)
                     }
                 }
             }
-            s.errors[Field.MAP_PIN]?.let { Text(it, style = LodgeItType.Caption, color = LodgeItColors.Danger, modifier = Modifier.testTag("form_map_error")) }
+            s.errors[Field.MAP_PIN]?.let { Text(it, style = EventsType.Caption, color = EventsColors.Danger, modifier = Modifier.testTag("form_map_error")) }
             if (campsiteId == null && s.latitude == null && here == null) {
                 SecondaryButton(
                     "Use my location", {
@@ -166,24 +166,24 @@ fun CampsiteFormScreen(container: AppContainer, profile: UserProfile, campsiteId
             }
 
             Stepper(s.maxOccupancy, { v -> vm.update(Field.OCCUPANCY) { it.copy(maxOccupancy = v) } }, 1, 50, "Max occupancy", supporting = "Guests per site")
-            s.errors[Field.OCCUPANCY]?.let { Text(it, style = LodgeItType.Caption, color = LodgeItColors.Danger) }
-            LodgeItTextField(s.amenities, { v -> vm.update { it.copy(amenities = v) } }, "Amenities", Modifier.testTag("form_amenities"), "Fire pits, potable water, flush toilets…", singleLine = false, minLines = 3)
+            s.errors[Field.OCCUPANCY]?.let { Text(it, style = EventsType.Caption, color = EventsColors.Danger) }
+            EventsTextField(s.amenities, { v -> vm.update { it.copy(amenities = v) } }, "Amenities", Modifier.testTag("form_amenities"), "Fire pits, potable water, flush toilets…", singleLine = false, minLines = 3)
 
-            Text("Tags", style = LodgeItType.LabelSmall, color = LodgeItColors.TextSoft)
+            Text("Tags", style = EventsType.LabelSmall, color = EventsColors.TextSoft)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 (SuggestedTags + s.tags.filter { it !in SuggestedTags }).forEach { tag ->
                     val on = tag in s.tags
-                    LodgeItChip(tag, if (on) ChipStyle.CORAL else ChipStyle.GLASS, { vm.toggleTag(tag) }, icon = if (on) vibeIcon(tag) else null)
+                    EventsChip(tag, if (on) ChipStyle.CORAL else ChipStyle.GLASS, { vm.toggleTag(tag) }, icon = if (on) vibeIcon(tag) else null)
                 }
-                LodgeItChip("Add tag", ChipStyle.GLASS, { addingTag = true }, Modifier.testTag("form_add_tag"), R.drawable.ic_add)
+                EventsChip("Add tag", ChipStyle.GLASS, { addingTag = true }, Modifier.testTag("form_add_tag"), R.drawable.ic_add)
             }
             if (addingTag) {
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    LodgeItTextField(customTag, { customTag = it }, "Your own tag", Modifier.weight(1f), "e.g. Canoe launch")
+                    EventsTextField(customTag, { customTag = it }, "Your own tag", Modifier.weight(1f), "e.g. Canoe launch")
                     SecondaryButton("Add", { vm.addCustomTag(customTag); customTag = ""; addingTag = false }, icon = R.drawable.ic_add)
                 }
             }
-            if (s.message != null) Text(s.message!!, style = LodgeItType.BodySmall, color = LodgeItColors.Danger)
+            if (s.message != null) Text(s.message!!, style = EventsType.BodySmall, color = EventsColors.Danger)
         }
         ActionBar {
             PrimaryButton("Next: availability & price", vm::next, Modifier.weight(1f).testTag("form_next"), icon = R.drawable.ic_check)
@@ -203,18 +203,18 @@ private fun ColumnScope.AvailabilityStep(s: CampsiteFormState, vm: CampsiteFormV
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = PageMargin).padding(top = 8.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             StatusTag("Step 2 of 2", TagTone.BLUE)
-            Text("${s.name.ifBlank { "Your campsite" }} · up to ${s.maxOccupancy} guests", style = LodgeItType.Caption, color = LodgeItColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("${s.name.ifBlank { "Your campsite" }} · up to ${s.maxOccupancy} guests", style = EventsType.Caption, color = EventsColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        LodgeItTextField(s.price, { v -> vm.update(Field.PRICE) { it.copy(price = v.filter(Char::isDigit)) } }, "Price per night (CAD)", Modifier.testTag("form_price"), "65", s.errors[Field.PRICE], R.drawable.ic_money, KeyboardType.Number)
-        Text("Cancellation & refunds", style = LodgeItType.LabelSmall, color = LodgeItColors.TextSoft)
+        EventsTextField(s.price, { v -> vm.update(Field.PRICE) { it.copy(price = v.filter(Char::isDigit)) } }, "Price per night (CAD)", Modifier.testTag("form_price"), "65", s.errors[Field.PRICE], R.drawable.ic_money, KeyboardType.Number)
+        Text("Cancellation & refunds", style = EventsType.LabelSmall, color = EventsColors.TextSoft)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             CancellationPolicy.entries.forEach { p ->
-                LodgeItChip(p.label, if (s.cancellation == p) ChipStyle.CORAL else ChipStyle.GLASS, { vm.update { it.copy(cancellation = p) } }, Modifier.testTag("policy_${p.name.lowercase()}"))
+                EventsChip(p.label, if (s.cancellation == p) ChipStyle.CORAL else ChipStyle.GLASS, { vm.update { it.copy(cancellation = p) } }, Modifier.testTag("policy_${p.name.lowercase()}"))
             }
         }
-        MetaItem(R.drawable.ic_calendar, s.cancellation.summary, LodgeItColors.TextSecondary)
-        LodgeItTextField(s.rules, { v -> vm.update { it.copy(rules = v.take(CampsiteValidator.MAX_RULES)) } }, "Campsite rules", Modifier.testTag("form_rules"), "e.g. Quiet hours 10 PM – 7 AM, pets on a leash", singleLine = false, minLines = 3, supporting = "Guests accept these when they book.")
-        if (s.message != null) Text(s.message, style = LodgeItType.BodySmall, color = LodgeItColors.Danger)
+        MetaItem(R.drawable.ic_calendar, s.cancellation.summary, EventsColors.TextSecondary)
+        EventsTextField(s.rules, { v -> vm.update { it.copy(rules = v.take(CampsiteValidator.MAX_RULES)) } }, "Campsite rules", Modifier.testTag("form_rules"), "e.g. Quiet hours 10 PM – 7 AM, pets on a leash", singleLine = false, minLines = 3, supporting = "Guests accept these when they book.")
+        if (s.message != null) Text(s.message, style = EventsType.BodySmall, color = EventsColors.Danger)
     }
 }
 

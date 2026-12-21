@@ -35,7 +35,7 @@ class OwnerTest {
     )
     @get:Rule(order = 1) val compose = createComposeRule()
     private val clock = FixedClock(NOW)
-    private var store = InMemoryLodgeItStore(SampleData.snapshot(NOW))
+    private var store = InMemoryEventsStore(SampleData.snapshot(NOW))
     private val owner = SampleData.OWNER_ID
 
     /** Signs the sample owner (Parks Lodge) in on this phone and opens My Campsites. */
@@ -47,8 +47,8 @@ class OwnerTest {
         }
         val c = AppContainer.inMemory(owner, clock, store)
         compose.setContent {
-            LodgeItTheme {
-                LodgeItApp(c, showSplash = false, splash = {}, setup = {}, alerts = {},
+            EventsTheme {
+                EventsApp(c, showSplash = false, splash = {}, setup = {}, alerts = {},
                     entrant = {},
                     owner = { LocalAppSession.current.let { OwnerShell(it.container, it.requireProfile(), it.profileVm) } },
                     admin = {},
@@ -72,7 +72,7 @@ class OwnerTest {
 
     @Test fun anAppUpdateForTheOwner_showsBehindTheBell_andReadingItClearsTheCount() {
         val update = AppNotification("note-owner-1", owner, NotificationType.MESSAGE, "Lake Louise joined Winter Weekends", "Their campsite is now in your lottery.", "lot-two-jack", "two-jack", NOW)
-        store = InMemoryLodgeItStore(SampleData.snapshot(NOW).let { it.copy(notifications = it.notifications + update) })
+        store = InMemoryEventsStore(SampleData.snapshot(NOW).let { it.copy(notifications = it.notifications + update) })
         launchOwner()
         compose.waitUntil(10_000) { compose.onAllNodes(hasText("1") and hasAnyAncestor(hasTestTag("owner_bell")), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("owner_bell").performClick()
@@ -83,7 +83,7 @@ class OwnerTest {
     @Test fun tappingANoticeAboutTheirLottery_opensThatLottery() {
         val lot = SampleData.snapshot(NOW).lotteries.values.first { it.ownerId == owner }
         val update = AppNotification("note-owner-2", owner, NotificationType.SLOTS, "2 of 4 slots booked", "Two nights are still free.", lot.id, lot.campsiteId, NOW)
-        store = InMemoryLodgeItStore(SampleData.snapshot(NOW).let { it.copy(notifications = it.notifications + update) })
+        store = InMemoryEventsStore(SampleData.snapshot(NOW).let { it.copy(notifications = it.notifications + update) })
         launchOwner()
         compose.onNodeWithTag("owner_bell").performClick()
         compose.waitUntil(10_000) { compose.onAllNodesWithText("2 of 4 slots booked").fetchSemanticsNodes().isNotEmpty() }

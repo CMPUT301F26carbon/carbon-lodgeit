@@ -56,7 +56,7 @@ private val HELP_TOPIC_ICONS = mapOf(
 /** Everything Help & support can answer, grouped by topic. */
 val HELP_ARTICLES = listOf(
     HelpArticle("Lotteries", "How does the lottery work?", "When a lottery's registration closes, winners are drawn at random from everyone on the waiting list. Joining early doesn't help, and joining once is enough."),
-    HelpArticle("Lotteries", "When is the draw?", "Right after registration closes. The draw runs on the campsite owner's phone, so it can take until the owner next opens LodgeIt."),
+    HelpArticle("Lotteries", "When is the draw?", "Right after registration closes. The draw runs on the campsite owner's phone, so it can take until the owner next opens Events."),
     HelpArticle("Lotteries", "Can I leave a waiting list?", "Yes, any time before registration closes. Open the campsite and tap Leave waitlist."),
     HelpArticle("Lotteries", "What happens if a winner turns their spot down?", "Their spot goes to someone else on the waiting list who wasn't selected, picked at random. You'll get a notification if it's you."),
     HelpArticle("Bookings", "I won. How do I book?", "Open My Lotteries and tap Choose your dates. Pick nights inside the booking period, choose how many guests are coming, accept the campsite rules and confirm."),
@@ -101,7 +101,7 @@ fun HelpScreen(onBack: () -> Unit) {
             // Figma E-HELP: topic chips, then one card of questions that open in place.
             val topics = remember { HELP_ARTICLES.map { it.topic }.distinct() }
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                topics.forEach { t -> LodgeItChip(t, if (topic == t) ChipStyle.CORAL else ChipStyle.GLASS, { topic = if (topic == t) null else t }, Modifier.testTag("help_topic_$t"), icon = HELP_TOPIC_ICONS[t]) }
+                topics.forEach { t -> EventsChip(t, if (topic == t) ChipStyle.CORAL else ChipStyle.GLASS, { topic = if (topic == t) null else t }, Modifier.testTag("help_topic_$t"), icon = HELP_TOPIC_ICONS[t]) }
             }
             val shown = results.filter { topic == null || it.topic == topic }
             if (shown.isEmpty()) EmptyState(R.drawable.ic_search, "No answers found", "Try other words or another topic.")
@@ -120,10 +120,10 @@ private fun HelpItem(article: HelpArticle) {
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(article.question, style = LodgeItType.BodyStrong, color = LodgeItColors.Text, modifier = Modifier.weight(1f))
-            LodgeItIcon(R.drawable.ic_chevron_down, tint = LodgeItColors.TextSecondary, size = 18.dp, modifier = Modifier.rotate(if (open) 180f else 0f))
+            Text(article.question, style = EventsType.BodyStrong, color = EventsColors.Text, modifier = Modifier.weight(1f))
+            EventsIcon(R.drawable.ic_chevron_down, tint = EventsColors.TextSecondary, size = 18.dp, modifier = Modifier.rotate(if (open) 180f else 0f))
         }
-        if (open) Text(article.answer, style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary)
+        if (open) Text(article.answer, style = EventsType.BodySmall, color = EventsColors.TextSecondary)
     }
 }
 
@@ -149,7 +149,7 @@ val POLICIES = listOf(
     Policy("Privacy Policy", R.drawable.ic_shield, listOf(
         "What we keep" to "Your name, email, phone, age, photo, trusted devices and your lottery entries and reservations.",
         "Who sees it" to "Owners see the names of people on their waiting lists and the guests who book. Admins can see profiles to keep the community safe.",
-        "Passwords" to "Passwords are handled by Google Firebase Authentication. LodgeIt never sees or stores them.",
+        "Passwords" to "Passwords are handled by Google Firebase Authentication. Events never sees or stores them.",
         "Location" to "If you allow it, your phone's location is only used on your phone to sort lotteries by distance. It is never uploaded.",
         "Deleting" to "Profile > Delete profile removes your profile, inbox, devices and campsites.",
     )),
@@ -176,16 +176,16 @@ fun PoliciesScreen(onBack: () -> Unit) {
                 DuskCard(Modifier.fillMaxWidth().animateContentSize().testTag("policy_${policy.title}"), spacing = 10.dp) {
                     Row(Modifier.fillMaxWidth().clickable { open = !open }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         IconTile(policy.icon)
-                        Text(policy.title, style = LodgeItType.TitleSmall, color = LodgeItColors.Text, modifier = Modifier.weight(1f))
-                        LodgeItIcon(if (open) R.drawable.ic_remove else R.drawable.ic_add, tint = LodgeItColors.TextSecondary, size = 18.dp)
+                        Text(policy.title, style = EventsType.TitleSmall, color = EventsColors.Text, modifier = Modifier.weight(1f))
+                        EventsIcon(if (open) R.drawable.ic_remove else R.drawable.ic_add, tint = EventsColors.TextSecondary, size = 18.dp)
                     }
                     if (open) policy.sections.forEach { (title, body) ->
-                        Text(title, style = LodgeItType.BodyStrong, color = LodgeItColors.Text)
-                        Text(body, style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary)
+                        Text(title, style = EventsType.BodyStrong, color = EventsColors.Text)
+                        Text(body, style = EventsType.BodySmall, color = EventsColors.TextSecondary)
                     }
                 }
             }
-            Text("Last updated October 2026", style = LodgeItType.Caption, color = LodgeItColors.TextTertiary)
+            Text("Last updated October 2026", style = EventsType.Caption, color = EventsColors.TextTertiary)
         }
     }
 }

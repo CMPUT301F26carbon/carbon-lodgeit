@@ -81,17 +81,17 @@ fun PublishedScreen(container: AppContainer, campsiteId: String, onCreateLottery
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Box(
-                Modifier.size(68.dp).clip(CircleShape).background(LodgeItColors.Green).border(4.dp, LodgeItColors.Surface, CircleShape),
+                Modifier.size(68.dp).clip(CircleShape).background(EventsColors.Green).border(4.dp, EventsColors.Surface, CircleShape),
                 contentAlignment = Alignment.Center,
-            ) { LodgeItIcon(R.drawable.ic_check, tint = LodgeItColors.OnPrimary, size = 34.dp) }
-            Text("Your Campsite Is Live!", style = LodgeItType.Headline, color = LodgeItColors.Text, textAlign = TextAlign.Center, modifier = Modifier.testTag("published_title"))
-            if (site != null) Text("${site.name} · ${site.location} · $${site.pricePerNight}/night", style = LodgeItType.BodySmall, color = LodgeItColors.TextSoft, textAlign = TextAlign.Center)
+            ) { EventsIcon(R.drawable.ic_check, tint = EventsColors.OnPrimary, size = 34.dp) }
+            Text("Your Campsite Is Live!", style = EventsType.Headline, color = EventsColors.Text, textAlign = TextAlign.Center, modifier = Modifier.testTag("published_title"))
+            if (site != null) Text("${site.name} · ${site.location} · $${site.pricePerNight}/night", style = EventsType.BodySmall, color = EventsColors.TextSoft, textAlign = TextAlign.Center)
             DuskCard(Modifier.fillMaxWidth(), padding = PaddingValues(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     QrCodeImage(QrCodes.payloadFor(campsiteId), 112.dp, Modifier.testTag("qr_code"), withLogo = true)
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("Unique promo QR", style = LodgeItType.BodyStrong, color = LodgeItColors.Text)
-                        Text("Generated for this campsite. Scanning it opens the listing and its lottery.", style = LodgeItType.Caption, color = LodgeItColors.TextSecondary)
+                        Text("Unique promo QR", style = EventsType.BodyStrong, color = EventsColors.Text)
+                        Text("Generated for this campsite. Scanning it opens the listing and its lottery.", style = EventsType.Caption, color = EventsColors.TextSecondary)
                         QrDownloadButton { saveQrToPhotos(context, QrCodes.payloadFor(campsiteId), "${site?.name ?: campsiteId} QR") }
                     }
                 }
@@ -99,9 +99,9 @@ fun PublishedScreen(container: AppContainer, campsiteId: String, onCreateLottery
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 PrimaryButton("Create a lottery", onCreateLottery, Modifier.fillMaxWidth().testTag("published_lottery"), icon = R.drawable.ic_ticket)
                 Box(
-                    Modifier.fillMaxWidth().height(52.dp).clip(LodgeItShapes.Pill).clickable(onClick = onDone).testTag("published_done"),
+                    Modifier.fillMaxWidth().height(52.dp).clip(EventsShapes.Pill).clickable(onClick = onDone).testTag("published_done"),
                     contentAlignment = Alignment.Center,
-                ) { Text("Done", style = LodgeItType.Label, color = LodgeItColors.Primary) }
+                ) { Text("Done", style = EventsType.Label, color = EventsColors.Primary) }
             }
         }
     }
@@ -112,13 +112,13 @@ fun PublishedScreen(container: AppContainer, campsiteId: String, onCreateLottery
 private fun QrDownloadButton(save: () -> Boolean) {
     val context = LocalContext.current
     Box(
-        Modifier.size(48.dp).clip(CircleShape).background(LodgeItColors.PrimaryContainer)
+        Modifier.size(48.dp).clip(CircleShape).background(EventsColors.PrimaryContainer)
             .clickable {
                 val saved = save()
                 Toast.makeText(context, if (saved) "QR code saved to Photos" else "Couldn’t save the QR code", Toast.LENGTH_SHORT).show()
             }.testTag("download_qr"),
         contentAlignment = Alignment.Center,
-    ) { LodgeItIcon(R.drawable.ic_download, tint = LodgeItColors.Primary, contentDescription = "Download QR code") }
+    ) { EventsIcon(R.drawable.ic_download, tint = EventsColors.Primary, contentDescription = "Download QR code") }
 }
 
 /**
@@ -149,7 +149,7 @@ fun ManageCampsiteScreen(
     val site = state.campsite
     val context = LocalContext.current
     val screenHeight = LocalConfiguration.current.screenHeightDp.dp
-    if (state.loading) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = LodgeItColors.Coral) }; return }
+    if (state.loading) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = EventsColors.Coral) }; return }
     LaunchedEffect(state.deleted) { if (state.deleted) onBack() }
     state.confirmDelete?.let { affected ->
         ConfirmDialog(
@@ -173,13 +173,13 @@ fun ManageCampsiteScreen(
                     .fillMaxWidth()
                     .heightIn(min = screenHeight - 180.dp)
                     .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-                    .background(LodgeItColors.Background)
+                    .background(EventsColors.Background)
                     .padding(start = PageMargin, end = PageMargin, top = 18.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 val lot = state.lottery
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(site.name, style = LodgeItType.Headline, color = LodgeItColors.Text, modifier = Modifier.weight(1f).testTag("manage_name"))
+                    Text(site.name, style = EventsType.Headline, color = EventsColors.Text, modifier = Modifier.weight(1f).testTag("manage_name"))
                     when {
                         lot == null -> StatusTag("No lottery", TagTone.BLUE)
                         lot.status == LotteryStatus.DRAWN -> StatusTag("Winners drawn", TagTone.CORAL)
@@ -193,8 +193,8 @@ fun ManageCampsiteScreen(
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                         QrCodeImage(QrCodes.payloadFor(site.id), 94.dp, Modifier.testTag("qr_code"), withLogo = true)
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("Promo QR code", style = LodgeItType.BodyStrong, color = LodgeItColors.Text)
-                            Text("Print it at the trailhead - scanning opens this campsite.", style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary)
+                            Text("Promo QR code", style = EventsType.BodyStrong, color = EventsColors.Text)
+                            Text("Print it at the trailhead - scanning opens this campsite.", style = EventsType.BodySmall, color = EventsColors.TextSecondary)
                             QrDownloadButton { saveQrToPhotos(context, QrCodes.payloadFor(site.id), "${site.name} QR") }
                         }
                     }
@@ -202,31 +202,31 @@ fun ManageCampsiteScreen(
                 // Lottery card (Figma "Lottery": radius 16, #3E3A8A, 8dp progress bar).
                 DuskCard(
                     Modifier.fillMaxWidth().testTag("manage_lottery"), padding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
-                    color = LodgeItColors.PrimaryContainer, shape = RoundedCornerShape(16.dp), spacing = 8.dp,
+                    color = EventsColors.PrimaryContainer, shape = RoundedCornerShape(16.dp), spacing = 8.dp,
                 ) {
                     if (lot == null) {
-                        Text("No lottery yet", style = LodgeItType.BodyStrong, color = LodgeItColors.Text)
-                        Text("Create one so campers can join the waitlist. Winners are drawn automatically.", style = LodgeItType.BodySmall, color = LodgeItColors.OnPrimaryContainer)
+                        Text("No lottery yet", style = EventsType.BodyStrong, color = EventsColors.Text)
+                        Text("Create one so campers can join the waitlist. Winners are drawn automatically.", style = EventsType.BodySmall, color = EventsColors.OnPrimaryContainer)
                         PrimaryButton("Create lottery", onCreateLottery, Modifier.fillMaxWidth().testTag("manage_create_lottery"), icon = R.drawable.ic_add, size = ButtonSize.SMALL)
                     } else {
                         Row(Modifier.fillMaxWidth().height(28.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text("Lottery · ${formatRange(lot.registrationStart, lot.registrationEnd)}", style = LodgeItType.BodyStrong, color = LodgeItColors.Text, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text("Lottery · ${formatRange(lot.registrationStart, lot.registrationEnd)}", style = EventsType.BodyStrong, color = EventsColors.Text, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             if (lot.status != LotteryStatus.DRAWN) Box(
-                                Modifier.height(28.dp).clip(LodgeItShapes.Pill).clickable { onEditLottery(lot.id) }.padding(horizontal = 12.dp).testTag("manage_edit_lottery"),
+                                Modifier.height(28.dp).clip(EventsShapes.Pill).clickable { onEditLottery(lot.id) }.padding(horizontal = 12.dp).testTag("manage_edit_lottery"),
                                 contentAlignment = Alignment.Center,
-                            ) { Text("Edit", style = LodgeItType.LabelSmall, color = LodgeItColors.Primary) }
+                            ) { Text("Edit", style = EventsType.LabelSmall, color = EventsColors.Primary) }
                             Box(
-                                Modifier.height(28.dp).clip(LodgeItShapes.Pill).clickable(onClick = onCreateLottery).padding(horizontal = 18.dp).testTag("manage_create_lottery"),
+                                Modifier.height(28.dp).clip(EventsShapes.Pill).clickable(onClick = onCreateLottery).padding(horizontal = 18.dp).testTag("manage_create_lottery"),
                                 contentAlignment = Alignment.Center,
-                            ) { Text("New", style = LodgeItType.LabelSmall, color = LodgeItColors.Primary) }
+                            ) { Text("New", style = EventsType.LabelSmall, color = EventsColors.Primary) }
                         }
                         DetailRow(R.drawable.ic_trophy, if (lot.status == LotteryStatus.DRAWN) "Drawn" else "Auto-draw", "${formatDay(lot.drawnAt ?: lot.registrationEnd)} · ${lot.winnerCount} winners")
                         DetailRow(R.drawable.ic_group, "Waitlist", lot.waitlistCap?.let { "${lot.entrantCount} / $it" } ?: "${lot.entrantCount} joined")
                         if (lot.hasBookingPeriod) DetailRow(R.drawable.ic_calendar, "Stays", formatStay(lot.bookingStartDay!!, lot.bookingEndDay!!))
                         lot.waitlistCap?.takeIf { it > 0 }?.let { cap ->
                             val fraction = (lot.entrantCount.toFloat() / cap).coerceIn(0f, 1f)
-                            Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(LodgeItColors.Background)) {
-                                Box(Modifier.fillMaxWidth(fraction).height(8.dp).clip(RoundedCornerShape(4.dp)).background(LodgeItColors.Primary))
+                            Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(EventsColors.Background)) {
+                                Box(Modifier.fillMaxWidth(fraction).height(8.dp).clip(RoundedCornerShape(4.dp)).background(EventsColors.Primary))
                             }
                         }
                         if (lot.isDrawDue(state.now)) DrawNowButton(state.drawing) { vm.drawNow() }
@@ -242,16 +242,16 @@ fun ManageCampsiteScreen(
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         IconTile(R.drawable.ic_money)
                         Column(Modifier.weight(1f)) {
-                            Text("Availability & price", style = LodgeItType.BodyStrong, color = LodgeItColors.Text)
-                            Text("$${site.pricePerNight}/night · ${site.minNights}–${site.maxNights} nights · in ${site.checkInTime}, out ${site.checkOutTime}", style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text("Availability & price", style = EventsType.BodyStrong, color = EventsColors.Text)
+                            Text("$${site.pricePerNight}/night · ${site.minNights}–${site.maxNights} nights · in ${site.checkInTime}, out ${site.checkOutTime}", style = EventsType.BodySmall, color = EventsColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
-                        LodgeItIcon(R.drawable.ic_chevron_right, tint = LodgeItColors.TextSecondary, size = 20.dp)
+                        EventsIcon(R.drawable.ic_chevron_right, tint = EventsColors.TextSecondary, size = 20.dp)
                     }
                 }
-                if (site.ratingCount > 0) MetaItem(R.drawable.ic_star, "Rated ${"%.1f".format(site.rating)} by ${site.ratingCount} guest${if (site.ratingCount == 1) "" else "s"}", iconTint = LodgeItColors.Star)
+                if (site.ratingCount > 0) MetaItem(R.drawable.ic_star, "Rated ${"%.1f".format(site.rating)} by ${site.ratingCount} guest${if (site.ratingCount == 1) "" else "s"}", iconTint = EventsColors.Star)
                 if (site.hasMapLocation) MapPreview(site.latitude!!, site.longitude!!, site.location)
                 // Owners can take their campsite down; guests and waitlisted people are told.
-                state.message?.let { Text(it, style = LodgeItType.BodySmall, color = LodgeItColors.Danger, modifier = Modifier.testTag("manage_message")) }
+                state.message?.let { Text(it, style = EventsType.BodySmall, color = EventsColors.Danger, modifier = Modifier.testTag("manage_message")) }
                 DangerButton("Delete campsite", vm::askDelete, Modifier.fillMaxWidth().testTag("manage_delete"), icon = R.drawable.ic_delete, loading = state.deleting, size = ButtonSize.SMALL)
             }
         }
@@ -266,18 +266,18 @@ fun ManageCampsiteScreen(
 @Composable
 private fun QuickAction(icon: Int, label: String, modifier: Modifier, enabled: Boolean = true, onClick: () -> Unit) {
     Column(
-        modifier.height(60.dp).clip(LodgeItShapes.Medium).background(LodgeItColors.Surface).clickable(enabled = enabled, onClick = onClick).padding(vertical = 10.dp),
+        modifier.height(60.dp).clip(EventsShapes.Medium).background(EventsColors.Surface).clickable(enabled = enabled, onClick = onClick).padding(vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        LodgeItIcon(icon, size = 20.dp, tint = if (enabled) LodgeItColors.OnPrimaryContainer else LodgeItColors.TextTertiary)
-        Text(label, style = LodgeItType.LabelSmall, color = if (enabled) LodgeItColors.Text else LodgeItColors.TextTertiary, maxLines = 1)
+        EventsIcon(icon, size = 20.dp, tint = if (enabled) EventsColors.OnPrimaryContainer else EventsColors.TextTertiary)
+        Text(label, style = EventsType.LabelSmall, color = if (enabled) EventsColors.Text else EventsColors.TextTertiary, maxLines = 1)
     }
 }
 
 /** "Draw winners now" for a lottery whose registration closed while this phone was away. */
 @Composable
 internal fun DrawNowButton(working: Boolean, onClick: () -> Unit) {
-    Text("Registration closed. Winners are drawn on your phone, so draw them now.", style = LodgeItType.BodySmall, color = LodgeItColors.OnPrimaryContainer)
+    Text("Registration closed. Winners are drawn on your phone, so draw them now.", style = EventsType.BodySmall, color = EventsColors.OnPrimaryContainer)
     PrimaryButton("Draw winners now", onClick, Modifier.fillMaxWidth().testTag("draw_now"), icon = R.drawable.ic_trophy, size = ButtonSize.SMALL, loading = working)
 }
 

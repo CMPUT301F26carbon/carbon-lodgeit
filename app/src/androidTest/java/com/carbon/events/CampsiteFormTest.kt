@@ -38,7 +38,7 @@ class CampsiteFormTest {
     )
     @get:Rule(order = 1) val compose = createComposeRule()
     private val clock = FixedClock(NOW)
-    private val store = InMemoryLodgeItStore(SampleData.snapshot(NOW))
+    private val store = InMemoryEventsStore(SampleData.snapshot(NOW))
     private val owner = SampleData.OWNER_ID
 
     /** Signs the sample owner (Parks Lodge) in on this phone and opens My Campsites. */
@@ -54,8 +54,8 @@ class CampsiteFormTest {
         }
         val c = AppContainer.inMemory(owner, clock, store)
         compose.setContent {
-            LodgeItTheme {
-                LodgeItApp(c, showSplash = false, splash = {}, setup = {}, alerts = {},
+            EventsTheme {
+                EventsApp(c, showSplash = false, splash = {}, setup = {}, alerts = {},
                     entrant = {},
                     owner = { LocalAppSession.current.let { OwnerShell(it.container, it.requireProfile(), it.profileVm) } },
                     admin = {},

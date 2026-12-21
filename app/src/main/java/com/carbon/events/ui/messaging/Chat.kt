@@ -204,8 +204,8 @@ fun ChatScreen(container: AppContainer, profile: UserProfile, start: Chat, onBac
             val other = chat.otherName(me)
             Avatar(other.split(" ").filter { it.isNotBlank() }.take(2).joinToString("") { it.first().uppercase() }, size = 36.dp)
             Column(Modifier.weight(1f)) {
-                Text(other, style = LodgeItType.BodyStrong, color = LodgeItColors.Text, maxLines = 1)
-                Text(chat.campsiteName, style = LodgeItType.Caption, color = LodgeItColors.TextSecondary, maxLines = 1)
+                Text(other, style = EventsType.BodyStrong, color = EventsColors.Text, maxLines = 1)
+                Text(chat.campsiteName, style = EventsType.Caption, color = EventsColors.TextSecondary, maxLines = 1)
             }
         }
         LazyColumn(
@@ -220,7 +220,7 @@ fun ChatScreen(container: AppContainer, profile: UserProfile, start: Chat, onBac
                         s.entry?.status == EntryStatus.WON -> "Start the conversation with ${chat.entrantName}."
                         else -> "Message ${chat.entrantName}. They can read it, and reply once they're selected."
                     },
-                    style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary, modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                    style = EventsType.BodySmall, color = EventsColors.TextSecondary, modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
                 )
             }
             // Figma: a day label ("TODAY") above each day's messages.
@@ -239,14 +239,14 @@ fun ChatScreen(container: AppContainer, profile: UserProfile, start: Chat, onBac
                 }
             }
         }
-        s.message?.let { Text(it, style = LodgeItType.BodySmall, color = LodgeItColors.Danger, modifier = Modifier.padding(horizontal = PageMargin)) }
+        s.message?.let { Text(it, style = EventsType.BodySmall, color = EventsColors.Danger, modifier = Modifier.padding(horizontal = PageMargin)) }
         if (s.canSend == false) Row(
             Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = PageMargin, vertical = 10.dp)
-                .clip(LodgeItShapes.Medium).background(LodgeItColors.Surface).padding(12.dp).testTag("chat_read_only"),
+                .clip(EventsShapes.Medium).background(EventsColors.Surface).padding(12.dp).testTag("chat_read_only"),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            LodgeItIcon(R.drawable.ic_info, size = 16.dp, tint = LodgeItColors.Text)
-            Text("Only the owner can send messages here. You can reply if you're selected.", style = LodgeItType.BodySmall, color = LodgeItColors.Text)
+            EventsIcon(R.drawable.ic_info, size = 16.dp, tint = EventsColors.Text)
+            Text("Only the owner can send messages here. You can reply if you're selected.", style = EventsType.BodySmall, color = EventsColors.Text)
         } else if (s.canSend == true) Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = PageMargin, vertical = 10.dp)) {
             s.photo?.let { PendingPhoto(it, vm::removePhoto, Modifier.padding(bottom = 8.dp)) }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -254,10 +254,10 @@ fun ChatScreen(container: AppContainer, profile: UserProfile, start: Chat, onBac
                 ChatInput(s.draft, vm::onDraft, Modifier.weight(1f), hint = if (s.photo != null) "Add a caption…" else "Write a message…")
                 val ready = (s.draft.isNotBlank() || s.photo != null) && !s.sending
                 Box(
-                    Modifier.size(48.dp).clip(CircleShape).background(if (ready) LodgeItColors.Primary else LodgeItColors.PrimaryContainer)
+                    Modifier.size(48.dp).clip(CircleShape).background(if (ready) EventsColors.Primary else EventsColors.PrimaryContainer)
                         .clickable(enabled = ready) { vm.send(profile.name) }.testTag("chat_send"),
                     contentAlignment = Alignment.Center,
-                ) { LodgeItIcon(R.drawable.ic_send, tint = if (ready) LodgeItColors.OnPrimary else LodgeItColors.TextSecondary, size = 22.dp, contentDescription = "Send") }
+                ) { EventsIcon(R.drawable.ic_send, tint = if (ready) EventsColors.OnPrimary else EventsColors.TextSecondary, size = 22.dp, contentDescription = "Send") }
             }
         }
     }
@@ -268,15 +268,15 @@ fun ChatScreen(container: AppContainer, profile: UserProfile, start: Chat, onBac
 @Composable
 private fun ChatInput(text: String, onChange: (String) -> Unit, modifier: Modifier, hint: String = "Write a message…") {
     Box(
-        modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp)).background(LodgeItColors.Tint)
-            .border(1.dp, LodgeItColors.TintStroke, RoundedCornerShape(24.dp)).padding(horizontal = 18.dp, vertical = 12.dp),
+        modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp)).background(EventsColors.Tint)
+            .border(1.dp, EventsColors.TintStroke, RoundedCornerShape(24.dp)).padding(horizontal = 18.dp, vertical = 12.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
-        if (text.isEmpty()) Text(hint, style = LodgeItType.Body, color = LodgeItColors.TextSoft)
+        if (text.isEmpty()) Text(hint, style = EventsType.Body, color = EventsColors.TextSoft)
         androidx.compose.foundation.text.BasicTextField(
             text, { if (it.length <= MAX_MESSAGE) onChange(it) }, Modifier.fillMaxWidth().testTag("chat_input"),
-            textStyle = LodgeItType.Body.copy(color = LodgeItColors.Text), maxLines = 4,
-            cursorBrush = androidx.compose.ui.graphics.SolidColor(LodgeItColors.Coral),
+            textStyle = EventsType.Body.copy(color = EventsColors.Text), maxLines = 4,
+            cursorBrush = androidx.compose.ui.graphics.SolidColor(EventsColors.Coral),
         )
     }
 }
@@ -297,14 +297,14 @@ private fun Bubble(
                 .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = if (mine) 18.dp else 4.dp, bottomEnd = if (mine) 4.dp else 18.dp))
                 .combinedClickable(onClickLabel = null, onLongClickLabel = "React", onLongClick = onLongPress, onClick = { if (reacting) onLongPress() })
                 .testTag("chat_bubble_${m.id}")
-                .background(if (mine) LodgeItColors.Primary else LodgeItColors.Surface)
+                .background(if (mine) EventsColors.Primary else EventsColors.Surface)
                 .padding(horizontal = if (m.photoBase64 != null) 4.dp else 14.dp, vertical = if (m.photoBase64 != null) 4.dp else 9.dp),
         ) {
-            if (m.announcement) Text("NOTICE", style = LodgeItType.Overline, color = if (mine) LodgeItColors.OnPrimary.copy(alpha = 0.8f) else LodgeItColors.Coral)
+            if (m.announcement) Text("NOTICE", style = EventsType.Overline, color = if (mine) EventsColors.OnPrimary.copy(alpha = 0.8f) else EventsColors.Coral)
             m.photoBase64?.let { MessagePhoto(it, m.id, onLongClick = onLongPress, onOpen = onOpenPhoto) }
             Column(Modifier.padding(horizontal = if (m.photoBase64 != null) 10.dp else 0.dp, vertical = if (m.photoBase64 != null) 4.dp else 0.dp)) {
-                if (m.text.isNotBlank()) Text(m.text, style = LodgeItType.Body, color = if (mine) LodgeItColors.OnPrimary else LodgeItColors.Text)
-                Text(formatDayTime(m.sentAt), style = LodgeItType.Caption, color = if (mine) LodgeItColors.OnPrimary.copy(alpha = 0.7f) else LodgeItColors.TextTertiary)
+                if (m.text.isNotBlank()) Text(m.text, style = EventsType.Body, color = if (mine) EventsColors.OnPrimary else EventsColors.Text)
+                Text(formatDayTime(m.sentAt), style = EventsType.Caption, color = if (mine) EventsColors.OnPrimary.copy(alpha = 0.7f) else EventsColors.TextTertiary)
             }
         }
         ReactionPills(m.id, m.reactions, me, onReact)

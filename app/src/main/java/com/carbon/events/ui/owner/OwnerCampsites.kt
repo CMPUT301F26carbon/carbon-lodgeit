@@ -59,7 +59,7 @@ fun OwnerCampsitesScreen(container: AppContainer, profile: UserProfile, onAdd: (
         item {
             Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(profile.name, style = LodgeItType.DisplaySmall, color = LodgeItColors.Coral, modifier = Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(profile.name, style = EventsType.DisplaySmall, color = EventsColors.Coral, modifier = Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     StatusTag("Owner", TagTone.BLUE)
                 }
                 // Figma O-HOME: bell at the top right (guest messages live in the Inbox).
@@ -67,7 +67,7 @@ fun OwnerCampsitesScreen(container: AppContainer, profile: UserProfile, onAdd: (
             }
         }
         item { SectionTitle("My Campsites") { PrimaryButton("Add", onAdd, Modifier.testTag("owner_add"), icon = R.drawable.ic_add, size = ButtonSize.SMALL) } }
-        if (state.loading) item { Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = LodgeItColors.Coral) } }
+        if (state.loading) item { Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = EventsColors.Coral) } }
         if (!state.loading && state.items.isEmpty()) {
             item { DuskCard { EmptyState(R.drawable.ic_tent, "List your first campsite", "Register a campsite to get a promo QR code and run a fair lottery.") { PrimaryButton("Register campsite", onAdd) } } }
         }
@@ -82,7 +82,7 @@ fun OwnerCampsitesScreen(container: AppContainer, profile: UserProfile, onAdd: (
                         lot.isRegistrationOpen(state.now) -> StatusTag("Lottery live", TagTone.GREEN)
                         else -> LotteryStatusTag(lot, state.now)
                     }
-                    if (lot != null) Text("${lot.entrantCount} on waitlist", style = LodgeItType.Caption, color = LodgeItColors.TextSecondary, maxLines = 1)
+                    if (lot != null) Text("${lot.entrantCount} on waitlist", style = EventsType.Caption, color = EventsColors.TextSecondary, maxLines = 1)
                 }
             }
         }

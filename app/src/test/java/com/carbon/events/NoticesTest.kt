@@ -40,10 +40,10 @@ class NoticesTest {
         assertEquals("Gates open at 2 pm.", n.body)
     }
 
-    @Test fun warningNotice_isFromTheLodgeItTeam_andNotAboutALottery() {
+    @Test fun warningNotice_isFromTheEventsTeam_andNotAboutALottery() {
         val n = warningNotice("entrant-1", "Please keep reviews respectful.", now)
         assertEquals(NotificationType.WARNING, n.type)
-        assertEquals("Warning from the LodgeIt team", n.title)
+        assertEquals("Warning from the Events team", n.title)
         assertEquals("", n.lotteryId)
         assertEquals("", n.campsiteId)
     }

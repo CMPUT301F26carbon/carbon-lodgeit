@@ -98,11 +98,11 @@ fun NotificationsScreen(
             items(earlier, key = { it.key }) { row(it) }
             item {
                 Row(
-                    Modifier.padding(top = 16.dp).clip(LodgeItShapes.Medium).clickable(onClick = onManage).padding(vertical = 8.dp, horizontal = 4.dp).testTag("notifs_manage"),
+                    Modifier.padding(top = 16.dp).clip(EventsShapes.Medium).clickable(onClick = onManage).padding(vertical = 8.dp, horizontal = 4.dp).testTag("notifs_manage"),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    LodgeItIcon(R.drawable.ic_info, size = 16.dp, tint = LodgeItColors.Coral)
-                    Text("Manage notification preferences in Profile", style = LodgeItType.BodySmall, color = LodgeItColors.Coral)
+                    EventsIcon(R.drawable.ic_info, size = 16.dp, tint = EventsColors.Coral)
+                    Text("Manage notification preferences in Profile", style = EventsType.BodySmall, color = EventsColors.Coral)
                 }
             }
         }
@@ -110,7 +110,7 @@ fun NotificationsScreen(
 }
 
 @Composable
-private fun GroupLabel(text: String) = Text(text, style = LodgeItType.LabelSmall, color = LodgeItColors.TextSoft)
+private fun GroupLabel(text: String) = Text(text, style = EventsType.LabelSmall, color = EventsColors.TextSoft)
 
 /**
  * One conversation in the bell list: who it's with, the latest message, time and unread count.
@@ -123,18 +123,18 @@ fun InboxChatRow(r: InboxRow, now: Long, onClick: () -> Unit) {
         Modifier.fillMaxWidth().testTag("inbox_${r.chatId}"),
         onClick = onClick,
         padding = PaddingValues(14.dp),
-        borderColor = if (r.unread > 0) LodgeItColors.Primary else null,
+        borderColor = if (r.unread > 0) EventsColors.Primary else null,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            IconTile(R.drawable.ic_chat, bg = LodgeItColors.CoralContainer, tint = LodgeItColors.Coral)
+            IconTile(R.drawable.ic_chat, bg = EventsColors.CoralContainer, tint = EventsColors.Coral)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(r.title, style = LodgeItType.BodyStrong, color = LodgeItColors.Text, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(relativeTime(r.at, now), style = LodgeItType.Caption, color = if (r.unread > 0) LodgeItColors.Coral else LodgeItColors.TextTertiary)
+                    Text(r.title, style = EventsType.BodyStrong, color = EventsColors.Text, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(relativeTime(r.at, now), style = EventsType.Caption, color = if (r.unread > 0) EventsColors.Coral else EventsColors.TextTertiary)
                 }
-                if (r.subtitle.isNotBlank()) Text(r.subtitle, style = LodgeItType.Caption, color = LodgeItColors.TextTertiary)
+                if (r.subtitle.isNotBlank()) Text(r.subtitle, style = EventsType.Caption, color = EventsColors.TextTertiary)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(r.preview, style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(r.preview, style = EventsType.BodySmall, color = EventsColors.TextSecondary, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (r.unread > 0) CountBadge(if (r.unread > 99) "99+" else r.unread.toString())
                 }
             }
@@ -160,27 +160,27 @@ private fun NotificationCard(n: AppNotification, isNew: Boolean, now: Long, onCl
         Modifier.fillMaxWidth().testTag("notification_${n.type.name}"),
         onClick = onClick,
         padding = PaddingValues(14.dp),
-        borderColor = if (isNew) LodgeItColors.Primary else null,
+        borderColor = if (isNew) EventsColors.Primary else null,
     ) {
         Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             // Figma: icons sit in tinted rounded-square tiles, coloured by kind.
             Box(
-                Modifier.size(40.dp).clip(LodgeItShapes.Medium).background(
+                Modifier.size(40.dp).clip(EventsShapes.Medium).background(
                     when {
-                        won -> LodgeItColors.GreenContainer
-                        n.type == NotificationType.REJECTED || n.type == NotificationType.WARNING -> LodgeItColors.DangerContainer
-                        n.type == NotificationType.MESSAGE -> LodgeItColors.CoralContainer
-                        else -> LodgeItColors.SurfaceSoft
+                        won -> EventsColors.GreenContainer
+                        n.type == NotificationType.REJECTED || n.type == NotificationType.WARNING -> EventsColors.DangerContainer
+                        n.type == NotificationType.MESSAGE -> EventsColors.CoralContainer
+                        else -> EventsColors.SurfaceSoft
                     },
                 ),
                 contentAlignment = Alignment.Center,
-            ) { LodgeItIcon(icon, size = 20.dp) }
+            ) { EventsIcon(icon, size = 20.dp) }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(n.title, style = LodgeItType.BodyStrong, color = LodgeItColors.Text, modifier = Modifier.weight(1f))
-                    Text(relativeTime(n.createdAt, now), style = LodgeItType.Caption, color = LodgeItColors.TextTertiary)
+                    Text(n.title, style = EventsType.BodyStrong, color = EventsColors.Text, modifier = Modifier.weight(1f))
+                    Text(relativeTime(n.createdAt, now), style = EventsType.Caption, color = EventsColors.TextTertiary)
                 }
-                Text(n.body, style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary)
+                Text(n.body, style = EventsType.BodySmall, color = EventsColors.TextSecondary)
             }
         }
     }

@@ -93,10 +93,10 @@ class ValidatorsTest {
     }
 
     @Test fun signUp_acceptsAgesFrom18To120() {
-        assertEquals("You must be 18+ to use LodgeIt", ProfileValidator.validateSignUp("A", "a@b.co", null, "", "17")[Field.AGE])
+        assertEquals("You must be 18+ to use Events", ProfileValidator.validateSignUp("A", "a@b.co", null, "", "17")[Field.AGE])
         assertNull(ProfileValidator.validateSignUp("A", "a@b.co", null, "", "18")[Field.AGE])
         assertNull(ProfileValidator.validateSignUp("A", "a@b.co", null, "", "120")[Field.AGE])
-        assertEquals("You must be 18+ to use LodgeIt", ProfileValidator.validateSignUp("A", "a@b.co", null, "", "121")[Field.AGE])
+        assertEquals("You must be 18+ to use Events", ProfileValidator.validateSignUp("A", "a@b.co", null, "", "121")[Field.AGE])
         assertEquals("Enter your age", ProfileValidator.validateSignUp("A", "a@b.co", null, "", "thirty")[Field.AGE])
     }
 

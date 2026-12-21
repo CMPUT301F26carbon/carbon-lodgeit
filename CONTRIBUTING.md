@@ -1,6 +1,6 @@
-# Contributing to LodgeIt
+# Contributing to Events
 
-Thanks for helping build LodgeIt. This guide covers how we branch, commit, review and document
+Thanks for helping build Events. This guide covers how we branch, commit, review and document
 changes so the project stays easy to work on.
 
 ## Getting set up
@@ -19,7 +19,7 @@ kind of change:
 | `fix/` | Bug fixes | `fix/draw-timing` |
 | `test/` | Tests only | `test/basic-spots-page` |
 | `chore/` | Build, CI and housekeeping | `chore/final-part-story-tags` |
-| `images/` | README and UML images | `images/uml` |
+| `images/` | Wiki and README images | `images/storyboard` |
 
 ## Commits
 * **Order:** CI workflow changes first, then tests, then the code they test. Tests land before

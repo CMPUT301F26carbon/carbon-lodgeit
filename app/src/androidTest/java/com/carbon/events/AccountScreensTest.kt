@@ -50,7 +50,7 @@ class AccountScreensTest {
     )
     @get:Rule(order = 1) val compose = createComposeRule()
     private val clock = FixedClock(NOW)
-    private val store = InMemoryLodgeItStore(SampleData.snapshot(NOW))
+    private val store = InMemoryEventsStore(SampleData.snapshot(NOW))
     private val auth = InMemoryAuth(null)
     private val phone = "pixel-8-account"
     private val adamEmail = "adam@example.com"
@@ -73,8 +73,8 @@ class AccountScreensTest {
                 val screens = remember { object : ViewModelStoreOwner { override val viewModelStore = ViewModelStore() } }
                 val c = remember { AppContainer.inMemory(phone, clock, store, auth) }
                 CompositionLocalProvider(LocalViewModelStoreOwner provides screens) {
-                    LodgeItTheme {
-                        LodgeItApp(c, showSplash = false, splash = {},
+                    EventsTheme {
+                        EventsApp(c, showSplash = false, splash = {},
                             setup = { SetupScreen(LocalAppSession.current.profileVm) }, alerts = {},
                             entrant = { Box(Modifier.testTag("entrant_area")) },
                             owner = { Box(Modifier.testTag("owner_area")) },

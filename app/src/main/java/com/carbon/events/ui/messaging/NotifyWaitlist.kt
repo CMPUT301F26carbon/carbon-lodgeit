@@ -116,34 +116,34 @@ fun NotifyWaitlistScreen(container: AppContainer, lotteryId: String, onBack: () 
     Column(Modifier.fillMaxSize().imePadding()) {
         BackTopBar("Notify Entrants", onBack, Modifier.statusBarsPadding())
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = PageMargin).padding(top = 8.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text(s.lottery?.campsiteName.orEmpty(), style = LodgeItType.Title, color = LodgeItColors.Text)
+            Text(s.lottery?.campsiteName.orEmpty(), style = EventsType.Title, color = EventsColors.Text)
             // Figma O-NOTIFY: "Send to" chips with how many people each reaches.
-            Text("Send to", style = LodgeItType.Label, color = LodgeItColors.TextSecondary)
+            Text("Send to", style = EventsType.Label, color = EventsColors.TextSecondary)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Audience.entries.forEach { a ->
                     val n = s.entries.count(a::includes)
-                    LodgeItChip("${a.label} · $n", if (s.audience == a) ChipStyle.CORAL else ChipStyle.DUSK, { vm.onAudience(a) }, Modifier.testTag("audience_${a.name}"))
+                    EventsChip("${a.label} · $n", if (s.audience == a) ChipStyle.CORAL else ChipStyle.DUSK, { vm.onAudience(a) }, Modifier.testTag("audience_${a.name}"))
                 }
             }
-            LodgeItTextField(s.text, vm::onText, "Message", placeholder = "e.g. The road to the campsite reopens Friday.", singleLine = false, minLines = 4, modifier = Modifier.testTag("notify_text"), supporting = "${s.text.length}/$MAX_MESSAGE")
+            EventsTextField(s.text, vm::onText, "Message", placeholder = "e.g. The road to the campsite reopens Friday.", singleLine = false, minLines = 4, modifier = Modifier.testTag("notify_text"), supporting = "${s.text.length}/$MAX_MESSAGE")
             // Preview: how it lands in each person's conversation under the bell.
             if (s.text.isNotBlank()) {
-                Text("Preview", style = LodgeItType.Label, color = LodgeItColors.TextSecondary)
+                Text("Preview", style = EventsType.Label, color = EventsColors.TextSecondary)
                 DuskCard(Modifier.fillMaxWidth().testTag("notify_preview"), padding = PaddingValues(12.dp)) {
                     Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        IconTile(R.drawable.ic_chat, bg = LodgeItColors.CoralContainer, tint = LodgeItColors.Coral)
+                        IconTile(R.drawable.ic_chat, bg = EventsColors.CoralContainer, tint = EventsColors.Coral)
                         Column(Modifier.weight(1f)) {
-                            Text("${s.lottery?.campsiteName.orEmpty()} – from you", style = LodgeItType.BodyStrong, color = LodgeItColors.Text)
-                            Text(s.text.trim(), style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary)
+                            Text("${s.lottery?.campsiteName.orEmpty()} – from you", style = EventsType.BodyStrong, color = EventsColors.Text)
+                            Text(s.text.trim(), style = EventsType.BodySmall, color = EventsColors.TextSecondary)
                         }
-                        Text("now", style = LodgeItType.Caption, color = LodgeItColors.TextTertiary)
+                        Text("now", style = EventsType.Caption, color = EventsColors.TextTertiary)
                     }
                 }
             }
-            s.error?.let { Text(it, style = LodgeItType.BodySmall, color = LodgeItColors.Danger) }
-            s.result?.let { Text(it, style = LodgeItType.BodyStrong, color = LodgeItColors.Green, modifier = Modifier.testTag("notify_result")) }
+            s.error?.let { Text(it, style = EventsType.BodySmall, color = EventsColors.Danger) }
+            s.result?.let { Text(it, style = EventsType.BodyStrong, color = EventsColors.Green, modifier = Modifier.testTag("notify_result")) }
             SectionTitle("Sent")
-            if (s.sent.isEmpty()) Text("Nothing sent yet.", style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary)
+            if (s.sent.isEmpty()) Text("Nothing sent yet.", style = EventsType.BodySmall, color = EventsColors.TextSecondary)
             s.sent.forEach { a -> SentCard(a, showCampsite = false) }
         }
         ActionBar { PrimaryButton("Send to ${s.reach}", vm::send, Modifier.weight(1f).testTag("notify_send"), icon = R.drawable.ic_send, loading = s.sending) }
@@ -157,10 +157,10 @@ internal fun SentCard(a: Announcement, showCampsite: Boolean) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             StatusTag(a.audience.label, TagTone.BLUE)
             Box(Modifier.weight(1f))
-            Text(formatDayTime(a.sentAt), style = LodgeItType.Caption, color = LodgeItColors.TextTertiary)
+            Text(formatDayTime(a.sentAt), style = EventsType.Caption, color = EventsColors.TextTertiary)
         }
-        if (showCampsite) Text(a.campsiteName, style = LodgeItType.BodyStrong, color = LodgeItColors.Text)
-        Text(a.text, style = LodgeItType.BodySmall, color = LodgeItColors.Text)
-        Text("Delivered to ${a.recipientCount}", style = LodgeItType.Caption, color = LodgeItColors.TextSecondary)
+        if (showCampsite) Text(a.campsiteName, style = EventsType.BodyStrong, color = EventsColors.Text)
+        Text(a.text, style = EventsType.BodySmall, color = EventsColors.Text)
+        Text("Delivered to ${a.recipientCount}", style = EventsType.Caption, color = EventsColors.TextSecondary)
     }
 }

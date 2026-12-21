@@ -45,7 +45,7 @@ import java.util.UUID
 class FirestorePersistenceTest {
     private lateinit var db: FirebaseFirestore
     private lateinit var auth: FirebaseAuthStore
-    private lateinit var store: FirestoreLodgeItStore
+    private lateinit var store: FirestoreEventsStore
     private val tag = UUID.randomUUID().toString().take(8)
     private val email = "owner-$tag@example.com"
     private val password = "campfire8"
@@ -69,7 +69,7 @@ class FirestorePersistenceTest {
     @Before fun setUp() {
         assumeTrue("Local Firebase services are not configured", System.getenv("FIRESTORE_EMULATOR") != null && System.getenv("AUTH_EMULATOR") != null)
         val client = client(); db = client.first; auth = client.second
-        store = FirestoreLodgeItStore(db)
+        store = FirestoreEventsStore(db)
     }
 
     private fun owner(): String {
@@ -85,7 +85,7 @@ class FirestorePersistenceTest {
 
         val (freshDb, freshAuth) = client()
         call { freshAuth.signIn(email, password) }
-        val freshStore = FirestoreLodgeItStore(freshDb)
+        val freshStore = FirestoreEventsStore(freshDb)
         val reloaded = call { freshStore.observeCampsite(id).first { it?.name == "Bow River North" } }!!
         assertEquals(8, reloaded.maxOccupancy)
         assertEquals(owner, reloaded.ownerId)

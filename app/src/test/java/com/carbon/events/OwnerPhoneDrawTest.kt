@@ -29,14 +29,14 @@ class OwnerPhoneDrawTest {
     private val owner = UserProfile(ownersLottery.ownerId, "Priya", "p@example.com", activeRole = Role.OWNER, authUid = "uid-owner")
     private val admin = UserProfile("admin-1", "Alex Admin", "a@example.com", activeRole = Role.ADMIN, isAdmin = true, authUid = "uid-admin")
 
-    private fun store() = InMemoryLodgeItStore(LodgeItSnapshot(
+    private fun store() = InMemoryEventsStore(EventsSnapshot(
         lotteries = mapOf(ownersLottery.id to ownersLottery, adminsLottery.id to adminsLottery),
         entries = TestData.entries(count = 4) + TestData.entries(count = 4).map { it.copy(lotteryId = adminsLottery.id) },
         profiles = mapOf(owner.id to owner, admin.id to admin),
     ))
 
-    private fun pass(s: InMemoryLodgeItStore, authUid: String) = runBlocking { BackgroundSync.run(null, s, s, s, s, authUid, now) }
-    private fun status(s: InMemoryLodgeItStore, id: String) = s.snapshot.lotteries.getValue(id).status
+    private fun pass(s: InMemoryEventsStore, authUid: String) = runBlocking { BackgroundSync.run(null, s, s, s, s, authUid, now) }
+    private fun status(s: InMemoryEventsStore, id: String) = s.snapshot.lotteries.getValue(id).status
 
     @Test fun ownersPhone_drawsTheirOwnLottery_inTheBackground() {
         val s = store()

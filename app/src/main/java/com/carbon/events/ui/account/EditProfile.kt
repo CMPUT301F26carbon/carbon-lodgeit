@@ -70,11 +70,11 @@ fun EditProfileScreen(profile: UserProfile, vm: ProfileViewModel, onDone: () -> 
                     TextLinkButton(if (form.photoBase64 == null) "Add photo" else "Change photo", {
                         pick.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
                     }, Modifier.testTag("profile_photo"))
-                    if (form.photoBase64 != null) TextLinkButton("Remove", { vm.onPhoto(null) }, color = LodgeItColors.Danger)
+                    if (form.photoBase64 != null) TextLinkButton("Remove", { vm.onPhoto(null) }, color = EventsColors.Danger)
                 }
             }
-            LodgeItTextField(form.name, vm::onNameChange, "Full name", Modifier.testTag("profile_name"), error = form.errors[Field.NAME], leadingIcon = R.drawable.ic_person)
-            LodgeItTextField(
+            EventsTextField(form.name, vm::onNameChange, "Full name", Modifier.testTag("profile_name"), error = form.errors[Field.NAME], leadingIcon = R.drawable.ic_person)
+            EventsTextField(
                 form.email, vm::onEmailChange, "Email", Modifier.testTag("profile_email"), error = form.errors[Field.EMAIL],
                 leadingIcon = R.drawable.ic_mail, keyboardType = KeyboardType.Email,
                 supporting = if (profile.email.isBlank()) "Optional. You sign in with your phone number."
@@ -86,21 +86,21 @@ fun EditProfileScreen(profile: UserProfile, vm: ProfileViewModel, onDone: () -> 
                 LaunchedEffect(Unit) { bring.bringIntoView(); runCatching { focus.requestFocus() } }
                 DuskCard(
                     Modifier.fillMaxWidth().bringIntoViewRequester(bring).testTag("profile_password_prompt"),
-                    color = LodgeItColors.AmberContainer, borderColor = LodgeItColors.Amber, padding = PaddingValues(14.dp), spacing = 8.dp,
+                    color = EventsColors.AmberContainer, borderColor = EventsColors.Amber, padding = PaddingValues(14.dp), spacing = 8.dp,
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        LodgeItIcon(R.drawable.ic_shield, size = 18.dp, tint = LodgeItColors.Amber)
-                        Text("Confirm it's you", style = LodgeItType.BodyStrong, color = LodgeItColors.Text)
+                        EventsIcon(R.drawable.ic_shield, size = 18.dp, tint = EventsColors.Amber)
+                        Text("Confirm it's you", style = EventsType.BodyStrong, color = EventsColors.Text)
                     }
-                    Text("Enter your password to change your email, then tap Save changes.", style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary)
-                    LodgeItTextField(
+                    Text("Enter your password to change your email, then tap Save changes.", style = EventsType.BodySmall, color = EventsColors.TextSecondary)
+                    EventsTextField(
                         password, { password = it }, "Password", Modifier.focusRequester(focus).testTag("profile_password"), placeholder = "Your password",
                         isPassword = true,
                     )
                 }
             }
-            LodgeItTextField(form.phone, vm::onPhoneChange, "Phone (optional)", Modifier.testTag("profile_phone"), error = form.errors[Field.PHONE], leadingIcon = R.drawable.ic_phone, keyboardType = KeyboardType.Phone)
-            if (form.message != null) Text(form.message!!, style = LodgeItType.BodySmall, color = LodgeItColors.Danger)
+            EventsTextField(form.phone, vm::onPhoneChange, "Phone (optional)", Modifier.testTag("profile_phone"), error = form.errors[Field.PHONE], leadingIcon = R.drawable.ic_phone, keyboardType = KeyboardType.Phone)
+            if (form.message != null) Text(form.message!!, style = EventsType.BodySmall, color = EventsColors.Danger)
             Box(Modifier.height(8.dp))
         }
         ActionBar {

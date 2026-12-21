@@ -68,7 +68,7 @@ fun MyLotteriesScreen(
     ) {
         item {
             Row(Modifier.height(44.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("My Lotteries", style = LodgeItType.Headline, color = LodgeItColors.Text, modifier = Modifier.weight(1f))
+                Text("My Lotteries", style = EventsType.Headline, color = EventsColors.Text, modifier = Modifier.weight(1f))
                 BellButton(container, onNotifications)
             }
         }
@@ -88,9 +88,9 @@ fun MyLotteriesScreen(
             val lot = item.lottery!!
             DuskCard(Modifier.fillMaxWidth().testTag("my_lottery_${lot.id}"), onClick = { onOpen(lot.id) }, padding = PaddingValues(16.dp), spacing = 14.dp) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Box(Modifier.size(60.dp).clip(LodgeItShapes.Medium)) { CampsiteImage(lot.campsiteId, lot.imageBase64 ?: item.campsite?.imageBase64) }
+                    Box(Modifier.size(60.dp).clip(EventsShapes.Medium)) { CampsiteImage(lot.campsiteId, lot.imageBase64 ?: item.campsite?.imageBase64) }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(lot.title, style = LodgeItType.BodyStrong, color = LodgeItColors.Text, maxLines = 1)
+                        Text(lot.title, style = EventsType.BodyStrong, color = EventsColors.Text, maxLines = 1)
                         MetaItem(
                             R.drawable.ic_clock,
                             when {
@@ -114,22 +114,22 @@ fun MyLotteriesScreen(
                     // lottery over several campsites, you choose which campsite's owner to message.
                     item.campsite?.let { site ->
                         Box(
-                            Modifier.size(40.dp).clip(LodgeItShapes.Medium).background(LodgeItColors.CoralContainer)
+                            Modifier.size(40.dp).clip(EventsShapes.Medium).background(EventsColors.CoralContainer)
                                 .clickable {
                                     if (item.entry.isBooked || item.campsites <= 1) onChat(Chat(Chat.idFor(site.id, container.userId), site.id, site.name, site.ownerId, site.ownerName,
                                         container.userId, item.entry.entrantName, lotteryKey = Paths.keyOf(lot.id)))
                                     else onPickOwner(lot.id)
                                 }.testTag("lottery_chat_${lot.id}"),
                             contentAlignment = Alignment.Center,
-                        ) { LodgeItIcon(R.drawable.ic_chat, size = 20.dp, tint = LodgeItColors.Coral, contentDescription = "Messages from ${site.ownerName}") }
+                        ) { EventsIcon(R.drawable.ic_chat, size = 20.dp, tint = EventsColors.Coral, contentDescription = "Messages from ${site.ownerName}") }
                     }
                 }
                 if (item.entry.status == EntryStatus.LOST && lot.status == LotteryStatus.DRAWN) {
-                    Text("If a winner gives their spot back, you could still be drawn.", style = LodgeItType.Caption, color = LodgeItColors.TextTertiary)
+                    Text("If a winner gives their spot back, you could still be drawn.", style = EventsType.Caption, color = EventsColors.TextTertiary)
                 }
                 if (item.entry.status == EntryStatus.WON) {
                     if (item.entry.isBooked) {
-                        MetaItem(R.drawable.ic_event_check, "Booked · ${formatStay(item.entry.checkInDay!!, item.entry.checkOutDay!!)}", color = LodgeItColors.Green)
+                        MetaItem(R.drawable.ic_event_check, "Booked · ${formatStay(item.entry.checkInDay!!, item.entry.checkOutDay!!)}", color = EventsColors.Green)
                     } else {
                         PrimaryButton("Choose your dates", { onBook(lot.id) }, Modifier.fillMaxWidth().testTag("book_${lot.id}"), icon = R.drawable.ic_calendar, size = ButtonSize.SMALL)
                     }
@@ -272,7 +272,7 @@ fun MessageOwnerPickerScreen(container: AppContainer, profile: UserProfile, lott
             item {
                 Text(
                     "${s.lottery?.title ?: "This lottery"} covers ${s.sites.size} campsite${if (s.sites.size == 1) "" else "s"}. Choose the campsite whose owner you want to message.",
-                    style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary,
+                    style = EventsType.BodySmall, color = EventsColors.TextSecondary,
                 )
             }
             items(s.sites, key = { it.lottery.id }) { site ->
@@ -285,12 +285,12 @@ fun MessageOwnerPickerScreen(container: AppContainer, profile: UserProfile, lott
                     },
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Box(Modifier.size(52.dp).clip(LodgeItShapes.Medium)) { CampsiteImage(site.lottery.campsiteId, site.lottery.imageBase64 ?: c?.imageBase64) }
+                        Box(Modifier.size(52.dp).clip(EventsShapes.Medium)) { CampsiteImage(site.lottery.campsiteId, site.lottery.imageBase64 ?: c?.imageBase64) }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(site.lottery.campsiteName, style = LodgeItType.BodyStrong, color = LodgeItColors.Text, maxLines = 1)
-                            Text("Campsite owner · ${c?.ownerName?.ifBlank { null } ?: "Owner"}", style = LodgeItType.Caption, color = LodgeItColors.TextSecondary, maxLines = 1)
+                            Text(site.lottery.campsiteName, style = EventsType.BodyStrong, color = EventsColors.Text, maxLines = 1)
+                            Text("Campsite owner · ${c?.ownerName?.ifBlank { null } ?: "Owner"}", style = EventsType.Caption, color = EventsColors.TextSecondary, maxLines = 1)
                         }
-                        LodgeItIcon(R.drawable.ic_chat, size = 20.dp, tint = LodgeItColors.Coral)
+                        EventsIcon(R.drawable.ic_chat, size = 20.dp, tint = EventsColors.Coral)
                     }
                 }
             }

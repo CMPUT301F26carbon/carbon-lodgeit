@@ -43,19 +43,19 @@ fun StayCalendar(start: Long, end: Long, checkIn: Long?, checkOut: Long?, taken:
     val title = java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy", java.util.Locale.CANADA)
     DuskCard(Modifier.fillMaxWidth().testTag("stay_calendar"), padding = PaddingValues(12.dp), spacing = 6.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(month.format(title), style = LodgeItType.BodyStrong, color = LodgeItColors.Text, modifier = Modifier.weight(1f))
+            Text(month.format(title), style = EventsType.BodyStrong, color = EventsColors.Text, modifier = Modifier.weight(1f))
             val canBack = month > first
             val canNext = month < last
             Box(Modifier.size(48.dp).clip(CircleShape).clickable(enabled = canBack, onClickLabel = "Previous month") { month = month.minusMonths(1) }.testTag("calendar_back"), contentAlignment = Alignment.Center) {
-                LodgeItIcon(R.drawable.ic_arrow_back, size = 16.dp, tint = if (canBack) LodgeItColors.Text else LodgeItColors.TextTertiary, contentDescription = "Previous month")
+                EventsIcon(R.drawable.ic_arrow_back, size = 16.dp, tint = if (canBack) EventsColors.Text else EventsColors.TextTertiary, contentDescription = "Previous month")
             }
             Box(Modifier.size(48.dp).clip(CircleShape).clickable(enabled = canNext, onClickLabel = "Next month") { month = month.plusMonths(1) }.testTag("calendar_next"), contentAlignment = Alignment.Center) {
-                LodgeItIcon(R.drawable.ic_chevron_right, size = 18.dp, tint = if (canNext) LodgeItColors.Text else LodgeItColors.TextTertiary, contentDescription = "Next month")
+                EventsIcon(R.drawable.ic_chevron_right, size = 18.dp, tint = if (canNext) EventsColors.Text else EventsColors.TextTertiary, contentDescription = "Next month")
             }
         }
         Row {
             listOf("S", "M", "T", "W", "T", "F", "S").forEach { d ->
-                Text(d, style = LodgeItType.Caption, color = LodgeItColors.TextTertiary, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                Text(d, style = EventsType.Caption, color = EventsColors.TextTertiary, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             }
         }
         val lead = month.dayOfWeek.value % 7 // Sunday first
@@ -77,8 +77,8 @@ fun StayCalendar(start: Long, end: Long, checkIn: Long?, checkOut: Long?, taken:
                                 Modifier.size(34.dp).clip(CircleShape)
                                     .background(
                                         when {
-                                            isEnd -> LodgeItColors.Coral
-                                            between -> LodgeItColors.Coral.copy(alpha = 0.28f)
+                                            isEnd -> EventsColors.Coral
+                                            between -> EventsColors.Coral.copy(alpha = 0.28f)
                                             else -> androidx.compose.ui.graphics.Color.Transparent
                                         },
                                     )
@@ -87,11 +87,11 @@ fun StayCalendar(start: Long, end: Long, checkIn: Long?, checkOut: Long?, taken:
                             ) {
                                 Text(
                                     "$dom",
-                                    style = LodgeItType.BodySmall.copy(textDecoration = if (booked) androidx.compose.ui.text.style.TextDecoration.LineThrough else null),
+                                    style = EventsType.BodySmall.copy(textDecoration = if (booked) androidx.compose.ui.text.style.TextDecoration.LineThrough else null),
                                     color = when {
-                                        isEnd -> LodgeItColors.OnPrimary
-                                        !inPeriod || booked -> LodgeItColors.TextTertiary.copy(alpha = 0.6f)
-                                        else -> LodgeItColors.Text
+                                        isEnd -> EventsColors.OnPrimary
+                                        !inPeriod || booked -> EventsColors.TextTertiary.copy(alpha = 0.6f)
+                                        else -> EventsColors.Text
                                     },
                                 )
                             }
@@ -111,7 +111,7 @@ fun StayCalendar(start: Long, end: Long, checkIn: Long?, checkOut: Long?, taken:
                 },
                 modifier = Modifier.weight(1f),
             )
-            Text("Struck-out = booked", style = LodgeItType.Caption, color = LodgeItColors.TextTertiary)
+            Text("Struck-out = booked", style = EventsType.Caption, color = EventsColors.TextTertiary)
         }
     }
 }

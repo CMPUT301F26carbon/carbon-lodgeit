@@ -37,7 +37,7 @@ class BackgroundSyncWorker(context: Context, params: WorkerParameters) : Corouti
     override suspend fun doWork(): Result {
         if (FirebaseApp.getApps(applicationContext).isEmpty()) return Result.success() // offline demo build
         val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return Result.success() // signed out
-        val store = FirestoreLodgeItStore(FirebaseFirestore.getInstance())
+        val store = FirestoreEventsStore(FirebaseFirestore.getInstance())
         return runCatching {
             withTimeoutOrNull(60_000) { BackgroundSync.run(applicationContext, store, store, store, store, uid, System.currentTimeMillis()) }
             Result.success()
@@ -51,7 +51,7 @@ class BackgroundSyncWorker(context: Context, params: WorkerParameters) : Corouti
  * @author Rayner Dcunha
  */
 object BackgroundSync {
-    private const val NAME = "lodgeit-background-sync"
+    private const val NAME = "events-background-sync"
 
     /** Schedules the pass about every 15 minutes (Android's shortest) while online. */
     fun schedule(context: Context) {

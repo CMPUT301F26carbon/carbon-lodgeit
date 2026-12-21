@@ -32,7 +32,7 @@ class AdminTest {
     )
     @get:Rule(order = 1) val compose = createComposeRule()
     private val clock = FixedClock(NOW)
-    private val store = InMemoryLodgeItStore(SampleData.snapshot(NOW))
+    private val store = InMemoryEventsStore(SampleData.snapshot(NOW))
     private val admin = "admin-phone"
 
     private fun launchAdmin(tab: String, screen: String, seed: suspend () -> Unit = {}) {
@@ -44,8 +44,8 @@ class AdminTest {
         }
         val c = AppContainer.inMemory(admin, clock, store)
         compose.setContent {
-            LodgeItTheme {
-                LodgeItApp(c, showSplash = false, splash = {}, setup = {}, alerts = {},
+            EventsTheme {
+                EventsApp(c, showSplash = false, splash = {}, setup = {}, alerts = {},
                     entrant = {}, owner = {},
                     admin = { LocalAppSession.current.let { AdminShell(it.container, it.requireProfile(), it.profileVm) } },
                 )
@@ -132,7 +132,7 @@ class AdminTest {
     @Test fun aRating_isRemovedTogetherWithItsReview() {
         var removed: Rating? = null
         val r = Rating("two-jack", "b", "campdeals99", 1, "Cheap deals at my site instead!", "lot", NOW)
-        compose.setContent { LodgeItTheme { AdminRatingsCard(listOf(r), 1.0, 1, onRemoveRating = { removed = it }) } }
+        compose.setContent { EventsTheme { AdminRatingsCard(listOf(r), 1.0, 1, onRemoveRating = { removed = it }) } }
         compose.onNodeWithText("Remove rating & review").assertExists()
         compose.onNodeWithText("Remove review").assertDoesNotExist()
         compose.onNodeWithTag("admin_remove_rating_b").performSemanticsAction(SemanticsActions.OnClick)

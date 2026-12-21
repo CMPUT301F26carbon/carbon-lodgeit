@@ -64,8 +64,8 @@ class ReceiptsTest {
     }
 
     @Test fun fileName_saysWhatKind_andIsSafe() {
-        assertEquals("lodgeit-reservation-EV-TWO26-AB3C.csv", ReceiptCsv.fileName(stay(), "EV-TWO26-AB3C"))
-        assertEquals("lodgeit-cancellation-EVX.csv", ReceiptCsv.fileName(stay(EntryStatus.CANCELLED), "EV/X"))
+        assertEquals("events-reservation-EV-TWO26-AB3C.csv", ReceiptCsv.fileName(stay(), "EV-TWO26-AB3C"))
+        assertEquals("events-cancellation-EVX.csv", ReceiptCsv.fileName(stay(EntryStatus.CANCELLED), "EV/X"))
     }
 
     @Test fun aLateCancellation_chargesTheFirstNight_andNamesThePolicy() {

@@ -69,12 +69,12 @@ fun AdminProfilesScreen(container: AppContainer, onOpen: (String) -> Unit = {}) 
         item {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(
-                    Modifier.size(44.dp).clip(LodgeItShapes.Medium).background(LodgeItColors.SkyTop.copy(alpha = 0.6f)).border(1.dp, LodgeItColors.TintStroke, LodgeItShapes.Medium),
+                    Modifier.size(44.dp).clip(EventsShapes.Medium).background(EventsColors.SkyTop.copy(alpha = 0.6f)).border(1.dp, EventsColors.TintStroke, EventsShapes.Medium),
                     contentAlignment = Alignment.Center,
-                ) { LodgeItIcon(R.drawable.ic_group, size = 22.dp) }
+                ) { EventsIcon(R.drawable.ic_group, size = 22.dp) }
                 Column(Modifier.weight(1f)) {
-                    Text("Admin console", style = LodgeItType.Caption, color = LodgeItColors.TextSoft)
-                    Text("Profiles", style = LodgeItType.Headline, color = LodgeItColors.Text)
+                    Text("Admin console", style = EventsType.Caption, color = EventsColors.TextSoft)
+                    Text("Profiles", style = EventsType.Headline, color = EventsColors.Text)
                 }
                 StatusTag("${s.total} total", TagTone.BLUE)
             }
@@ -85,19 +85,19 @@ fun AdminProfilesScreen(container: AppContainer, onOpen: (String) -> Unit = {}) 
             DuskCard { EmptyState(R.drawable.ic_person, if (s.query.isBlank()) "No profiles yet" else "No matches", if (s.query.isBlank()) "Profiles appear when people open the app." else "Nothing matches that search.") }
         }
         if (shown.isNotEmpty()) item {
-            Column(Modifier.fillMaxWidth().clip(LodgeItShapes.Large).background(LodgeItColors.Surface).padding(6.dp)) {
+            Column(Modifier.fillMaxWidth().clip(EventsShapes.Large).background(EventsColors.Surface).padding(6.dp)) {
                 shown.forEach { row ->
                     val p = row.profile
                     Row(
-                        Modifier.fillMaxWidth().clip(LodgeItShapes.Medium).clickable { onOpen(p.id) }.padding(horizontal = 10.dp, vertical = 10.dp).testTag("profile_${p.id}"),
+                        Modifier.fillMaxWidth().clip(EventsShapes.Medium).clickable { onOpen(p.id) }.padding(horizontal = 10.dp, vertical = 10.dp).testTag("profile_${p.id}"),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         ProfileAvatar(p, 40.dp)
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(p.name.ifBlank { "Unnamed" }, style = LodgeItType.BodyStrong, color = LodgeItColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(p.name.ifBlank { "Unnamed" }, style = EventsType.BodyStrong, color = EventsColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(
                                 if (tab == 1) "Owner · ${row.campsites} campsite${if (row.campsites == 1) "" else "s"}" else p.email.ifBlank { "No email" },
-                                style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                style = EventsType.BodySmall, color = EventsColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
                             )
                         }
                         if (p.removed) StatusTag("Removed", TagTone.RED) else if (p.blocked) StatusTag("Blocked", TagTone.RED)
@@ -106,8 +106,8 @@ fun AdminProfilesScreen(container: AppContainer, onOpen: (String) -> Unit = {}) 
                             Modifier.size(48.dp).clip(CircleShape).clickable { removing = row }.testTag("profile_remove_${p.id}"),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Box(Modifier.size(36.dp).clip(CircleShape).background(LodgeItColors.DangerContainer), contentAlignment = Alignment.Center) {
-                                LodgeItIcon(R.drawable.ic_delete, size = 18.dp, tint = LodgeItColors.Danger, contentDescription = "Remove ${p.name}")
+                            Box(Modifier.size(36.dp).clip(CircleShape).background(EventsColors.DangerContainer), contentAlignment = Alignment.Center) {
+                                EventsIcon(R.drawable.ic_delete, size = 18.dp, tint = EventsColors.Danger, contentDescription = "Remove ${p.name}")
                             }
                         }
                     }
@@ -118,7 +118,7 @@ fun AdminProfilesScreen(container: AppContainer, onOpen: (String) -> Unit = {}) 
     removing?.let { row ->
         ConfirmDialog(
             R.drawable.ic_delete, "Remove ${row.profile.name}?",
-            "This deletes their inbox and waitlist spots" + (if (row.campsites > 0) ", and their ${row.campsites} campsite${if (row.campsites == 1) "" else "s"}" else "") + ". They and the phones they used can't use LodgeIt again.",
+            "This deletes their inbox and waitlist spots" + (if (row.campsites > 0) ", and their ${row.campsites} campsite${if (row.campsites == 1) "" else "s"}" else "") + ". They and the phones they used can't use Events again.",
             "Remove", onConfirm = { removing = null; moderation.remove(row.profile) {} }, onDismiss = { removing = null }, destructive = true,
         )
     }
@@ -148,7 +148,7 @@ fun AdminProfileDetailScreen(container: AppContainer, userId: String, onBack: ()
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         ProfileAvatar(p, 56.dp)
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(p.name, style = LodgeItType.Title, color = LodgeItColors.Text, maxLines = 1)
+                            Text(p.name, style = EventsType.Title, color = EventsColors.Text, maxLines = 1)
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 StatusTag(if (p.isAdmin) "Admin" else if (owner) "Owner" else "Entrant", TagTone.BLUE)
                                 if (p.removed) StatusTag("Removed", TagTone.RED) else if (p.blocked) StatusTag("Blocked", TagTone.RED)
@@ -176,7 +176,7 @@ fun AdminProfileDetailScreen(container: AppContainer, userId: String, onBack: ()
                 item { SectionTitle("Campsites") }
                 if (s.campsites.isEmpty()) item { DuskCard { EmptyState(R.drawable.ic_tent, "No campsites", "This owner hasn't listed a campsite yet.") } }
                 else item {
-                    Column(Modifier.fillMaxWidth().clip(LodgeItShapes.Large).background(LodgeItColors.Surface).padding(6.dp)) {
+                    Column(Modifier.fillMaxWidth().clip(EventsShapes.Large).background(EventsColors.Surface).padding(6.dp)) {
                         s.campsites.forEach { c -> ProfileListRow(c.id, c.imageBase64, c.name, c.location) }
                     }
                 }
@@ -184,7 +184,7 @@ fun AdminProfileDetailScreen(container: AppContainer, userId: String, onBack: ()
                 item { SectionTitle("Recent bookings") }
                 if (s.bookings.isEmpty()) item { DuskCard { EmptyState(R.drawable.ic_event_check, "No bookings", "Stays booked after winning a lottery show up here.") } }
                 else item {
-                    Column(Modifier.fillMaxWidth().clip(LodgeItShapes.Large).background(LodgeItColors.Surface).padding(6.dp)) {
+                    Column(Modifier.fillMaxWidth().clip(EventsShapes.Large).background(EventsColors.Surface).padding(6.dp)) {
                         s.bookings.forEach { r -> ProfileListRow(r.campsiteId, null, r.campsiteName, formatStayShort(r.checkInDay, r.checkOutDay)) }
                     }
                 }
@@ -199,8 +199,8 @@ private fun ProfileListRow(campsiteId: String, image: String?, title: String, su
     Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp))) { CampsiteImage(campsiteId, image) }
         Column(Modifier.weight(1f)) {
-            Text(title, style = LodgeItType.BodyStrong, color = LodgeItColors.Text, maxLines = 1)
-            Text(subtitle, style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary, maxLines = 1)
+            Text(title, style = EventsType.BodyStrong, color = EventsColors.Text, maxLines = 1)
+            Text(subtitle, style = EventsType.BodySmall, color = EventsColors.TextSecondary, maxLines = 1)
         }
     }
 }

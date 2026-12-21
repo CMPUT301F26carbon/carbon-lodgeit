@@ -39,11 +39,11 @@ class NameChangeTest {
     private val lot = TestData.lottery("two-jack/may-2027", owner = "parks")
     private val chat = Chat(Chat.idFor(site.id, "maya"), site.id, site.name, "parks", "Parks Lodge", "maya", "Maya Chen", lotteryKey = "may-2027")
     private val otherChat = Chat(Chat.idFor(other.id, "lee"), other.id, other.name, "jasper", "Jasper Outfitters", "lee", "Lee Park", lotteryKey = "may-2027")
-    private lateinit var store: InMemoryLodgeItStore
+    private lateinit var store: InMemoryEventsStore
 
     @Before fun setUp() {
         Dispatchers.setMain(dispatcher)
-        store = InMemoryLodgeItStore(LodgeItSnapshot(
+        store = InMemoryEventsStore(EventsSnapshot(
             profiles = mapOf(owner.id to owner, maya.id to maya),
             campsites = mapOf(site.id to site, other.id to other), lotteries = mapOf(lot.id to lot),
             entries = listOf(WaitlistEntry(lot.id, "maya", "Maya Chen", now), WaitlistEntry(lot.id, "lee", "Lee Park", now)),

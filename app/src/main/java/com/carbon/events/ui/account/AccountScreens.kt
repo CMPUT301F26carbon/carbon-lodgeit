@@ -88,14 +88,14 @@ private fun WelcomeScreen(vm: AccountViewModel) {
             }
             Column(
                 Modifier.offset(y = (-28).dp).fillMaxWidth().heightIn(min = screenHeight * 0.48f + 28.dp)
-                    .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(LodgeItColors.Surface)
+                    .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(EventsColors.Surface)
                     .navigationBarsPadding().padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 40.dp),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                Text("Fair Camping for Every Camper", style = LodgeItType.Hero, color = LodgeItColors.Text, textAlign = TextAlign.Center)
+                Text("Fair Camping for Every Camper", style = EventsType.Hero, color = EventsColors.Text, textAlign = TextAlign.Center)
                 Text(
                     "Popular campsites go to a lottery - not to whoever refreshes fastest. Join a waiting list, get notified if you win, book in a tap.",
-                    style = LodgeItType.Body, color = LodgeItColors.TextSecondary, textAlign = TextAlign.Center,
+                    style = EventsType.Body, color = EventsColors.TextSecondary, textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(6.dp))
                 PrimaryButton("Create an Account", { vm.go(AccountStep.ACCOUNT) }, Modifier.fillMaxWidth().testTag("welcome_create"))
@@ -112,17 +112,17 @@ private fun SignInScreen(s: AccountState, vm: AccountViewModel) {
         Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).statusBarsPadding().padding(horizontal = PageMargin).padding(top = 12.dp, bottom = 24.dp)) {
             LogoLockup()
             Spacer(Modifier.height(18.dp))
-            Text("Welcome", style = LodgeItType.Headline, color = LodgeItColors.Text)
-            Text("Create an account or sign in to continue.", style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary)
+            Text("Welcome", style = EventsType.Headline, color = EventsColors.Text)
+            Text("Create an account or sign in to continue.", style = EventsType.BodySmall, color = EventsColors.TextSecondary)
             Spacer(Modifier.height(28.dp))
             DuskCard(Modifier.fillMaxWidth().testTag("sign_in"), padding = androidx.compose.foundation.layout.PaddingValues(20.dp), spacing = 14.dp) {
                 if (s.byPhone) {
-                    LodgeItTextField(s.phone, vm::onPhone, "Phone number", placeholder = "+1 780 555 0142", keyboardType = KeyboardType.Phone, modifier = Modifier.testTag("sign_in_phone"))
+                    EventsTextField(s.phone, vm::onPhone, "Phone number", placeholder = "+1 780 555 0142", keyboardType = KeyboardType.Phone, modifier = Modifier.testTag("sign_in_phone"))
                 } else {
-                    LodgeItTextField(s.email, vm::onEmail, "Email", placeholder = "you@example.com", keyboardType = KeyboardType.Email, modifier = Modifier.testTag("sign_in_email"))
+                    EventsTextField(s.email, vm::onEmail, "Email", placeholder = "you@example.com", keyboardType = KeyboardType.Email, modifier = Modifier.testTag("sign_in_email"))
                 }
-                LodgeItTextField(s.password, vm::onPassword, "Password", placeholder = "Your password", isPassword = true, modifier = Modifier.testTag("sign_in_password"))
-                s.message?.let { Text(it, style = LodgeItType.BodySmall, color = LodgeItColors.Danger, modifier = Modifier.testTag("sign_in_error")) }
+                EventsTextField(s.password, vm::onPassword, "Password", placeholder = "Your password", isPassword = true, modifier = Modifier.testTag("sign_in_password"))
+                s.message?.let { Text(it, style = EventsType.BodySmall, color = EventsColors.Danger, modifier = Modifier.testTag("sign_in_error")) }
                 PrimaryButton("Sign in", vm::signIn, Modifier.fillMaxWidth().testTag("sign_in_submit"), loading = s.working)
                 // Figma S-START / S-START-PHONE: the white button switches between email and phone number.
                 WhiteButton(
@@ -141,12 +141,12 @@ private fun CreateAccountScreen(s: AccountState, vm: AccountViewModel) {
     StepScaffold(1, vm::back) {
         StatusTag("User account", TagTone.BLUE)
         IconBadge(R.drawable.ic_person)
-        Text("Create Your User Account", style = LodgeItType.Headline, color = LodgeItColors.Text)
-        Text("Search campsites, join lotteries and get notified the moment you win.", style = LodgeItType.Body, color = LodgeItColors.TextSecondary)
+        Text("Create Your User Account", style = EventsType.Headline, color = EventsColors.Text)
+        Text("Search campsites, join lotteries and get notified the moment you win.", style = EventsType.Body, color = EventsColors.TextSecondary)
         Spacer(Modifier.height(6.dp))
         PrimaryButton("Continue with email", vm::useEmail, Modifier.fillMaxWidth().testTag("account_email"), icon = R.drawable.ic_mail)
         SecondaryButton("Continue with phone number", vm::usePhone, Modifier.fillMaxWidth().testTag("account_phone"), icon = R.drawable.ic_smartphone)
-        Text("Whichever you choose signs you in; the other is optional.", style = LodgeItType.Caption, color = LodgeItColors.TextSecondary)
+        Text("Whichever you choose signs you in; the other is optional.", style = EventsType.Caption, color = EventsColors.TextSecondary)
     }
 }
 
@@ -159,20 +159,20 @@ private fun DetailsScreen(s: AccountState, vm: AccountViewModel, askPassword: Bo
     StepScaffold(2, vm::back, bottom = {
         PrimaryButton("Continue", vm::submitDetails, Modifier.fillMaxWidth().testTag("details_continue"), loading = s.working)
     }) {
-        Text("Create Account as", style = LodgeItType.Headline, color = LodgeItColors.Text)
+        Text("Create Account as", style = EventsType.Headline, color = EventsColors.Text)
         SegmentedControl(listOf("User", "Campsite Owner"), if (s.role == Role.OWNER) 1 else 0, { vm.onRole(if (it == 1) Role.OWNER else Role.ENTRANT) }, tagPrefix = "details_role_")
-        LodgeItTextField(s.name, vm::onName, "Full name", placeholder = "Adam Kent", error = s.errors[Field.NAME], modifier = Modifier.testTag("details_name"))
-        LodgeItTextField(s.email, vm::onEmail, if (s.byPhone) "Email (optional)" else "Email", placeholder = "you@example.com", error = s.errors[Field.EMAIL], keyboardType = KeyboardType.Email, modifier = Modifier.testTag("details_email"))
+        EventsTextField(s.name, vm::onName, "Full name", placeholder = "Adam Kent", error = s.errors[Field.NAME], modifier = Modifier.testTag("details_name"))
+        EventsTextField(s.email, vm::onEmail, if (s.byPhone) "Email (optional)" else "Email", placeholder = "you@example.com", error = s.errors[Field.EMAIL], keyboardType = KeyboardType.Email, modifier = Modifier.testTag("details_email"))
         if (askPassword) {
-            LodgeItTextField(s.password, vm::onPassword, "Password", placeholder = "Create a password", error = s.errors[Field.PASSWORD], isPassword = true, modifier = Modifier.testTag("details_password"))
-            if (s.errors[Field.PASSWORD] == null) Text("8+ characters with at least one number", style = LodgeItType.Caption, color = LodgeItColors.TextSecondary)
+            EventsTextField(s.password, vm::onPassword, "Password", placeholder = "Create a password", error = s.errors[Field.PASSWORD], isPassword = true, modifier = Modifier.testTag("details_password"))
+            if (s.errors[Field.PASSWORD] == null) Text("8+ characters with at least one number", style = EventsType.Caption, color = EventsColors.TextSecondary)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            LodgeItTextField(s.phone, vm::onPhone, if (s.byPhone) "Phone" else "Phone (optional)", placeholder = "+1 780 555 0142", error = s.errors[Field.PHONE], keyboardType = KeyboardType.Phone, modifier = Modifier.weight(1f).testTag("details_phone"))
-            LodgeItTextField(s.age, vm::onAge, "Age", placeholder = "21", error = s.errors[Field.AGE], keyboardType = KeyboardType.Number, modifier = Modifier.width(96.dp).testTag("details_age"))
+            EventsTextField(s.phone, vm::onPhone, if (s.byPhone) "Phone" else "Phone (optional)", placeholder = "+1 780 555 0142", error = s.errors[Field.PHONE], keyboardType = KeyboardType.Phone, modifier = Modifier.weight(1f).testTag("details_phone"))
+            EventsTextField(s.age, vm::onAge, "Age", placeholder = "21", error = s.errors[Field.AGE], keyboardType = KeyboardType.Number, modifier = Modifier.width(96.dp).testTag("details_age"))
         }
-        Text(if (s.role == Role.OWNER) "You must be 18+ to list a campsite" else "You must be 18+ to reserve a campsite", style = LodgeItType.Caption, color = LodgeItColors.TextSecondary)
-        s.message?.let { Text(it, style = LodgeItType.BodySmall, color = LodgeItColors.Danger, modifier = Modifier.testTag("details_error")) }
+        Text(if (s.role == Role.OWNER) "You must be 18+ to list a campsite" else "You must be 18+ to reserve a campsite", style = EventsType.Caption, color = EventsColors.TextSecondary)
+        s.message?.let { Text(it, style = EventsType.BodySmall, color = EventsColors.Danger, modifier = Modifier.testTag("details_error")) }
     }
 }
 
@@ -181,18 +181,18 @@ private fun DetailsScreen(s: AccountState, vm: AccountViewModel, askPassword: Bo
 private fun TermsScreen(s: AccountState, vm: AccountViewModel) {
     StepScaffold(3, vm::back, bottom = {
         TickBox(s.agreed, vm::onAgreed, "I have read and agree to the Terms of Service and Privacy Policy", Modifier.fillMaxWidth().testTag("terms_agree"))
-        s.message?.let { Text(it, style = LodgeItType.BodySmall, color = LodgeItColors.Danger) }
+        s.message?.let { Text(it, style = EventsType.BodySmall, color = EventsColors.Danger) }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             SecondaryButton("Decline", vm::declineTerms, Modifier.weight(0.75f).testTag("terms_decline"))
             PrimaryButton("Accept & continue", vm::acceptTerms, Modifier.weight(1.25f).testTag("terms_accept"), enabled = s.agreed)
         }
     }) {
-        Text("Terms & Policies", style = LodgeItType.Headline, color = LodgeItColors.Text)
-        Text("Please read and accept to use LodgeIt.", style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary)
+        Text("Terms & Policies", style = EventsType.Headline, color = EventsColors.Text)
+        Text("Please read and accept to use Events.", style = EventsType.BodySmall, color = EventsColors.TextSecondary)
         DuskCard(Modifier.fillMaxWidth(), spacing = 8.dp) {
             TERMS.forEach { (title, body) ->
-                Text(title, style = LodgeItType.BodyStrong, color = LodgeItColors.Text)
-                Text(body, style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary)
+                Text(title, style = EventsType.BodyStrong, color = EventsColors.Text)
+                Text(body, style = EventsType.BodySmall, color = EventsColors.TextSecondary)
             }
         }
     }
@@ -200,10 +200,10 @@ private fun TermsScreen(s: AccountState, vm: AccountViewModel) {
 
 private val TERMS = listOf(
     "1. How the lottery works" to "Popular campsites are allocated by random draw after registration closes. Joining once is enough; duplicates don't improve your odds.",
-    "2. Your account & devices" to "Signing in is handled by Google's Firebase Authentication. If you set a password, LodgeIt never sees or stores it. Name, email and phone are only shared with owners of campsites you reserve.",
+    "2. Your account & devices" to "Signing in is handled by Google's Firebase Authentication. If you set a password, Events never sees or stores it. Name, email and phone are only shared with owners of campsites you reserve.",
     "3. Reservations" to "Winners pick their nights inside the owner's booking period. Owners can see who booked and when.",
     "4. Community guidelines" to "Be respectful, leave no trace and follow park regulations. Listings or profiles that break policy may be removed.",
-    "5. Notifications" to "LodgeIt tells you about lottery results, spots that open up, messages from owners and new lotteries at campsites you follow. Turn them off any time in Profile.",
+    "5. Notifications" to "Events tells you about lottery results, spots that open up, messages from owners and new lotteries at campsites you follow. Turn them off any time in Profile.",
     "6. Payments" to "You pay in the app when you confirm your dates. Cancellations are refunded under the campsite's cancellation policy; owner rejections and removed campsites are always refunded in full.",
 )
 
@@ -242,14 +242,14 @@ private fun TrustDeviceContent(
     onTrust: () -> Unit, onSkip: () -> Unit,
 ) {
     StepScaffold(step, onBack, bottom = {
-        message?.let { Text(it, style = LodgeItType.BodySmall, color = LodgeItColors.Danger) }
+        message?.let { Text(it, style = EventsType.BodySmall, color = EventsColors.Danger) }
         PrimaryButton("Yes, trust this device", onTrust, Modifier.fillMaxWidth().testTag("trust_yes"), icon = R.drawable.ic_shield, loading = working)
-        TextLinkButton("Not now", onSkip, Modifier.testTag("trust_no"), color = LodgeItColors.TextSecondary)
+        TextLinkButton("Not now", onSkip, Modifier.testTag("trust_no"), color = EventsColors.TextSecondary)
     }) {
         IconBadge(R.drawable.ic_smartphone)
-        Text("Trust This Device?", style = LodgeItType.Headline, color = LodgeItColors.Text)
+        Text("Trust This Device?", style = EventsType.Headline, color = EventsColors.Text)
         val phone = if (deviceName == "This phone") "phone" else deviceName
-        Text("Stay signed in on this $phone so LodgeIt recognises you automatically - no password next time.", style = LodgeItType.Body, color = LodgeItColors.TextSecondary)
+        Text("Stay signed in on this $phone so Events recognises you automatically - no password next time.", style = EventsType.Body, color = EventsColors.TextSecondary)
         DuskCard(Modifier.fillMaxWidth(), spacing = 10.dp) {
             CheckLine(true, "Your profile is linked to this device ID")
             CheckLine(true, "Remove trusted devices any time in Profile")
@@ -273,10 +273,10 @@ private fun StepScaffold(
             Row(Modifier.statusBarsPadding().padding(horizontal = PageMargin, vertical = 6.dp).height(48.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (onBack != null) GlassIconButton(R.drawable.ic_arrow_back, "Back", onBack) else Spacer(Modifier.width(48.dp))
                 if (step != null) {
-                    Box(Modifier.weight(1f).padding(horizontal = 14.dp).height(6.dp).clip(CircleShape).background(LodgeItColors.Tint)) {
-                        Box(Modifier.fillMaxWidth(step / SIGN_UP_STEPS.toFloat()).height(6.dp).clip(CircleShape).background(LodgeItColors.Primary))
+                    Box(Modifier.weight(1f).padding(horizontal = 14.dp).height(6.dp).clip(CircleShape).background(EventsColors.Tint)) {
+                        Box(Modifier.fillMaxWidth(step / SIGN_UP_STEPS.toFloat()).height(6.dp).clip(CircleShape).background(EventsColors.Primary))
                     }
-                    Text("$step of $SIGN_UP_STEPS", style = LodgeItType.Caption, color = LodgeItColors.TextSecondary)
+                    Text("$step of $SIGN_UP_STEPS", style = EventsType.Caption, color = EventsColors.TextSecondary)
                 }
             }
             Column(
@@ -294,8 +294,8 @@ private fun StepScaffold(
 /** Round icon badge used at the top of each step (Figma 64dp circle). */
 @Composable
 private fun IconBadge(icon: Int) {
-    Box(Modifier.size(64.dp).clip(CircleShape).background(LodgeItColors.PrimaryContainer), contentAlignment = Alignment.Center) {
-        LodgeItIcon(icon, size = 28.dp, tint = LodgeItColors.Primary)
+    Box(Modifier.size(64.dp).clip(CircleShape).background(EventsColors.PrimaryContainer), contentAlignment = Alignment.Center) {
+        EventsIcon(icon, size = 28.dp, tint = EventsColors.Primary)
     }
 }
 
@@ -303,12 +303,12 @@ private fun IconBadge(icon: Int) {
 @Composable
 private fun WhiteButton(text: String, icon: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Row(
-        modifier.fillMaxWidth().height(52.dp).clip(LodgeItShapes.Pill).background(Color.White).clickable(onClick = onClick),
+        modifier.fillMaxWidth().height(52.dp).clip(EventsShapes.Pill).background(Color.White).clickable(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
     ) {
-        LodgeItIcon(icon, size = 20.dp, tint = Color(0xFF1F1F1F))
+        EventsIcon(icon, size = 20.dp, tint = Color(0xFF1F1F1F))
         Spacer(Modifier.width(10.dp))
-        Text(text, style = LodgeItType.Label, color = Color(0xFF1F1F1F))
+        Text(text, style = EventsType.Label, color = Color(0xFF1F1F1F))
     }
 }
 
@@ -318,9 +318,9 @@ private fun TickBox(checked: Boolean, onChange: (Boolean) -> Unit, label: String
     Row(modifier.clickable { onChange(!checked) }, verticalAlignment = Alignment.CenterVertically) {
         Checkbox(
             checked, onChange,
-            colors = CheckboxDefaults.colors(checkedColor = LodgeItColors.Primary, uncheckedColor = LodgeItColors.TextSecondary, checkmarkColor = LodgeItColors.OnPrimary),
+            colors = CheckboxDefaults.colors(checkedColor = EventsColors.Primary, uncheckedColor = EventsColors.TextSecondary, checkmarkColor = EventsColors.OnPrimary),
         )
-        Text(label, style = LodgeItType.BodySmall, color = LodgeItColors.Text)
+        Text(label, style = EventsType.BodySmall, color = EventsColors.Text)
     }
 }
 
@@ -329,10 +329,10 @@ private fun TickBox(checked: Boolean, onChange: (Boolean) -> Unit, label: String
 private fun CheckLine(good: Boolean, text: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Box(
-            Modifier.size(20.dp).clip(RoundedCornerShape(6.dp)).background(if (good) LodgeItColors.GreenContainer else Color.Transparent)
-                .border(if (good) 0.dp else 1.dp, LodgeItColors.TextTertiary, RoundedCornerShape(6.dp)),
+            Modifier.size(20.dp).clip(RoundedCornerShape(6.dp)).background(if (good) EventsColors.GreenContainer else Color.Transparent)
+                .border(if (good) 0.dp else 1.dp, EventsColors.TextTertiary, RoundedCornerShape(6.dp)),
             contentAlignment = Alignment.Center,
-        ) { LodgeItIcon(if (good) R.drawable.ic_check else R.drawable.ic_close, size = 14.dp, tint = if (good) LodgeItColors.Green else LodgeItColors.TextTertiary) }
-        Text(text, style = LodgeItType.BodySmall, color = if (good) LodgeItColors.Text else LodgeItColors.TextTertiary)
+        ) { EventsIcon(if (good) R.drawable.ic_check else R.drawable.ic_close, size = 14.dp, tint = if (good) EventsColors.Green else EventsColors.TextTertiary) }
+        Text(text, style = EventsType.BodySmall, color = if (good) EventsColors.Text else EventsColors.TextTertiary)
     }
 }

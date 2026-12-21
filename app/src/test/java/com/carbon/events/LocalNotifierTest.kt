@@ -1,10 +1,10 @@
 /**
  * LocalNotifierTest.kt (Suvir)
  *
- * Purpose: Unit tests for how a phone notification looks (US 01.03.01, US 01.03.02): the LodgeIt
+ * Purpose: Unit tests for how a phone notification looks (US 01.03.01, US 01.03.02): the Events
  * logo in the status bar, and the logo on the right with a small picture in its bottom-right
  * corner that says who it's from (a speech bubble for messages, a bell for lottery news, a
- * warning sign for a warning from the LodgeIt team); tapping one opens the chat, lottery or
+ * warning sign for a warning from the Events team); tapping one opens the chat, lottery or
  * campsite it's about; and allowing notifications late, or opening the app after a while, doesn't bring a pile
  * of old ones at once.
  *
@@ -68,7 +68,7 @@ class LocalNotifierTest {
             .forEach { assertEquals(it.name, R.drawable.ic_bell, notificationBadge(it)) }
     }
 
-    @Test fun aWarningFromTheLodgeItTeam_showsTheWarningSign() {
+    @Test fun aWarningFromTheEventsTeam_showsTheWarningSign() {
         assertEquals(R.drawable.ic_warning, notificationBadge(NotificationType.WARNING))
     }
 
@@ -108,7 +108,7 @@ class LocalNotifierTest {
 
     // ---- The notification itself ----
 
-    @Test fun phoneNotification_usesTheLodgeItLogo_inTheStatusBar() {
+    @Test fun phoneNotification_usesTheEventsLogo_inTheStatusBar() {
         LocalNotifier.showNew(app, listOf(note("n1", NotificationType.LOTTERY_WON)), TestData.NOW)
         val n = posted().single()
         assertEquals(R.drawable.ic_notification, n.smallIcon.resId)
@@ -216,7 +216,7 @@ class LocalNotifierTest {
     }
 
     @Test fun theTappedChat_opensOnScreen_forSomeoneInIt() {
-        val store = InMemoryLodgeItStore()
+        val store = InMemoryEventsStore()
         val chat = Chat(Chat.idFor("two-jack", "adam-kent"), "two-jack", "Two Jack Lakeside", "owner-1", "Priya", "adam-kent", "Adam Kent")
         kotlinx.coroutines.runBlocking { store.sendMessage(chat, "owner-1", "Priya", "Gates open at 2", TestData.NOW) }
         NotificationTaps.handle(LocalNotifier.tapIntent(app, TapTarget.Chat(chat.id)))
@@ -228,7 +228,7 @@ class LocalNotifierTest {
     }
 
     @Test fun aTappedChat_isntOpened_forSomeoneElse() {
-        val store = InMemoryLodgeItStore()
+        val store = InMemoryEventsStore()
         val chat = Chat(Chat.idFor("two-jack", "adam-kent"), "two-jack", "Two Jack Lakeside", "owner-1", "Priya", "adam-kent", "Adam Kent")
         kotlinx.coroutines.runBlocking { store.sendMessage(chat, "owner-1", "Priya", "Gates open at 2", TestData.NOW) }
         NotificationTaps.handle(LocalNotifier.tapIntent(app, TapTarget.Chat(chat.id)))

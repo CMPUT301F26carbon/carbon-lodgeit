@@ -39,14 +39,14 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun ReactionBar(messageId: String, mine: String?, onPick: (String) -> Unit) {
     Row(
-        Modifier.clip(RoundedCornerShape(24.dp)).background(LodgeItColors.Surface).border(1.dp, LodgeItColors.TintStroke, RoundedCornerShape(24.dp))
+        Modifier.clip(RoundedCornerShape(24.dp)).background(EventsColors.Surface).border(1.dp, EventsColors.TintStroke, RoundedCornerShape(24.dp))
             .padding(horizontal = 6.dp, vertical = 4.dp).testTag("reaction_bar_$messageId"),
         horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically,
     ) {
         ChatReactions.CHOICES.forEachIndexed { i, emoji ->
             val chosen = emoji == mine
             Box(
-                Modifier.size(40.dp).clip(CircleShape).background(if (chosen) LodgeItColors.PrimaryContainer else LodgeItColors.Surface)
+                Modifier.size(40.dp).clip(CircleShape).background(if (chosen) EventsColors.PrimaryContainer else EventsColors.Surface)
                     .clickable { onPick(emoji) }
                     .semantics { contentDescription = "React $emoji"; selected = chosen }.testTag("reaction_pick_$i"),
                 contentAlignment = Alignment.Center,
@@ -69,15 +69,15 @@ fun ReactionPills(messageId: String, reactions: Map<String, String>, me: String,
         counts.forEach { (emoji, n) ->
             val mine = reactions[me] == emoji
             Row(
-                Modifier.clip(RoundedCornerShape(12.dp)).background(if (mine) LodgeItColors.PrimaryContainer else LodgeItColors.Surface)
-                    .border(1.dp, if (mine) LodgeItColors.Primary else LodgeItColors.TintStroke, RoundedCornerShape(12.dp))
+                Modifier.clip(RoundedCornerShape(12.dp)).background(if (mine) EventsColors.PrimaryContainer else EventsColors.Surface)
+                    .border(1.dp, if (mine) EventsColors.Primary else EventsColors.TintStroke, RoundedCornerShape(12.dp))
                     .clickable { onToggle(emoji) }.padding(horizontal = 8.dp, vertical = 2.dp)
                     .semantics(mergeDescendants = true) { contentDescription = "$emoji $n"; selected = mine }
                     .testTag("reaction_${messageId}_${ChatReactions.CHOICES.indexOf(emoji)}"),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(emoji, fontSize = 14.sp)
-                Text("$n", style = LodgeItType.Caption, color = LodgeItColors.Text)
+                Text("$n", style = EventsType.Caption, color = EventsColors.Text)
             }
         }
     }

@@ -117,7 +117,7 @@ fun TwilightSky(modifier: Modifier = Modifier, variant: SkyVariant = SkyVariant.
     val moon = animateFloatAsState(if (variant.moon) 1f else 0f, tween(SKY_FADE_MS), label = "moon")
     val mountains = animateFloatAsState(if (variant.mountains) 1f else 0f, tween(SKY_FADE_MS), label = "mountains")
     Box(
-        modifier.fillMaxSize().background(LodgeItColors.SkyTop).clipToBounds().drawWithCache {
+        modifier.fillMaxSize().background(EventsColors.SkyTop).clipToBounds().drawWithCache {
             val unit = skyUnit(size.width, size.height)
             val gradient = Brush.verticalGradient(*SKY_GRADIENT.toTypedArray(), startY = 0f, endY = size.height)
             val stars = skyStars(size.width, size.height, unit)
@@ -399,11 +399,11 @@ fun CampsiteImage(campsiteId: String, imageBase64: String?, modifier: Modifier =
  */
 @Composable
 fun LogoMark(size: Dp, modifier: Modifier = Modifier) {
-    Image(painterResource(R.drawable.logo_mark), contentDescription = "LodgeIt logo", modifier = modifier.size(size).clip(RoundedCornerShape(size * 0.28f)))
+    Image(painterResource(R.drawable.logo_mark), contentDescription = "Events logo", modifier = modifier.size(size).clip(RoundedCornerShape(size * 0.28f)))
 }
 
 /**
- * The Figma "Logo/Lockup": 36dp mark + "LodgeIt" in Plus Jakarta ExtraBold 22.
+ * The Figma "Logo/Lockup": 36dp mark + "Events" in Plus Jakarta ExtraBold 22.
  *
  * @author Aditya Nair
  */
@@ -411,7 +411,7 @@ fun LogoMark(size: Dp, modifier: Modifier = Modifier) {
 fun LogoLockup(modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         LogoMark(36.dp)
-        Text("LodgeIt", style = LodgeItType.Wordmark.copy(fontSize = 22.sp, lineHeight = 28.sp), color = LodgeItColors.Text)
+        Text("Events", style = EventsType.Wordmark.copy(fontSize = 22.sp, lineHeight = 28.sp), color = EventsColors.Text)
     }
 }
 
@@ -422,8 +422,8 @@ private fun Spinner() {
     val angle by t.animateFloat(0f, 360f, infiniteRepeatable(tween(1_000, easing = LinearEasing)), label = "angle")
     Canvas(Modifier.size(24.dp).graphicsLayer { rotationZ = angle }) {
         val stroke = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round)
-        drawArc(LodgeItColors.Text.copy(alpha = 0.3f), 0f, 360f, false, style = stroke)
-        drawArc(LodgeItColors.Coral, -90f, 90f, false, style = stroke)
+        drawArc(EventsColors.Text.copy(alpha = 0.3f), 0f, 360f, false, style = stroke)
+        drawArc(EventsColors.Coral, -90f, 90f, false, style = stroke)
     }
 }
 
@@ -437,16 +437,16 @@ fun SplashScreen(usingServer: Boolean, returningName: String? = null) {
     TwilightSky(variant = SkyVariant.SPLASH) {
         Column(Modifier.fillMaxSize().testTag("splash"), horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.weight(0.364f))
-            Image(painterResource(R.drawable.splash_mark), contentDescription = "LodgeIt", modifier = Modifier.size(width = 176.dp, height = 138.dp))
+            Image(painterResource(R.drawable.splash_mark), contentDescription = "Events", modifier = Modifier.size(width = 176.dp, height = 138.dp))
             Spacer(Modifier.height(14.dp))
-            Text("LodgeIt", style = LodgeItType.Wordmark, color = LodgeItColors.Text)
+            Text("Events", style = EventsType.Wordmark, color = EventsColors.Text)
             Spacer(Modifier.height(14.dp))
             // Figma S-SPLASH-RETURNING greets someone who has signed in on this phone before.
-            Text(returningName?.let { "Welcome back, $it" } ?: "Fair camping, by lottery", style = LodgeItType.Body, color = LodgeItColors.TextSoft, modifier = Modifier.testTag("splash_greeting"))
+            Text(returningName?.let { "Welcome back, $it" } ?: "Fair camping, by lottery", style = EventsType.Body, color = EventsColors.TextSoft, modifier = Modifier.testTag("splash_greeting"))
             Spacer(Modifier.height(75.dp))
             Spinner()
             Spacer(Modifier.weight(0.5f))
-            Text("v${BuildConfig.VERSION_NAME}", style = LodgeItType.Caption, color = LodgeItColors.OnPrimary, modifier = Modifier.navigationBarsPadding().padding(bottom = 26.dp))
+            Text("v${BuildConfig.VERSION_NAME}", style = EventsType.Caption, color = EventsColors.OnPrimary, modifier = Modifier.navigationBarsPadding().padding(bottom = 26.dp))
         }
     }
 }

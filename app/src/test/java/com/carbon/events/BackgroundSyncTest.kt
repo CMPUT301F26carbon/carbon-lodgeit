@@ -16,11 +16,11 @@ import org.junit.Test
  */
 class BackgroundSyncTest {
     private val due = TestData.lottery(start = TestData.NOW - 3 * TestData.DAY, end = TestData.NOW - 1)
-    private fun store(profile: UserProfile) = InMemoryLodgeItStore(LodgeItSnapshot(
+    private fun store(profile: UserProfile) = InMemoryEventsStore(EventsSnapshot(
         campsites = mapOf("two-jack" to TestData.campsite()), lotteries = mapOf(due.id to due),
         entries = TestData.entries(count = 4), profiles = mapOf(profile.id to profile),
     ))
-    private fun pass(s: InMemoryLodgeItStore, authUid: String) = runBlocking { BackgroundSync.run(null, s, s, s, s, authUid, TestData.NOW) }
+    private fun pass(s: InMemoryEventsStore, authUid: String) = runBlocking { BackgroundSync.run(null, s, s, s, s, authUid, TestData.NOW) }
 
     @Test fun owner_drawsTheirDueLottery() {
         val s = store(UserProfile("owner-1", "Priya", "p@example.com", activeRole = Role.OWNER, authUid = "uid-owner"))

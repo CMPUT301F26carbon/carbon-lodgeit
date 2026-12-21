@@ -32,7 +32,7 @@ import org.junit.Test
 class AccountTest {
     private val dispatcher = UnconfinedTestDispatcher()
     private val models = ViewModelStore()
-    private val store = InMemoryLodgeItStore()
+    private val store = InMemoryEventsStore()
     private val auth = InMemoryAuth(null)
     private val container = AppContainer.inMemory("pixel", FixedClock(TestData.NOW), store, auth)
 

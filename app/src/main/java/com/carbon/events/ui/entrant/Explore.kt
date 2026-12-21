@@ -112,24 +112,24 @@ fun ExploreScreen(
                     Row(
                         Modifier
                             .height(46.dp)
-                            .clip(LodgeItShapes.Pill)
+                            .clip(EventsShapes.Pill)
                             .clickable(onClick = onProfile)
-                            .clip(LodgeItShapes.Pill)
-                            .background(LodgeItColors.Tint)
-                            .border(1.dp, LodgeItColors.TintStroke, LodgeItShapes.Pill)
+                            .clip(EventsShapes.Pill)
+                            .background(EventsColors.Tint)
+                            .border(1.dp, EventsColors.TintStroke, EventsShapes.Pill)
                             .padding(start = 4.dp, end = 14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         ProfileAvatar(profile, 36.dp)
-                        Text(profile.firstName, style = LodgeItType.LabelSmall, color = LodgeItColors.Text)
+                        Text(profile.firstName, style = EventsType.LabelSmall, color = EventsColors.Text)
                     }
                 }
                 // Greeting (Figma "Greeting"): starts 20dp below the top row.
                 Column(Modifier.padding(top = 19.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(greeting(), style = LodgeItType.Greeting, color = LodgeItColors.TextSoft)
-                    Text(profile.firstName, style = LodgeItType.Display, color = LodgeItColors.Coral)
-                    Text("Where are we camping next?", style = LodgeItType.BodySmall, color = LodgeItColors.TextSoft)
+                    Text(greeting(), style = EventsType.Greeting, color = EventsColors.TextSoft)
+                    Text(profile.firstName, style = EventsType.Display, color = EventsColors.Coral)
+                    Text("Where are we camping next?", style = EventsType.BodySmall, color = EventsColors.TextSoft)
                 }
                 Spacer(Modifier.height(20.dp))
                 SearchBar("", {}, onClick = { onSearch("") }, modifier = Modifier.testTag("explore_search"), onFilters = onFilters)
@@ -140,17 +140,17 @@ fun ExploreScreen(
             item { SectionTitle("Browse by Vibe", Modifier.padding(horizontal = PageMargin)) }
             item {
                 LazyRow(Modifier.padding(top = 14.dp, bottom = 14.dp), contentPadding = PaddingValues(horizontal = PageMargin), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    itemsIndexed(state.tags) { i, tag -> LodgeItChip(tag, if (i == 0) ChipStyle.CORAL else ChipStyle.GLASS, { onSearch(tag) }, icon = vibeIcon(tag)) }
+                    itemsIndexed(state.tags) { i, tag -> EventsChip(tag, if (i == 0) ChipStyle.CORAL else ChipStyle.GLASS, { onSearch(tag) }, icon = vibeIcon(tag)) }
                 }
             }
         }
         if (state.loading) {
-            item { Box(Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = LodgeItColors.Coral) } }
+            item { Box(Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = EventsColors.Coral) } }
         }
         if (featured.isNotEmpty()) {
             item {
                 SectionTitle("Lotteries Near Me", Modifier.padding(horizontal = PageMargin)) {
-                    Text(if (here != null) "Within ${NEAR_ME_LOTTERIES_KM.toInt()} km" else "Closing soonest", style = LodgeItType.Caption, color = LodgeItColors.TextSoft)
+                    Text(if (here != null) "Within ${NEAR_ME_LOTTERIES_KM.toInt()} km" else "Closing soonest", style = EventsType.Caption, color = EventsColors.TextSoft)
                 }
             }
             item {

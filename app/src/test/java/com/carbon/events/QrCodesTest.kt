@@ -21,10 +21,10 @@ class QrCodesTest {
     @Test fun payload_roundTrips() = assertEquals("two-jack", QrCodes.parseCampsiteId(QrCodes.payloadFor("two-jack")))
     @Test fun acceptsBareCodeForManualEntry() = assertEquals("site1001", QrCodes.parseCampsiteId("  site1001 "))
     @Test fun rejectsOtherLinks() = assertNull(QrCodes.parseCampsiteId("https://example.com/campsite"))
-    @Test fun rejectsEmpty() = assertNull(QrCodes.parseCampsiteId("carbon-lodgeit://campsite/"))
+    @Test fun rejectsEmpty() = assertNull(QrCodes.parseCampsiteId("carbon-events://campsite/"))
 
     @Test fun payload_isTheAppLink() {
-        assertEquals("carbon-lodgeit://campsite/two-jack", QrCodes.payloadFor("two-jack"))
+        assertEquals("carbon-events://campsite/two-jack", QrCodes.payloadFor("two-jack"))
     }
 
     @Test fun payload_refusesIdsThatAreNotPlain() {
@@ -34,15 +34,15 @@ class QrCodesTest {
     }
 
     @Test fun reading_aScannedLink_orATypedId() {
-        assertEquals("two-jack", QrCodes.parseCampsiteId("carbon-lodgeit://campsite/two-jack"))
-        assertEquals("two-jack", QrCodes.parseCampsiteId("  CARBON-LODGEIT://campsite/two-jack/ "))
+        assertEquals("two-jack", QrCodes.parseCampsiteId("carbon-events://campsite/two-jack"))
+        assertEquals("two-jack", QrCodes.parseCampsiteId("  CARBON-EVENTS://campsite/two-jack/ "))
         assertEquals("two-jack", QrCodes.parseCampsiteId("two-jack"))
     }
 
     @Test fun reading_somethingElse_givesNothing() {
         assertNull(QrCodes.parseCampsiteId("https://example.com/two-jack"))
         assertNull(QrCodes.parseCampsiteId(""))
-        assertNull(QrCodes.parseCampsiteId("carbon-lodgeit://campsite/"))
+        assertNull(QrCodes.parseCampsiteId("carbon-events://campsite/"))
     }
 
     @Test fun everyPayload_readsBackToItsId() {

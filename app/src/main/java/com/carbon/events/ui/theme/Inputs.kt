@@ -94,13 +94,13 @@ fun Stepper(
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         if (icon != null) IconTile(icon)
         Column(Modifier.weight(1f)) {
-            Text(label, style = LodgeItType.BodyStrong, color = LodgeItColors.Text)
-            if (supporting != null) Text(supporting, style = LodgeItType.BodySmall, color = LodgeItColors.TextSoft)
+            Text(label, style = EventsType.BodyStrong, color = EventsColors.Text)
+            if (supporting != null) Text(supporting, style = EventsType.BodySmall, color = EventsColors.TextSoft)
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            StepButton(R.drawable.ic_remove, "Decrease $label", value > min, LodgeItColors.PrimaryContainer, LodgeItColors.Text) { onChange(value - 1) }
+            StepButton(R.drawable.ic_remove, "Decrease $label", value > min, EventsColors.PrimaryContainer, EventsColors.Text) { onChange(value - 1) }
             if (typeTag == null) {
-                Text("$value", style = LodgeItType.TitleSmall, color = LodgeItColors.Text, modifier = Modifier.width(24.dp), textAlign = TextAlign.Center)
+                Text("$value", style = EventsType.TitleSmall, color = EventsColors.Text, modifier = Modifier.width(24.dp), textAlign = TextAlign.Center)
             } else {
                 // What's in the box while typing; it follows taps on − and + too.
                 var text by remember { mutableStateOf("$value") }
@@ -115,13 +115,13 @@ fun Stepper(
                         onChange((n ?: min).coerceIn(min, max))
                     },
                     Modifier.width(44.dp).testTag(typeTag).semantics { contentDescription = label },
-                    textStyle = LodgeItType.TitleSmall.copy(color = LodgeItColors.Text, textAlign = TextAlign.Center),
+                    textStyle = EventsType.TitleSmall.copy(color = EventsColors.Text, textAlign = TextAlign.Center),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = androidx.compose.ui.text.input.ImeAction.Done),
-                    cursorBrush = SolidColor(LodgeItColors.Coral),
+                    cursorBrush = SolidColor(EventsColors.Coral),
                 )
             }
-            StepButton(R.drawable.ic_add, "Increase $label", value < max, LodgeItColors.Primary, LodgeItColors.OnPrimary) { onChange(value + 1) }
+            StepButton(R.drawable.ic_add, "Increase $label", value < max, EventsColors.Primary, EventsColors.OnPrimary) { onChange(value + 1) }
         }
     }
 }
@@ -134,7 +134,7 @@ private fun StepButton(@DrawableRes icon: Int, description: String, enabled: Boo
         contentAlignment = Alignment.Center,
     ) {
         Box(Modifier.size(36.dp).clip(CircleShape).background(if (enabled) bg else bg.copy(alpha = 0.35f)), contentAlignment = Alignment.Center) {
-            LodgeItIcon(icon, tint = fg.copy(alpha = if (enabled) 1f else 0.5f), size = 18.dp, contentDescription = description)
+            EventsIcon(icon, tint = fg.copy(alpha = if (enabled) 1f else 0.5f), size = 18.dp, contentDescription = description)
         }
     }
 }
@@ -146,7 +146,7 @@ private fun StepButton(@DrawableRes icon: Int, description: String, enabled: Boo
  * @author Aditya Nair
  */
 @Composable
-fun LodgeItTextField(
+fun EventsTextField(
     value: String,
     onValueChange: (String) -> Unit,
     label: String,
@@ -162,15 +162,15 @@ fun LodgeItTextField(
     supporting: String? = null,
 ) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(label, style = LodgeItType.LabelSmall, color = LodgeItColors.TextSoft)
+        Text(label, style = EventsType.LabelSmall, color = EventsColors.TextSoft)
         BasicTextField(
             value = value,
             onValueChange = onValueChange,
             readOnly = readOnly,
             singleLine = singleLine,
             minLines = minLines,
-            textStyle = LodgeItType.Body.copy(color = LodgeItColors.Text),
-            cursorBrush = SolidColor(LodgeItColors.Coral),
+            textStyle = EventsType.Body.copy(color = EventsColors.Text),
+            cursorBrush = SolidColor(EventsColors.Coral),
             keyboardOptions = KeyboardOptions(keyboardType = if (isPassword) KeyboardType.Password else keyboardType),
             visualTransformation = if (isPassword) androidx.compose.ui.text.input.PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
             modifier = Modifier.fillMaxWidth(),
@@ -179,23 +179,23 @@ fun LodgeItTextField(
                     Modifier
                         .fillMaxWidth()
                         .heightIn(min = if (singleLine) 52.dp else 96.dp)
-                        .clip(LodgeItShapes.Medium)
-                        .background(if (readOnly) LodgeItColors.Surface else LodgeItColors.SurfaceSoft)
-                        .border(1.dp, if (error != null) LodgeItColors.Danger else Color(0x14FFFFFF), LodgeItShapes.Medium)
+                        .clip(EventsShapes.Medium)
+                        .background(if (readOnly) EventsColors.Surface else EventsColors.SurfaceSoft)
+                        .border(1.dp, if (error != null) EventsColors.Danger else Color(0x14FFFFFF), EventsShapes.Medium)
                         .padding(start = 16.dp, end = 14.dp, top = if (singleLine) 0.dp else 14.dp, bottom = if (singleLine) 0.dp else 14.dp),
                     verticalAlignment = if (singleLine) Alignment.CenterVertically else Alignment.Top,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    if (leadingIcon != null) LodgeItIcon(leadingIcon, tint = LodgeItColors.TextSecondary, size = 20.dp)
+                    if (leadingIcon != null) EventsIcon(leadingIcon, tint = EventsColors.TextSecondary, size = 20.dp)
                     Box(Modifier.weight(1f)) {
-                        if (value.isEmpty()) Text(placeholder, style = LodgeItType.Body, color = LodgeItColors.TextTertiary)
+                        if (value.isEmpty()) Text(placeholder, style = EventsType.Body, color = EventsColors.TextTertiary)
                         inner()
                     }
                 }
             },
         )
-        if (error != null) Text(error, style = LodgeItType.Caption, color = LodgeItColors.Danger, modifier = Modifier.padding(start = 4.dp))
-        else if (supporting != null) Text(supporting, style = LodgeItType.Caption, color = LodgeItColors.TextTertiary, modifier = Modifier.padding(start = 4.dp))
+        if (error != null) Text(error, style = EventsType.Caption, color = EventsColors.Danger, modifier = Modifier.padding(start = 4.dp))
+        else if (supporting != null) Text(supporting, style = EventsType.Caption, color = EventsColors.TextTertiary, modifier = Modifier.padding(start = 4.dp))
     }
 }
 
@@ -211,9 +211,9 @@ fun SegmentedControl(labels: List<String>, selected: Int, onSelect: (Int) -> Uni
         modifier
             .fillMaxWidth()
             .height(50.dp)
-            .clip(LodgeItShapes.Pill)
-            .background(LodgeItColors.Tint)
-            .border(1.dp, LodgeItColors.TintStroke, LodgeItShapes.Pill)
+            .clip(EventsShapes.Pill)
+            .background(EventsColors.Tint)
+            .border(1.dp, EventsColors.TintStroke, EventsShapes.Pill)
             .padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -222,12 +222,12 @@ fun SegmentedControl(labels: List<String>, selected: Int, onSelect: (Int) -> Uni
                 Modifier
                     .weight(1f)
                     .height(40.dp)
-                    .clip(LodgeItShapes.Pill)
-                    .background(if (i == selected) LodgeItColors.Surface else Color.Transparent)
+                    .clip(EventsShapes.Pill)
+                    .background(if (i == selected) EventsColors.Surface else Color.Transparent)
                     .clickable(role = Role.Tab) { onSelect(i) }
                     .then(Modifier.semanticsTag("$tagPrefix$i")),
                 contentAlignment = Alignment.Center,
-            ) { Text(label, style = LodgeItType.LabelSmall, color = if (i == selected) LodgeItColors.Text else LodgeItColors.TextSoft, maxLines = 1) }
+            ) { Text(label, style = EventsType.LabelSmall, color = if (i == selected) EventsColors.Text else EventsColors.TextSoft, maxLines = 1) }
         }
     }
 }
@@ -260,28 +260,28 @@ fun SearchBar(
         modifier
             .fillMaxWidth()
             .height(56.dp)
-            .clip(LodgeItShapes.Pill)
-            .background(LodgeItColors.Tint)
-            .border(1.dp, LodgeItColors.TintStroke, LodgeItShapes.Pill)
+            .clip(EventsShapes.Pill)
+            .background(EventsColors.Tint)
+            .border(1.dp, EventsColors.TintStroke, EventsShapes.Pill)
             .then(if (onClick != null) Modifier.clickable(onClickLabel = "Search", onClick = onClick) else Modifier)
             .padding(start = 18.dp, end = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        LodgeItIcon(R.drawable.ic_search, size = 22.dp)
+        EventsIcon(R.drawable.ic_search, size = 22.dp)
         Box(Modifier.weight(1f)) {
-            if (query.isEmpty()) Text(placeholder, style = LodgeItType.Body, color = LodgeItColors.TextSoft, maxLines = 1)
+            if (query.isEmpty()) Text(placeholder, style = EventsType.Body, color = EventsColors.TextSoft, maxLines = 1)
             if (onClick == null) {
                 BasicTextField(
                     value = query, onValueChange = onQueryChange, singleLine = true,
-                    textStyle = LodgeItType.Body.copy(color = LodgeItColors.Text), cursorBrush = SolidColor(LodgeItColors.Coral),
+                    textStyle = EventsType.Body.copy(color = EventsColors.Text), cursorBrush = SolidColor(EventsColors.Coral),
                     modifier = Modifier.fillMaxWidth().testTag("search_field").then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier),
                 )
             }
         }
         if (onClick == null && query.isNotEmpty()) {
             Box(Modifier.size(48.dp).clip(CircleShape).clickable(onClickLabel = "Clear search") { onQueryChange("") }.testTag("search_clear"), contentAlignment = Alignment.Center) {
-                LodgeItIcon(R.drawable.ic_close, size = 18.dp, tint = LodgeItColors.TextSecondary, contentDescription = "Clear search")
+                EventsIcon(R.drawable.ic_close, size = 18.dp, tint = EventsColors.TextSecondary, contentDescription = "Clear search")
             }
         }
         // Figma: the filters button sits inside the search bar.
@@ -290,8 +290,8 @@ fun SearchBar(
                 Modifier.size(48.dp).clip(CircleShape).clickable(onClickLabel = "Filters", onClick = onFilters).testTag("search_filters"),
                 contentAlignment = Alignment.Center,
             ) {
-                Box(Modifier.size(36.dp).clip(CircleShape).background(if (filtersOn) LodgeItColors.Coral.copy(alpha = 0.35f) else LodgeItColors.Tint), contentAlignment = Alignment.Center) {
-                    LodgeItIcon(R.drawable.ic_tune, size = 18.dp, tint = LodgeItColors.Coral, contentDescription = "Filters")
+                Box(Modifier.size(36.dp).clip(CircleShape).background(if (filtersOn) EventsColors.Coral.copy(alpha = 0.35f) else EventsColors.Tint), contentAlignment = Alignment.Center) {
+                    EventsIcon(R.drawable.ic_tune, size = 18.dp, tint = EventsColors.Coral, contentDescription = "Filters")
                 }
             }
         }
@@ -330,23 +330,23 @@ fun DateTimeField(
     var showDate by rememberSaveable { mutableStateOf(false) }
     var pickedDate by remember { mutableStateOf<LocalDate?>(null) }
     Column(modifier.fillMaxWidth()) {
-        Text(label, style = LodgeItType.LabelSmall, color = LodgeItColors.TextSecondary, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
+        Text(label, style = EventsType.LabelSmall, color = EventsColors.TextSecondary, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
         Row(
-            Modifier.fillMaxWidth().height(52.dp).clip(LodgeItShapes.Medium).background(LodgeItColors.SurfaceSoft)
-                .border(1.dp, if (error != null) LodgeItColors.Danger else Color.Transparent, LodgeItShapes.Medium)
+            Modifier.fillMaxWidth().height(52.dp).clip(EventsShapes.Medium).background(EventsColors.SurfaceSoft)
+                .border(1.dp, if (error != null) EventsColors.Danger else Color.Transparent, EventsShapes.Medium)
                 .clickable { showDate = true }.padding(horizontal = 14.dp).testTag("field_$testTag"),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            LodgeItIcon(R.drawable.ic_calendar, tint = LodgeItColors.TextSecondary, size = 20.dp)
+            EventsIcon(R.drawable.ic_calendar, tint = EventsColors.TextSecondary, size = 20.dp)
             Spacer(Modifier.width(10.dp))
-            Text(value?.let { formatDayTime(it) } ?: "Pick date & time", style = LodgeItType.Body, color = if (value == null) LodgeItColors.TextTertiary else LodgeItColors.Text)
+            Text(value?.let { formatDayTime(it) } ?: "Pick date & time", style = EventsType.Body, color = if (value == null) EventsColors.TextTertiary else EventsColors.Text)
         }
         if (presets.isNotEmpty()) {
             Row(Modifier.padding(top = 8.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                presets.forEach { p -> LodgeItChip(p.label, ChipStyle.DUSK, { onChange(p.millis()) }, Modifier.testTag("preset_${testTag}_${p.label}")) }
+                presets.forEach { p -> EventsChip(p.label, ChipStyle.DUSK, { onChange(p.millis()) }, Modifier.testTag("preset_${testTag}_${p.label}")) }
             }
         }
-        if (error != null) Text(error, style = LodgeItType.Caption, color = LodgeItColors.Danger, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
+        if (error != null) Text(error, style = EventsType.Caption, color = EventsColors.Danger, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
     }
 
     if (showDate) {
@@ -360,25 +360,25 @@ fun DateTimeField(
                 TextButton({
                     dateState.selectedDateMillis?.let { pickedDate = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate() }
                     showDate = false
-                }) { Text("Next", color = LodgeItColors.Coral) }
+                }) { Text("Next", color = EventsColors.Coral) }
             },
-            dismissButton = { TextButton({ showDate = false }) { Text("Cancel", color = LodgeItColors.TextSecondary) } },
+            dismissButton = { TextButton({ showDate = false }) { Text("Cancel", color = EventsColors.TextSecondary) } },
         ) { DatePicker(dateState) }
     }
     pickedDate?.let { date ->
         val start = value?.let { Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalTime() } ?: LocalTime.of(9, 0)
         val timeState = rememberTimePickerState(start.hour, start.minute, is24Hour = false)
         Dialog(onDismissRequest = { pickedDate = null }) {
-            Column(Modifier.clip(LodgeItShapes.XLarge).background(LodgeItColors.Surface).padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Pick a time", style = LodgeItType.Title, color = LodgeItColors.Text)
+            Column(Modifier.clip(EventsShapes.XLarge).background(EventsColors.Surface).padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("Pick a time", style = EventsType.Title, color = EventsColors.Text)
                 Spacer(Modifier.height(12.dp))
                 TimePicker(timeState)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    TextButton({ pickedDate = null }) { Text("Cancel", color = LodgeItColors.TextSecondary) }
+                    TextButton({ pickedDate = null }) { Text("Cancel", color = EventsColors.TextSecondary) }
                     TextButton({
                         onChange(date.atTime(timeState.hour, timeState.minute).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli())
                         pickedDate = null
-                    }) { Text("Done", color = LodgeItColors.Coral) }
+                    }) { Text("Done", color = EventsColors.Coral) }
                 }
             }
         }
@@ -413,22 +413,22 @@ fun DateRangeField(
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     Column(modifier.fillMaxWidth()) {
-        Text(label, style = LodgeItType.LabelSmall, color = LodgeItColors.TextSecondary, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
+        Text(label, style = EventsType.LabelSmall, color = EventsColors.TextSecondary, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
         Row(
-            Modifier.fillMaxWidth().height(52.dp).clip(LodgeItShapes.Medium).background(LodgeItColors.SurfaceSoft)
-                .border(1.dp, if (error != null) LodgeItColors.Danger else Color.Transparent, LodgeItShapes.Medium)
+            Modifier.fillMaxWidth().height(52.dp).clip(EventsShapes.Medium).background(EventsColors.SurfaceSoft)
+                .border(1.dp, if (error != null) EventsColors.Danger else Color.Transparent, EventsShapes.Medium)
                 .clickable(role = Role.Button) { open = true }.padding(horizontal = 14.dp).testTag("field_$testTag"),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            LodgeItIcon(R.drawable.ic_calendar, tint = LodgeItColors.TextSecondary, size = 20.dp)
+            EventsIcon(R.drawable.ic_calendar, tint = EventsColors.TextSecondary, size = 20.dp)
             Spacer(Modifier.width(10.dp))
             Text(
                 if (startDay != null && endDay != null) formatStay(startDay, endDay) else placeholder,
-                style = LodgeItType.Body, color = if (startDay == null) LodgeItColors.TextTertiary else LodgeItColors.Text,
+                style = EventsType.Body, color = if (startDay == null) EventsColors.TextTertiary else EventsColors.Text,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
-        if (error != null) Text(error, style = LodgeItType.Caption, color = LodgeItColors.Danger, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
+        if (error != null) Text(error, style = EventsType.Caption, color = EventsColors.Danger, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
     }
     if (open) {
         val state = rememberDateRangePickerState(
@@ -450,9 +450,9 @@ fun DateRangeField(
                         open = false
                     },
                     enabled = state.selectedEndDateMillis != null,
-                ) { Text("Done", color = LodgeItColors.Coral) }
+                ) { Text("Done", color = EventsColors.Coral) }
             },
-            dismissButton = { TextButton({ open = false }) { Text("Cancel", color = LodgeItColors.TextSecondary) } },
+            dismissButton = { TextButton({ open = false }) { Text("Cancel", color = EventsColors.TextSecondary) } },
         ) {
             DateRangePicker(state, Modifier.heightIn(max = 560.dp), title = null, headline = null, showModeToggle = false)
         }

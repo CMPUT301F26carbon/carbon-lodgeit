@@ -40,7 +40,7 @@ class OwnerCampsiteDetailsTest {
     )
     @get:Rule(order = 1) val compose = createComposeRule()
     private val clock = FixedClock(NOW)
-    private val store = InMemoryLodgeItStore()
+    private val store = InMemoryEventsStore()
     private val owner = "owner-phone"
 
     @After fun forgetLocation() = DeviceLocation.set(null)
@@ -53,8 +53,8 @@ class OwnerCampsiteDetailsTest {
         }
         val c = AppContainer.inMemory(owner, clock, store)
         compose.setContent {
-            LodgeItTheme {
-                LodgeItApp(c, showSplash = false, splash = {}, setup = {}, alerts = {},
+            EventsTheme {
+                EventsApp(c, showSplash = false, splash = {}, setup = {}, alerts = {},
                     entrant = {},
                     owner = { LocalAppSession.current.let { OwnerShell(it.container, it.requireProfile(), it.profileVm) } },
                     admin = {},

@@ -39,7 +39,7 @@ import org.junit.runner.RunWith
 class AdminRemovalSequenceTest {
     @get:Rule val compose = createComposeRule()
     private val now = 1_792_162_800_000L
-    private val store = InMemoryLodgeItStore(SampleData.snapshot(now))
+    private val store = InMemoryEventsStore(SampleData.snapshot(now))
     private val loaded = MutableStateFlow(true)
     private val removalDone = MutableStateFlow(true)
 
@@ -58,8 +58,8 @@ class AdminRemovalSequenceTest {
         }
         val c = AppContainer("admin", "This phone", slowProfiles, slowCampsites, store, store, FixedClock(now), usingServer = false, social = store)
         compose.setContent {
-            LodgeItTheme {
-                LodgeItApp(c, showSplash = false, splash = {}, setup = {}, alerts = {}, entrant = {}, owner = {},
+            EventsTheme {
+                EventsApp(c, showSplash = false, splash = {}, setup = {}, alerts = {}, entrant = {}, owner = {},
                     admin = { LocalAppSession.current.let { AdminShell(it.container, it.requireProfile(), it.profileVm) } })
             }
         }

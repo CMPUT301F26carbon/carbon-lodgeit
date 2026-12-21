@@ -208,14 +208,14 @@ fun LotteryPageScreen(
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             BackTopBar("Lottery details", onBack)
             when {
-                s.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = LodgeItColors.Coral) }
+                s.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = EventsColors.Coral) }
                 lot == null -> EmptyState(R.drawable.ic_info, "Lottery not found", "It may have been removed.")
                 else -> Column(
                     Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = PageMargin).padding(top = 8.dp, bottom = 120.dp).testTag("lottery_page"),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
                     val hero = s.sites.firstOrNull { it.lottery.campsiteId == lot.campsiteId }?.campsite
-                    Box(Modifier.fillMaxWidth().height(180.dp).clip(LodgeItShapes.Large).testTag("lottery_picture")) {
+                    Box(Modifier.fillMaxWidth().height(180.dp).clip(EventsShapes.Large).testTag("lottery_picture")) {
                         CampsiteImage(lot.campsiteId, lot.imageBase64 ?: hero?.imageBase64, Modifier.fillMaxSize())
                     }
                     LotteryOverview(lot, s.sites, s.action, s.now)
@@ -225,7 +225,7 @@ fun LotteryPageScreen(
         }
         if (lot != null) Column(Modifier.align(Alignment.BottomCenter)) {
             ActionBar(header = {
-                if (s.message != null) Text(s.message!!, style = LodgeItType.BodySmall, color = LodgeItColors.Danger, modifier = Modifier.padding(bottom = 10.dp).testTag("lottery_message"))
+                if (s.message != null) Text(s.message!!, style = EventsType.BodySmall, color = EventsColors.Danger, modifier = Modifier.padding(bottom = 10.dp).testTag("lottery_message"))
             }) {
                 LotteryPageAction(s, onJoin = { askNotifications(); vm.join(profile.name) }, onLeave = { confirmLeave = true }, onMyLotteries, onBook, onReservation)
             }
@@ -236,11 +236,11 @@ fun LotteryPageScreen(
         ) {
             DuskCard(
                 Modifier.fillMaxWidth().testTag("lottery_banner"), onClick = { vm.clearBanner() },
-                padding = PaddingValues(12.dp), color = LodgeItColors.SurfaceSoft, borderColor = LodgeItColors.Primary,
+                padding = PaddingValues(12.dp), color = EventsColors.SurfaceSoft, borderColor = EventsColors.Primary,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    IconTile(R.drawable.ic_ticket, bg = LodgeItColors.GreenContainer, tint = LodgeItColors.Green)
-                    Text(banner.orEmpty(), style = LodgeItType.BodySmall, color = LodgeItColors.Text, modifier = Modifier.weight(1f))
+                    IconTile(R.drawable.ic_ticket, bg = EventsColors.GreenContainer, tint = EventsColors.Green)
+                    Text(banner.orEmpty(), style = EventsType.BodySmall, color = EventsColors.Text, modifier = Modifier.weight(1f))
                 }
             }
         }
@@ -260,10 +260,10 @@ fun LotteryPageScreen(
 private fun LotteryOverview(lot: Lottery, sites: List<LotterySite>, action: LotteryAction, now: Long) {
     val host = sites.firstOrNull { it.lottery.ownerId == lot.host }?.campsite?.ownerName?.ifBlank { null }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(lot.title, style = LodgeItType.Headline, color = LodgeItColors.Text, modifier = Modifier.testTag("lottery_title"))
+        Text(lot.title, style = EventsType.Headline, color = EventsColors.Text, modifier = Modifier.testTag("lottery_title"))
         Text(
             listOfNotNull(host, "${sites.size} campsite${if (sites.size == 1) "" else "s"}").joinToString(" · "),
-            style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary,
+            style = EventsType.BodySmall, color = EventsColors.TextSecondary,
         )
         if (action == LotteryAction.JOINED) StatusTag("Joined", TagTone.GREEN) else LotteryStatusTag(lot, now)
     }
@@ -292,19 +292,19 @@ private fun LotteryCampsites(sites: List<LotterySite>, onCampsite: (String) -> U
                 padding = PaddingValues(14.dp), spacing = 4.dp,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    LodgeItIcon(R.drawable.ic_tent, size = 18.dp, tint = LodgeItColors.TextSecondary)
+                    EventsIcon(R.drawable.ic_tent, size = 18.dp, tint = EventsColors.TextSecondary)
                     Column(Modifier.weight(1f)) {
-                        Text(site.lottery.campsiteName, style = LodgeItType.BodySmallStrong, color = LodgeItColors.Text, maxLines = 1)
-                        site.campsite?.let { Text("${it.location} · ${spots(site.lottery.spots)} a night", style = LodgeItType.Caption, color = LodgeItColors.TextSecondary, maxLines = 1) }
+                        Text(site.lottery.campsiteName, style = EventsType.BodySmallStrong, color = EventsColors.Text, maxLines = 1)
+                        site.campsite?.let { Text("${it.location} · ${spots(site.lottery.spots)} a night", style = EventsType.Caption, color = EventsColors.TextSecondary, maxLines = 1) }
                     }
-                    Text(site.price?.let { "$$it / night" } ?: "—", style = LodgeItType.BodySmallStrong, color = LodgeItColors.Coral)
-                    LodgeItIcon(R.drawable.ic_chevron_right, size = 16.dp, tint = LodgeItColors.TextTertiary)
+                    Text(site.price?.let { "$$it / night" } ?: "—", style = EventsType.BodySmallStrong, color = EventsColors.Coral)
+                    EventsIcon(R.drawable.ic_chevron_right, size = 16.dp, tint = EventsColors.TextTertiary)
                 }
             }
         }
         if (sites.size > 1) Text(
             "Joining enters you for every campsite in this lottery. If you win more than one, you choose which to book.",
-            style = LodgeItType.Caption, color = LodgeItColors.TextSecondary,
+            style = EventsType.Caption, color = EventsColors.TextSecondary,
         )
     }
 }

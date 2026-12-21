@@ -94,15 +94,15 @@ fun ScanScreen(onClose: () -> Unit, onCampsite: (String) -> Unit, campsite: (Str
     var torch by remember { mutableStateOf(false) }
     val onScanned: (String) -> Unit = { text ->
         val id = QrCodes.parseCampsiteId(text)
-        if (id != null) { detectedId = id; error = null } else error = "That QR code isn't an LodgeIt campsite code."
+        if (id != null) { detectedId = id; error = null } else error = "That QR code isn't an Events campsite code."
     }
 
-    Box(Modifier.fillMaxSize().background(LodgeItColors.Scrim).testTag("scan_screen")) {
+    Box(Modifier.fillMaxSize().background(EventsColors.Scrim).testTag("scan_screen")) {
         if (granted && !manual) CameraPreview(torch, onScanned)
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = PageMargin, vertical = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 GlassIconButton(R.drawable.ic_close, "Close scanner", onClose)
-                Text("Scan campsite QR", style = LodgeItType.TitleSmall, color = LodgeItColors.Text, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+                Text("Scan campsite QR", style = EventsType.TitleSmall, color = EventsColors.Text, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
                 if (granted && !manual) GlassIconButton(R.drawable.ic_flash, if (torch) "Turn torch off" else "Turn torch on", { torch = !torch })
                 else Spacer(Modifier.size(48.dp))
             }
@@ -112,26 +112,26 @@ fun ScanScreen(onClose: () -> Unit, onCampsite: (String) -> Unit, campsite: (Str
                 Spacer(Modifier.height(24.dp))
                 Text(
                     if (granted) "Point at a campsite’s promo QR code to open it and join its lottery." else "Allow camera access to scan, or enter the code instead.",
-                    style = LodgeItType.Body, color = LodgeItColors.Text, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+                    style = EventsType.Body, color = EventsColors.Text, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
                 )
             } else {
                 DuskCard(Modifier.fillMaxWidth()) {
-                    LodgeItTextField(code, { code = it; error = null }, "Campsite code", placeholder = "e.g. two-jack", leadingIcon = R.drawable.ic_qr_scan)
+                    EventsTextField(code, { code = it; error = null }, "Campsite code", placeholder = "e.g. two-jack", leadingIcon = R.drawable.ic_qr_scan)
                     Spacer(Modifier.height(12.dp))
                     PrimaryButton("Open campsite", {
                         val id = QrCodes.parseCampsiteId(code)
-                        if (id != null) onCampsite(id) else error = "That isn't an LodgeIt campsite code."
+                        if (id != null) onCampsite(id) else error = "That isn't an Events campsite code."
                     }, Modifier.fillMaxWidth().testTag("scan_open"))
                 }
             }
-            if (error != null) Text(error!!, style = LodgeItType.BodySmall, color = LodgeItColors.Danger, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 10.dp))
+            if (error != null) Text(error!!, style = EventsType.BodySmall, color = EventsColors.Danger, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 10.dp))
             Spacer(Modifier.weight(1f))
             val id = detectedId
             if (id != null && !manual) {
                 DetectedCard(id, campsite, onOpen = { onCampsite(id) })
                 Spacer(Modifier.height(10.dp))
             }
-            TextLinkButton(if (manual) "Use camera" else "Enter code instead", { manual = !manual; error = null }, Modifier.align(Alignment.CenterHorizontally).testTag("scan_manual"), color = LodgeItColors.Text)
+            TextLinkButton(if (manual) "Use camera" else "Enter code instead", { manual = !manual; error = null }, Modifier.align(Alignment.CenterHorizontally).testTag("scan_manual"), color = EventsColors.Text)
         }
     }
 }
@@ -141,13 +141,13 @@ fun ScanScreen(onClose: () -> Unit, onCampsite: (String) -> Unit, campsite: (Str
 private fun DetectedCard(id: String, campsite: (String) -> Flow<Campsite?>, onOpen: () -> Unit) {
     val site by remember(id) { campsite(id) }.collectAsStateWithLifecycle(null)
     Row(
-        Modifier.fillMaxWidth().clip(LodgeItShapes.Large).background(LodgeItColors.Surface).padding(10.dp).testTag("scan_detected"),
+        Modifier.fillMaxWidth().clip(EventsShapes.Large).background(EventsColors.Surface).padding(10.dp).testTag("scan_detected"),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Box(Modifier.size(56.dp).clip(RoundedCornerShape(14.dp))) { CampsiteImage(id, site?.imageBase64) }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("QR detected", style = LodgeItType.Caption, color = LodgeItColors.Green)
-            Text(site?.name ?: "Campsite $id", style = LodgeItType.BodyStrong, color = LodgeItColors.Text, maxLines = 1)
+            Text("QR detected", style = EventsType.Caption, color = EventsColors.Green)
+            Text(site?.name ?: "Campsite $id", style = EventsType.BodyStrong, color = EventsColors.Text, maxLines = 1)
         }
         PrimaryButton("Open", onOpen, size = ButtonSize.SMALL)
     }
@@ -172,8 +172,8 @@ private fun Viewfinder(modifier: Modifier) {
             }
         }
         val lineY = w * y
-        drawRoundRect(LodgeItColors.Primary.copy(alpha = 0.25f), Offset(14.dp.toPx(), lineY - 5.dp.toPx()), Size(w - 28.dp.toPx(), 13.dp.toPx()), CornerRadius(7.dp.toPx()))
-        drawRoundRect(LodgeItColors.Primary, Offset(20.dp.toPx(), lineY), Size(w - 40.dp.toPx(), 3.dp.toPx()), CornerRadius(2.dp.toPx()))
+        drawRoundRect(EventsColors.Primary.copy(alpha = 0.25f), Offset(14.dp.toPx(), lineY - 5.dp.toPx()), Size(w - 28.dp.toPx(), 13.dp.toPx()), CornerRadius(7.dp.toPx()))
+        drawRoundRect(EventsColors.Primary, Offset(20.dp.toPx(), lineY), Size(w - 40.dp.toPx(), 3.dp.toPx()), CornerRadius(2.dp.toPx()))
     }
 }
 
