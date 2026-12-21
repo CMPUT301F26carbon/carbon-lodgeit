@@ -44,7 +44,7 @@ import java.util.UUID
 class TrustedDeviceFirestorePersistenceTest {
     private lateinit var db: FirebaseFirestore
     private lateinit var auth: FirebaseAuthStore
-    private lateinit var store: FirestoreEventsStore
+    private lateinit var store: FirestoreLodgeItStore
     private val tag = UUID.randomUUID().toString().take(8)
     private val phone = "phone-$tag"
     private val password = "campfire8"
@@ -64,7 +64,7 @@ class TrustedDeviceFirestorePersistenceTest {
         val (authHost, authPort) = requireNotNull(System.getenv("AUTH_EMULATOR")).split(":")
         firebaseAuth.useEmulator(authHost, authPort.toInt())
         auth = FirebaseAuthStore(firebaseAuth)
-        store = FirestoreEventsStore(db)
+        store = FirestoreLodgeItStore(db)
     }
 
     private fun trust() = TrustedDevice(phone, "", "Google Pixel 8", System.currentTimeMillis())

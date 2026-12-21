@@ -31,19 +31,19 @@ class CardsTest {
     private val now = TestData.NOW
 
     @Test fun statusTag_isWrittenInCapitals() {
-        compose.setContent { EventsTheme { StatusTag("Owner", TagTone.BLUE) } }
+        compose.setContent { LodgeItTheme { StatusTag("Owner", TagTone.BLUE) } }
         compose.onNodeWithText("OWNER").assertExists()
     }
 
     @Test fun chip_runsItsAction() {
         var taps = 0
-        compose.setContent { EventsTheme { EventsChip("Lakeside", ChipStyle.GLASS, { taps++ }, Modifier.testTag("chip")) } }
+        compose.setContent { LodgeItTheme { LodgeItChip("Lakeside", ChipStyle.GLASS, { taps++ }, Modifier.testTag("chip")) } }
         compose.onNodeWithTag("chip").performClick()
         assertEquals(1, taps)
     }
 
     @Test fun emptyState_showsItsTitleMessageAndAction() {
-        compose.setContent { EventsTheme { EmptyState(R.drawable.ic_tent, "No campsites", "Check back soon.") { TextLinkButton("Refresh", {}) } } }
+        compose.setContent { LodgeItTheme { EmptyState(R.drawable.ic_tent, "No campsites", "Check back soon.") { TextLinkButton("Refresh", {}) } } }
         compose.onNodeWithText("No campsites").assertExists()
         compose.onNodeWithText("Check back soon.").assertExists()
         compose.onNodeWithText("Refresh").assertExists()
@@ -52,7 +52,7 @@ class CardsTest {
     @Test fun lotteryStatusTag_saysWhereTheLotteryIs() {
         val open = TestData.lottery(start = now - TestData.DAY, end = now + 3 * TestData.DAY)
         var shown by mutableStateOf<Lottery?>(open)
-        compose.setContent { EventsTheme { LotteryStatusTag(shown, now) } }
+        compose.setContent { LodgeItTheme { LotteryStatusTag(shown, now) } }
         compose.onNodeWithText("CLOSES IN 3 DAYS").assertExists()
         shown = open.copy(registrationStart = now + TestData.DAY, registrationEnd = now + 5 * TestData.DAY)
         compose.onNodeWithText("OPENS ${formatDay(now + TestData.DAY).uppercase()}").assertExists()
@@ -66,7 +66,7 @@ class CardsTest {
 
     @Test fun campsiteCard_showsTheCampsite_andOpensIt() {
         var opened = 0
-        compose.setContent { EventsTheme { CampsiteListCard(TestData.campsite(), { opened++ }, Modifier.testTag("card"), distance = "12 km") } }
+        compose.setContent { LodgeItTheme { CampsiteListCard(TestData.campsite(), { opened++ }, Modifier.testTag("card"), distance = "12 km") } }
         compose.onNodeWithText("Two Jack Lakeside", substring = true).assertExists()
         compose.onNodeWithText("12 km", substring = true).assertExists()
         compose.onNodeWithTag("card").performClick()
@@ -74,28 +74,28 @@ class CardsTest {
     }
 
     @Test fun ratingLine_showsTheAverageAndCount() {
-        compose.setContent { EventsTheme { RatingLine(4.8, 126) } }
+        compose.setContent { LodgeItTheme { RatingLine(4.8, 126) } }
         compose.onNodeWithText("4.8", substring = true).assertExists()
         compose.onNodeWithText("(126)", substring = true).assertExists()
     }
 
     @Test fun featuredLottery_showsTheLotterysName_withTheCampsiteUnderIt() {
         val site = TestData.campsite()
-        compose.setContent { EventsTheme { FeaturedLotteryCard(site, TestData.lottery().copy(name = "Asss"), TestData.NOW, {}) } }
+        compose.setContent { LodgeItTheme { FeaturedLotteryCard(site, TestData.lottery().copy(name = "Asss"), TestData.NOW, {}) } }
         compose.onNodeWithTag("featured_title_${site.id}", useUnmergedTree = true).assertTextEquals("Asss")
         compose.onNodeWithText("${site.name} · ${site.location}", useUnmergedTree = true).assertExists()
     }
 
     @Test fun featuredLottery_withoutAName_showsTheCampsite() {
         val site = TestData.campsite()
-        compose.setContent { EventsTheme { FeaturedLotteryCard(site, TestData.lottery().copy(name = ""), TestData.NOW, {}) } }
+        compose.setContent { LodgeItTheme { FeaturedLotteryCard(site, TestData.lottery().copy(name = ""), TestData.NOW, {}) } }
         compose.onNodeWithTag("featured_title_${site.id}", useUnmergedTree = true).assertTextEquals(site.name)
     }
 
     @Test fun featuredLottery_opensFromATapAnywhereOnIt() {
         var opened = 0
         val site = TestData.campsite()
-        compose.setContent { EventsTheme { FeaturedLotteryCard(site, TestData.lottery(), TestData.NOW, { opened++ }) } }
+        compose.setContent { LodgeItTheme { FeaturedLotteryCard(site, TestData.lottery(), TestData.NOW, { opened++ }) } }
         compose.onNodeWithTag("featured_${site.id}").performTouchInput { click(topCenter + androidx.compose.ui.geometry.Offset(0f, height * 0.3f)) }
         assertEquals(1, opened)
     }
@@ -103,7 +103,7 @@ class CardsTest {
     @Test fun featuredLottery_stillOpensFromItsViewButton() {
         var opened = 0
         val site = TestData.campsite()
-        compose.setContent { EventsTheme { FeaturedLotteryCard(site, TestData.lottery(), TestData.NOW, { opened++ }) } }
+        compose.setContent { LodgeItTheme { FeaturedLotteryCard(site, TestData.lottery(), TestData.NOW, { opened++ }) } }
         compose.onNodeWithText("View", useUnmergedTree = true).assertExists()
         compose.onNodeWithTag("featured_view_${site.id}", useUnmergedTree = true).performClick()
         assertEquals(1, opened)

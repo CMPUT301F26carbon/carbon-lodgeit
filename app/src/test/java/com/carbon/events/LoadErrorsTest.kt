@@ -69,7 +69,7 @@ class LoadErrorsTest {
     }
 
     @Test fun theBanner_showsWhileSomethingCouldntLoad_andTryAgainClearsIt() {
-        compose.setContent { EventsTheme { LoadErrorFrame { Text("No bookings yet") } } }
+        compose.setContent { LodgeItTheme { LoadErrorFrame { Text("No bookings yet") } } }
         compose.onNodeWithTag("load_error_banner").assertDoesNotExist()
         LoadErrors.report("Couldn't reach the server. Check your connection and try again.")
         compose.onNodeWithText("Couldn't reach the server. Check your connection and try again.").assertExists()

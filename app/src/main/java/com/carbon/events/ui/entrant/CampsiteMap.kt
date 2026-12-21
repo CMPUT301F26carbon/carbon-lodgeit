@@ -55,8 +55,8 @@ fun CampsiteMapScreen(container: AppContainer, onBack: () -> Unit, onOpen: (Stri
                 Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(PageMargin).testTag("map_card"),
                 onClick = { onOpen(site.id) }, spacing = 10.dp,
             ) {
-                Text(site.name, style = EventsType.Title, color = EventsColors.Text)
-                Text(site.location, style = EventsType.BodySmall, color = EventsColors.TextSecondary)
+                Text(site.name, style = LodgeItType.Title, color = LodgeItColors.Text)
+                Text(site.location, style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary)
                 PrimaryButton("Get directions", {
                     val uri = android.net.Uri.parse("https://www.google.com/maps/dir/?api=1&destination=${site.latitude},${site.longitude}")
                     runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, uri)) }

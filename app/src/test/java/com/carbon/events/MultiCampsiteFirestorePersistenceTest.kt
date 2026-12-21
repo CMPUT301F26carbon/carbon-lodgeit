@@ -42,7 +42,7 @@ import java.util.UUID
 class MultiCampsiteFirestorePersistenceTest {
     private lateinit var db: FirebaseFirestore
     private lateinit var auth: FirebaseAuthStore
-    private lateinit var store: FirestoreEventsStore
+    private lateinit var store: FirestoreLodgeItStore
     private val tag = UUID.randomUUID().toString().take(8)
     private val password = "campfire8"
 
@@ -61,7 +61,7 @@ class MultiCampsiteFirestorePersistenceTest {
         val (authHost, authPort) = requireNotNull(System.getenv("AUTH_EMULATOR")).split(":")
         firebaseAuth.useEmulator(authHost, authPort.toInt())
         auth = FirebaseAuthStore(firebaseAuth)
-        store = FirestoreEventsStore(db)
+        store = FirestoreLodgeItStore(db)
     }
 
     private fun person(name: String, uid: String, email: String, role: Role) =

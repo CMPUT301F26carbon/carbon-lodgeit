@@ -43,7 +43,7 @@ class AppNavigationTest {
     )
     @get:Rule(order = 1) val compose = createComposeRule()
     private val clock = FixedClock(TestDataTime.NOW)
-    private val store = InMemoryEventsStore(SampleData.snapshot(clock.now()))
+    private val store = InMemoryLodgeItStore(SampleData.snapshot(clock.now()))
     private val device = "test-phone"
 
     @After fun forgetPhoneLocation() = DeviceLocation.set(null)
@@ -56,8 +56,8 @@ class AppNavigationTest {
         }
         val c = AppContainer.inMemory(id, clock, store)
         compose.setContent {
-            EventsTheme {
-                EventsApp(c, showSplash = false, splash = {}, setup = {}, alerts = {},
+            LodgeItTheme {
+                LodgeItApp(c, showSplash = false, splash = {}, setup = {}, alerts = {},
                     entrant = { LocalAppSession.current.let { EntrantShell(it.container, it.requireProfile(), it.profileVm, null, {}) } },
                     owner = { LocalAppSession.current.let { OwnerShell(it.container, it.requireProfile(), it.profileVm) } },
                     admin = { LocalAppSession.current.let { AdminShell(it.container, it.requireProfile(), it.profileVm) } },

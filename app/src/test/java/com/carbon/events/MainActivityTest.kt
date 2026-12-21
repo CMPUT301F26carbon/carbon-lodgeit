@@ -66,7 +66,7 @@ class MainActivityTest {
     }
 
     @Test fun aLinkThatIsNotACampsite_isIgnored() {
-        PromoLinks.handle(Intent(Intent.ACTION_VIEW, Uri.parse("carbon-events://campsite/../../etc")))
+        PromoLinks.handle(Intent(Intent.ACTION_VIEW, Uri.parse("carbon-lodgeit://campsite/../../etc")))
         assertNull(PromoLinks.pending)
     }
 

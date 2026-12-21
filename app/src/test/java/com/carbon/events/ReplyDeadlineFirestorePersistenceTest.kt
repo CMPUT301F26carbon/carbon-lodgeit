@@ -48,7 +48,7 @@ class ReplyDeadlineFirestorePersistenceTest {
     private fun <T> attempt(block: suspend () -> T): Result<T> = runCatching { call(block) }
 
     inner class Who(val name: String) {
-        val db: FirebaseFirestore; val auth: FirebaseAuthStore; val store: FirestoreEventsStore
+        val db: FirebaseFirestore; val auth: FirebaseAuthStore; val store: FirestoreLodgeItStore
         lateinit var id: String
         val email = "${name.lowercase().replace(" ", "")}-$tag@example.com"
         init {
@@ -58,7 +58,7 @@ class ReplyDeadlineFirestorePersistenceTest {
             val (h, p) = System.getenv("FIRESTORE_EMULATOR")!!.split(":"); db.useEmulator(h, p.toInt())
             db.firestoreSettings = FirebaseFirestoreSettings.Builder().setLocalCacheSettings(MemoryCacheSettings.newBuilder().build()).build()
             val fa = FirebaseAuth.getInstance(app); val (ah, ap) = System.getenv("AUTH_EMULATOR")!!.split(":"); fa.useEmulator(ah, ap.toInt())
-            auth = FirebaseAuthStore(fa); store = FirestoreEventsStore(db)
+            auth = FirebaseAuthStore(fa); store = FirestoreLodgeItStore(db)
         }
         fun signUp(role: Role = Role.ENTRANT, device: String? = null): Who {
             val acc = call { auth.signUp(email, pw) }

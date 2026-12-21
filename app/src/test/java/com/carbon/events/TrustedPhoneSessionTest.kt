@@ -44,7 +44,7 @@ class TrustedPhoneSessionTest {
     private val models = ViewModelStore()
     private val clock = FixedClock(TestData.NOW)
     private val adam = UserProfile("adam-kent", "Adam Kent", "adam@example.com", authUid = "uid-1", createdAt = TestData.NOW)
-    private lateinit var store: InMemoryEventsStore
+    private lateinit var store: InMemoryLodgeItStore
 
     @Before fun setUp() { Dispatchers.setMain(dispatcher) }
 
@@ -55,7 +55,7 @@ class TrustedPhoneSessionTest {
     private fun device(id: String) = TrustedDevice(id, adam.id, "Pixel 8", TestData.NOW)
 
     private fun storeWith(vararg trusted: String) =
-        InMemoryEventsStore(EventsSnapshot(profiles = mapOf(adam.id to adam), devices = trusted.associateWith { device(it) })).also { store = it }
+        InMemoryLodgeItStore(LodgeItSnapshot(profiles = mapOf(adam.id to adam), devices = trusted.associateWith { device(it) })).also { store = it }
 
     /** One phone: [deviceId], signed in as Adam when [signedIn]. */
     private inner class Phone(val deviceId: String, signedIn: Boolean = true, profiles: ProfileRepository = store) {
@@ -194,7 +194,7 @@ class TrustedPhoneSessionTest {
     // ---- Finishing sign-up ----
 
     private fun TestScope.signUp(role: Role, trust: Boolean): Phone {
-        store = InMemoryEventsStore()
+        store = InMemoryLodgeItStore()
         val phone = Phone("pixel", signedIn = false).open(this)
         val vm = track(AccountViewModel(phone.container, null))
         vm.useEmail()
@@ -220,7 +220,7 @@ class TrustedPhoneSessionTest {
     }
 
     @Test fun finishingPhoneNumberSignUp_goesStraightIn() = runTest(dispatcher) {
-        store = InMemoryEventsStore()
+        store = InMemoryLodgeItStore()
         val phone = Phone("pixel", signedIn = false).open(this)
         val vm = track(AccountViewModel(phone.container, null))
         vm.usePhone(); vm.onName("Maya Chen"); vm.onPhone("+1 780 555 0142"); vm.onPassword("campfire8"); vm.onAge("30"); vm.submitDetails()

@@ -145,7 +145,7 @@ fun OwnerShell(container: AppContainer, profile: UserProfile, profileVm: Profile
             bottomBar = {
                 val selected = if (route == OwnerRoutes.MANAGE || route == OwnerRoutes.NOTIFICATIONS) OwnerRoutes.CAMPSITES else route
                 if (route in tabs.map { it.route } || route == OwnerRoutes.MANAGE || route == OwnerRoutes.NOTIFICATIONS) {
-                    EventsNavBar(tabs, selected) { nav.tapTab(it.route, tabRoutes) }
+                    LodgeItNavBar(tabs, selected) { nav.tapTab(it.route, tabRoutes) }
                 }
             },
         ) { padding ->

@@ -129,13 +129,13 @@ fun AdminImagesScreen(container: AppContainer) {
         if (images != null && shown.isEmpty()) item(span = { GridItemSpan(2) }) { DuskCard { EmptyState(R.drawable.ic_image, "No images", "Uploaded photos show up here.") } }
         items(shown, key = { it.key }) { img ->
             val bitmap = remember(img.base64) { decodeBase64Image(img.base64) }
-            Column(Modifier.clip(EventsShapes.Medium).background(EventsColors.Surface).clickable { open = img }.testTag("image_${img.key}")) {
+            Column(Modifier.clip(LodgeItShapes.Medium).background(LodgeItColors.Surface).clickable { open = img }.testTag("image_${img.key}")) {
                 Box(Modifier.fillMaxWidth().aspectRatio(1f)) {
                     if (bitmap != null) Image(bitmap, img.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 }
                 Column(Modifier.padding(10.dp)) {
-                    Text(img.title, style = EventsType.BodySmallStrong, color = EventsColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(img.subtitle, style = EventsType.Caption, color = EventsColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(img.title, style = LodgeItType.BodySmallStrong, color = LodgeItColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(img.subtitle, style = LodgeItType.Caption, color = LodgeItColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -144,9 +144,9 @@ fun AdminImagesScreen(container: AppContainer) {
         val bitmap = remember(img.base64) { decodeBase64Image(img.base64) }
         Dialog(onDismissRequest = { open = null }) {
             DuskCard(Modifier.fillMaxWidth().testTag("image_dialog"), padding = PaddingValues(16.dp), spacing = 12.dp) {
-                if (bitmap != null) Image(bitmap, img.title, Modifier.fillMaxWidth().height(240.dp).clip(EventsShapes.Medium), contentScale = ContentScale.Crop)
-                Text(img.title, style = EventsType.Title, color = EventsColors.Text)
-                Text(img.subtitle, style = EventsType.BodySmall, color = EventsColors.TextSecondary)
+                if (bitmap != null) Image(bitmap, img.title, Modifier.fillMaxWidth().height(240.dp).clip(LodgeItShapes.Medium), contentScale = ContentScale.Crop)
+                Text(img.title, style = LodgeItType.Title, color = LodgeItColors.Text)
+                Text(img.subtitle, style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary)
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     SecondaryButton("Keep", { open = null }, Modifier.weight(1f), size = ButtonSize.SMALL)
                     DangerButton("Remove image", { vm.remove(img); open = null }, Modifier.weight(1f).testTag("image_remove"), size = ButtonSize.SMALL, loading = busy)
@@ -275,8 +275,8 @@ fun AdminLogsScreen(container: AppContainer, onChat: (Chat) -> Unit) {
         item { SegmentedControl(listOf("Notifications", "Messages"), tab, { tab = it }, tagPrefix = "logs_tab_") }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                EventsChip(ownerFilter?.let { owners[it] } ?: "All owners", ChipStyle.CORAL, { pickOwner = true }, Modifier.testTag("logs_owner"), icon = R.drawable.ic_group)
-                EventsChip(
+                LodgeItChip(ownerFilter?.let { owners[it] } ?: "All owners", ChipStyle.CORAL, { pickOwner = true }, Modifier.testTag("logs_owner"), icon = R.drawable.ic_group)
+                LodgeItChip(
                     days?.let { "Last $it days" } ?: "All time", ChipStyle.GLASS,
                     { days = when (days) { 7 -> 14; 14 -> null; else -> 7 } }, Modifier.testTag("logs_days"), icon = R.drawable.ic_calendar,
                 )
@@ -285,25 +285,25 @@ fun AdminLogsScreen(container: AppContainer, onChat: (Chat) -> Unit) {
         if (tab == 0) {
             if (s.notifications != null && log.isEmpty()) item { DuskCard { EmptyState(R.drawable.ic_bell, "Nothing sent", "Lottery results, owner messages and warnings appear here.") } }
             if (log.isNotEmpty()) item {
-                Column(Modifier.fillMaxWidth().clip(EventsShapes.Large).background(EventsColors.Surface).padding(6.dp)) {
+                Column(Modifier.fillMaxWidth().clip(LodgeItShapes.Large).background(LodgeItColors.Surface).padding(6.dp)) {
                     log.take(200).forEach { e -> LogRow(e) }
                 }
             }
         } else {
             if (chats.isEmpty()) item { DuskCard { EmptyState(R.drawable.ic_chat, "No messages", "Conversations between owners and guests appear here.") } }
             if (chats.isNotEmpty()) item {
-                Column(Modifier.fillMaxWidth().clip(EventsShapes.Large).background(EventsColors.Surface).padding(6.dp)) {
+                Column(Modifier.fillMaxWidth().clip(LodgeItShapes.Large).background(LodgeItColors.Surface).padding(6.dp)) {
                     chats.forEach { c ->
                         Row(
-                            Modifier.fillMaxWidth().clip(EventsShapes.Medium).clickable { onChat(c) }.padding(horizontal = 10.dp, vertical = 10.dp).testTag("log_chat_${c.id}"),
+                            Modifier.fillMaxWidth().clip(LodgeItShapes.Medium).clickable { onChat(c) }.padding(horizontal = 10.dp, vertical = 10.dp).testTag("log_chat_${c.id}"),
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             IconTile(R.drawable.ic_chat)
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(c.lastText, style = EventsType.BodyStrong, color = EventsColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text("${c.ownerName} ↔ ${c.entrantName} · ${formatDayTime(c.lastAt)}", style = EventsType.Caption, color = EventsColors.TextSecondary, maxLines = 1)
+                                Text(c.lastText, style = LodgeItType.BodyStrong, color = LodgeItColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text("${c.ownerName} ↔ ${c.entrantName} · ${formatDayTime(c.lastAt)}", style = LodgeItType.Caption, color = LodgeItColors.TextSecondary, maxLines = 1)
                             }
-                            EventsIcon(R.drawable.ic_chevron_right, size = 18.dp, tint = EventsColors.TextSecondary)
+                            LodgeItIcon(R.drawable.ic_chevron_right, size = 18.dp, tint = LodgeItColors.TextSecondary)
                         }
                     }
                 }
@@ -314,11 +314,11 @@ fun AdminLogsScreen(container: AppContainer, onChat: (Chat) -> Unit) {
         DuskCard(Modifier.fillMaxWidth(), padding = PaddingValues(8.dp)) {
             (listOf<Pair<String?, String>>(null to "All owners") + owners.toList().sortedBy { it.second }).forEach { (id, name) ->
                 Row(
-                    Modifier.fillMaxWidth().clip(EventsShapes.Medium).clickable { ownerFilter = id; pickOwner = false }.padding(12.dp),
+                    Modifier.fillMaxWidth().clip(LodgeItShapes.Medium).clickable { ownerFilter = id; pickOwner = false }.padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(name, style = EventsType.Body, color = EventsColors.Text, modifier = Modifier.weight(1f))
-                    if (ownerFilter == id) EventsIcon(R.drawable.ic_check, size = 18.dp, tint = EventsColors.Coral)
+                    Text(name, style = LodgeItType.Body, color = LodgeItColors.Text, modifier = Modifier.weight(1f))
+                    if (ownerFilter == id) LodgeItIcon(R.drawable.ic_check, size = 18.dp, tint = LodgeItColors.Coral)
                 }
             }
         }
@@ -329,13 +329,13 @@ fun AdminLogsScreen(container: AppContainer, onChat: (Chat) -> Unit) {
 @Composable
 private fun LogRow(e: LogEntry) {
     val (icon, bg) = when (e.type) {
-        NotificationType.LOTTERY_WON, NotificationType.LOTTERY_LOST -> R.drawable.ic_trophy to EventsColors.GreenContainer
-        NotificationType.MESSAGE -> R.drawable.ic_send to EventsColors.PrimaryContainer
-        NotificationType.WARNING -> R.drawable.ic_bell to EventsColors.AmberContainer
-        NotificationType.REJECTED -> R.drawable.ic_close to EventsColors.DangerContainer
-        NotificationType.CANCELLED -> R.drawable.ic_event_check to EventsColors.SurfaceSoft
-        NotificationType.REMOVED -> R.drawable.ic_delete to EventsColors.DangerContainer
-        else -> R.drawable.ic_bell to EventsColors.PrimaryContainer
+        NotificationType.LOTTERY_WON, NotificationType.LOTTERY_LOST -> R.drawable.ic_trophy to LodgeItColors.GreenContainer
+        NotificationType.MESSAGE -> R.drawable.ic_send to LodgeItColors.PrimaryContainer
+        NotificationType.WARNING -> R.drawable.ic_bell to LodgeItColors.AmberContainer
+        NotificationType.REJECTED -> R.drawable.ic_close to LodgeItColors.DangerContainer
+        NotificationType.CANCELLED -> R.drawable.ic_event_check to LodgeItColors.SurfaceSoft
+        NotificationType.REMOVED -> R.drawable.ic_delete to LodgeItColors.DangerContainer
+        else -> R.drawable.ic_bell to LodgeItColors.PrimaryContainer
     }
     val to = if (e.recipients.size == 1) e.recipients.first() else "${e.recipients.size} people"
     Row(
@@ -344,8 +344,8 @@ private fun LogRow(e: LogEntry) {
     ) {
         IconTile(icon, bg = bg)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(e.title, style = EventsType.BodyStrong, color = EventsColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text("${e.sender} → $to · ${formatDayTime(e.at)}", style = EventsType.Caption, color = EventsColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(e.title, style = LodgeItType.BodyStrong, color = LodgeItColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("${e.sender} → $to · ${formatDayTime(e.at)}", style = LodgeItType.Caption, color = LodgeItColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -362,12 +362,12 @@ fun AdminChatLogScreen(container: AppContainer, chat: Chat, onBack: () -> Unit) 
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         BackTopBar("${chat.entrantName} ↔ ${chat.ownerName}", onBack)
         LazyColumn(contentPadding = PaddingValues(start = PageMargin, end = PageMargin, top = 8.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            item { Text("${chat.campsiteName} · read-only", style = EventsType.Caption, color = EventsColors.Coral) }
+            item { Text("${chat.campsiteName} · read-only", style = LodgeItType.Caption, color = LodgeItColors.Coral) }
             items(messages, key = { it.id }) { m ->
-                DuskCard(Modifier.fillMaxWidth(), spacing = 2.dp, color = if (m.senderId == chat.ownerId) EventsColors.PrimaryContainer else EventsColors.Surface) {
-                    Text("${m.senderName} · ${formatDayTime(m.sentAt)}", style = EventsType.Caption, color = EventsColors.TextTertiary)
+                DuskCard(Modifier.fillMaxWidth(), spacing = 2.dp, color = if (m.senderId == chat.ownerId) LodgeItColors.PrimaryContainer else LodgeItColors.Surface) {
+                    Text("${m.senderName} · ${formatDayTime(m.sentAt)}", style = LodgeItType.Caption, color = LodgeItColors.TextTertiary)
                     m.photoBase64?.let { MessagePhoto(it, m.id) { viewing = it } }
-                    if (m.text.isNotBlank()) Text(m.text, style = EventsType.Body, color = EventsColors.Text)
+                    if (m.text.isNotBlank()) Text(m.text, style = LodgeItType.Body, color = LodgeItColors.Text)
                 }
             }
         }
@@ -383,10 +383,10 @@ fun AdminChatLogScreen(container: AppContainer, chat: Chat, onBack: () -> Unit) 
 @Composable
 fun AdminHeader(icon: Int, title: String, count: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        IconTile(icon, bg = EventsColors.SkyTop.copy(alpha = 0.6f))
+        IconTile(icon, bg = LodgeItColors.SkyTop.copy(alpha = 0.6f))
         Column(Modifier.weight(1f)) {
-            Text("Admin console", style = EventsType.Caption, color = EventsColors.TextSoft)
-            Text(title, style = EventsType.Headline, color = EventsColors.Text)
+            Text("Admin console", style = LodgeItType.Caption, color = LodgeItColors.TextSoft)
+            Text(title, style = LodgeItType.Headline, color = LodgeItColors.Text)
         }
         StatusTag(count, TagTone.BLUE)
     }
@@ -439,7 +439,7 @@ class ProfileModerationViewModel(private val container: AppContainer) : ViewMode
 
     /**
      * Removes [profile] for good (US 03.02.01, US 03.07.01): their campsites, lotteries, waitlist
-     * spots and inbox go, and they and the phones they used can't use Events again.
+     * spots and inbox go, and they and the phones they used can't use LodgeIt again.
      */
     fun remove(profile: UserProfile, onDone: () -> Unit) {
         _busy.value = true
@@ -467,18 +467,18 @@ fun ProfileModerationBar(container: AppContainer, profile: UserProfile, owner: B
     var warning by rememberSaveable { mutableStateOf(false) }
     var removing by rememberSaveable { mutableStateOf(false) }
     ActionBar(modifier, header = {
-        message?.let { Text(it, style = EventsType.BodySmall, color = EventsColors.Green, modifier = Modifier.padding(bottom = 8.dp).testTag("moderation_message")) }
+        message?.let { Text(it, style = LodgeItType.BodySmall, color = LodgeItColors.Green, modifier = Modifier.padding(bottom = 8.dp).testTag("moderation_message")) }
     }) {
         SecondaryButton("Send warning", { warning = true }, Modifier.weight(1f).testTag("moderate_warn"))
         if (profile.blocked) PrimaryButton(if (profile.removed) "Restore" else "Unblock", { vm.setBlocked(profile, false) }, Modifier.weight(1f).testTag("moderate_block"), loading = busy)
         else DangerButton("Remove", { removing = true }, Modifier.weight(1f).testTag("moderate_remove"), icon = R.drawable.ic_delete, loading = busy)
     }
     if (warning) {
-        var text by rememberSaveable { mutableStateOf("Please follow the Events community guidelines.") }
+        var text by rememberSaveable { mutableStateOf("Please follow the LodgeIt community guidelines.") }
         Dialog(onDismissRequest = { warning = false }) {
             DuskCard(Modifier.fillMaxWidth(), padding = PaddingValues(20.dp), spacing = 12.dp) {
-                Text("Warn ${profile.firstName}", style = EventsType.Title, color = EventsColors.Text)
-                EventsTextField(text, { if (it.length <= 300) text = it }, "Message", Modifier.testTag("warn_text"), singleLine = false, minLines = 3)
+                Text("Warn ${profile.firstName}", style = LodgeItType.Title, color = LodgeItColors.Text)
+                LodgeItTextField(text, { if (it.length <= 300) text = it }, "Message", Modifier.testTag("warn_text"), singleLine = false, minLines = 3)
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     SecondaryButton("Cancel", { warning = false }, Modifier.weight(1f), size = ButtonSize.SMALL)
                     PrimaryButton("Send warning", { warning = false; vm.warn(profile, text.trim()) }, Modifier.weight(1f).testTag("warn_send"), size = ButtonSize.SMALL, enabled = text.isNotBlank())
@@ -489,13 +489,13 @@ fun ProfileModerationBar(container: AppContainer, profile: UserProfile, owner: B
     if (removing) {
         Dialog(onDismissRequest = { removing = false }) {
             DuskCard(Modifier.fillMaxWidth().testTag("remove_dialog"), padding = PaddingValues(20.dp), spacing = 12.dp) {
-                IconTile(R.drawable.ic_delete, bg = EventsColors.DangerContainer, tint = EventsColors.Danger)
-                Text("Remove ${profile.name}?", style = EventsType.Title, color = EventsColors.Text)
+                IconTile(R.drawable.ic_delete, bg = LodgeItColors.DangerContainer, tint = LodgeItColors.Danger)
+                Text("Remove ${profile.name}?", style = LodgeItType.Title, color = LodgeItColors.Text)
                 Text(
                     "This deletes their inbox, takes them off every waiting list" +
                         (if (campsites > 0) ", and deletes their $campsites campsite${if (campsites == 1) "" else "s"} with every lottery and waiting list" else "") +
-                        ". They and the phones they used can't use Events again. You can restore the account later.",
-                    style = EventsType.BodySmall, color = EventsColors.TextSecondary,
+                        ". They and the phones they used can't use LodgeIt again. You can restore the account later.",
+                    style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     SecondaryButton("Cancel", { removing = false }, Modifier.weight(1f), size = ButtonSize.SMALL)
@@ -519,12 +519,12 @@ fun ProfileModerationBar(container: AppContainer, profile: UserProfile, owner: B
 @Composable
 fun CampsiteReportsCard(reports: List<Report>, onDismiss: () -> Unit) {
     if (reports.isEmpty()) return
-    DuskCard(Modifier.fillMaxWidth().testTag("campsite_reports"), color = EventsColors.DangerContainer, spacing = 8.dp) {
-        Text("Flagged ${reports.size} time${if (reports.size == 1) "" else "s"}", style = EventsType.BodyStrong, color = EventsColors.Text)
+    DuskCard(Modifier.fillMaxWidth().testTag("campsite_reports"), color = LodgeItColors.DangerContainer, spacing = 8.dp) {
+        Text("Flagged ${reports.size} time${if (reports.size == 1) "" else "s"}", style = LodgeItType.BodyStrong, color = LodgeItColors.Text)
         reports.take(5).forEach { r ->
             Column {
-                Text(r.reason, style = EventsType.BodySmall, color = EventsColors.Text)
-                Text("${r.reporterName} · ${formatDayTime(r.createdAt)}", style = EventsType.Caption, color = EventsColors.TextSoft)
+                Text(r.reason, style = LodgeItType.BodySmall, color = LodgeItColors.Text)
+                Text("${r.reporterName} · ${formatDayTime(r.createdAt)}", style = LodgeItType.Caption, color = LodgeItColors.TextSoft)
             }
         }
         SecondaryButton("Dismiss reports", onDismiss, Modifier.fillMaxWidth().testTag("reports_dismiss"), size = ButtonSize.SMALL)

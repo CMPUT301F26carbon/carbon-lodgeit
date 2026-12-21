@@ -35,7 +35,7 @@ class LotteryResultsTest {
     )
     @get:Rule(order = 1) val compose = createComposeRule()
     private val clock = FixedClock(NOW)
-    private val store = InMemoryEventsStore(SampleData.snapshot(NOW))
+    private val store = InMemoryLodgeItStore(SampleData.snapshot(NOW))
 
     /** Closes the Lake Louise lottery (it ends two minutes after NOW) and draws its 3 winners. */
     private fun drawLakeLouise(): List<WaitlistEntry> {
@@ -51,8 +51,8 @@ class LotteryResultsTest {
         }
         val c = AppContainer.inMemory(id, clock, store)
         compose.setContent {
-            EventsTheme {
-                EventsApp(c, showSplash = false, splash = {}, setup = {}, alerts = {},
+            LodgeItTheme {
+                LodgeItApp(c, showSplash = false, splash = {}, setup = {}, alerts = {},
                     entrant = { LocalAppSession.current.let { EntrantShell(it.container, it.requireProfile(), it.profileVm, null, {}) } },
                     owner = {}, admin = {},
                 )

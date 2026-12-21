@@ -35,12 +35,12 @@ class BookedDatesTest {
     )
 
     private fun show() {
-        val store = InMemoryEventsStore(EventsSnapshot(
+        val store = InMemoryLodgeItStore(LodgeItSnapshot(
             campsites = mapOf("two-jack" to TestData.campsite()),
             lotteries = mapOf("lot-two-jack" to TestData.lottery(id = "lot-two-jack").copy(ownerId = "owner-1")),
             entries = listOf(stay("maya", "Maya Chen", today + 1, today + 3), stay("lee", "Lee Park", today + 20, today + 23)),
         ))
-        compose.setContent { EventsTheme { OwnerBookingsScreen(AppContainer.inMemory("owner-1", FixedClock(now), store)) } }
+        compose.setContent { LodgeItTheme { OwnerBookingsScreen(AppContainer.inMemory("owner-1", FixedClock(now), store)) } }
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("booked_day_${today + 1}").fetchSemanticsNodes().isNotEmpty() }
     }
 

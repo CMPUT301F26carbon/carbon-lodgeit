@@ -35,7 +35,7 @@ class BottomBarFromBellTest {
     )
     @get:Rule(order = 1) val compose = createComposeRule()
     private val now = 1_792_162_800_000L
-    private val store = InMemoryEventsStore(SampleData.snapshot(now))
+    private val store = InMemoryLodgeItStore(SampleData.snapshot(now))
 
     private fun launch(role: Role) {
         val id = if (role == Role.OWNER) SampleData.OWNER_ID else "test-phone"
@@ -46,8 +46,8 @@ class BottomBarFromBellTest {
         }
         val c = AppContainer.inMemory(id, FixedClock(now), store)
         compose.setContent {
-            EventsTheme {
-                EventsApp(c, showSplash = false, splash = {}, setup = {}, alerts = {},
+            LodgeItTheme {
+                LodgeItApp(c, showSplash = false, splash = {}, setup = {}, alerts = {},
                     entrant = { LocalAppSession.current.let { EntrantShell(it.container, it.requireProfile(), it.profileVm, null, {}) } },
                     owner = { LocalAppSession.current.let { OwnerShell(it.container, it.requireProfile(), it.profileVm) } },
                     admin = {})
