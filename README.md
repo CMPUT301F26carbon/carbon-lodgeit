@@ -104,7 +104,6 @@ explained in [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md).
 | 🧪 [Testing](docs/TESTING.md) | The three test layers and how to run them |
 | 🚀 [Releasing](docs/RELEASE.md) | Versioning, building, installing and tagging a release |
 | 🤝 [Contributing](CONTRIBUTING.md) | Branches, commits, reviews and code style |
-| 📝 [Changelog](CHANGELOG.md) | What changed in each version |
 | 🔒 [Security](SECURITY.md) and [Privacy](PRIVACY.md) | Reporting issues, how data is protected, and what the app stores |
 | 💛 [Code of Conduct](CODE_OF_CONDUCT.md) | How we work together |
 | 📚 API reference | `./gradlew :app:dokkaGenerateHtml` |

@@ -59,8 +59,8 @@ kind of change:
   ```
 * Every class, object and public function has a **KDoc** comment. Dokka builds the API site from
   them: `./gradlew :app:dokkaGenerateHtml`.
-* Update the README, [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md) and the
-  [CHANGELOG](CHANGELOG.md) when your change affects them.
+* Update the README and [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md) when your change
+  affects them.
 
 ## Tests
 Add or update tests with every change. See [docs/TESTING.md](docs/TESTING.md) for which kind

@@ -16,6 +16,6 @@
 ## Checklist
 - [ ] Tests are committed before the code they test
 - [ ] New classes and public functions have KDoc, and each new file has the standard header
-- [ ] README, `docs/` and CHANGELOG updated if needed
+- [ ] README and `docs/` updated if needed
 - [ ] No `google-services.json`, keys or personal data committed
 - [ ] Someone other than the author will review and merge
