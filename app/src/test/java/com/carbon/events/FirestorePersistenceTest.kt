@@ -53,7 +53,7 @@ class FirestorePersistenceTest {
     private fun <T> call(block: suspend () -> T): T = runBlocking(Dispatchers.IO) { withTimeout(25_000) { block() } }
 
     private fun client(): Pair<FirebaseFirestore, FirebaseAuthStore> {
-        val options = FirebaseOptions.Builder().setProjectId("demo-carbon-lodgeit")
+        val options = FirebaseOptions.Builder().setProjectId("demo-carbon-events")
             .setApplicationId("1:1:android:1").setApiKey("emulator-only").build()
         val app = FirebaseApp.initializeApp(ApplicationProvider.getApplicationContext(), options, "test-${UUID.randomUUID()}")
         val firestore = FirebaseFirestore.getInstance(app)

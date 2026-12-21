@@ -52,7 +52,7 @@ class DeleteLoginFirestorePersistenceTest {
 
     @Before fun setUp() {
         assumeTrue("Local Firebase services are not configured", System.getenv("FIRESTORE_EMULATOR") != null && System.getenv("AUTH_EMULATOR") != null)
-        val options = FirebaseOptions.Builder().setProjectId("demo-carbon-lodgeit")
+        val options = FirebaseOptions.Builder().setProjectId("demo-carbon-events")
             .setApplicationId("1:1:android:1").setApiKey("emulator-only").build()
         val app = FirebaseApp.initializeApp(ApplicationProvider.getApplicationContext(), options, "delete-${UUID.randomUUID()}")
         db = FirebaseFirestore.getInstance(app)

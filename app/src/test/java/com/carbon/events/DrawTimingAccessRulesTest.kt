@@ -54,7 +54,7 @@ class DrawTimingAccessRulesTest {
         lateinit var id: String
         val email = "${name.lowercase().replace(" ", "")}-$tag@example.com"
         init {
-            val o = FirebaseOptions.Builder().setProjectId("demo-carbon-lodgeit").setApplicationId("1:1:android:1").setApiKey("emulator-only").build()
+            val o = FirebaseOptions.Builder().setProjectId("demo-carbon-events").setApplicationId("1:1:android:1").setApiKey("emulator-only").build()
             val app = FirebaseApp.initializeApp(ApplicationProvider.getApplicationContext(), o, "flow-${UUID.randomUUID()}")
             db = FirebaseFirestore.getInstance(app)
             val (h, p) = System.getenv("FIRESTORE_EMULATOR")!!.split(":"); db.useEmulator(h, p.toInt())
