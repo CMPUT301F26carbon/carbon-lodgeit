@@ -36,7 +36,7 @@ class ChatPhotoSendingTest {
     private val dispatcher = UnconfinedTestDispatcher()
     private val models = ViewModelStore()
     private val lot = TestData.lottery()
-    private val store = InMemoryEventsStore(EventsSnapshot(
+    private val store = InMemoryLodgeItStore(LodgeItSnapshot(
         campsites = mapOf("two-jack" to TestData.campsite()),
         lotteries = mapOf(lot.id to lot),
         entries = listOf(WaitlistEntry(lot.id, "wren", "Wren Won", TestData.NOW, status = EntryStatus.WON)),

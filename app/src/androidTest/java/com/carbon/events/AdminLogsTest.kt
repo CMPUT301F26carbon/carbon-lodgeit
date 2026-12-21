@@ -34,7 +34,7 @@ class AdminLogsTest {
     )
     @get:Rule(order = 1) val compose = createComposeRule()
     private val clock = FixedClock(NOW)
-    private val store = InMemoryEventsStore(SampleData.snapshot(NOW))
+    private val store = InMemoryLodgeItStore(SampleData.snapshot(NOW))
     private val admin = "admin-phone"
 
     private fun launchAdmin(tab: String, screen: String, seed: suspend () -> Unit = {}) {
@@ -46,8 +46,8 @@ class AdminLogsTest {
         }
         val c = AppContainer.inMemory(admin, clock, store)
         compose.setContent {
-            EventsTheme {
-                EventsApp(c, showSplash = false, splash = {}, setup = {}, alerts = {},
+            LodgeItTheme {
+                LodgeItApp(c, showSplash = false, splash = {}, setup = {}, alerts = {},
                     entrant = {}, owner = {},
                     admin = { LocalAppSession.current.let { AdminShell(it.container, it.requireProfile(), it.profileVm) } },
                 )

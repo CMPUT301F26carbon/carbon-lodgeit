@@ -139,16 +139,16 @@ fun EntrantBookingsScreen(container: AppContainer, onOpen: (String) -> Unit, onE
         contentPadding = PaddingValues(start = PageMargin, end = PageMargin, top = 8.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { Row(Modifier.height(44.dp), verticalAlignment = Alignment.CenterVertically) { Text("Bookings", style = EventsType.Headline, color = EventsColors.Text) } }
+        item { Row(Modifier.height(44.dp), verticalAlignment = Alignment.CenterVertically) { Text("Bookings", style = LodgeItType.Headline, color = LodgeItColors.Text) } }
         item { SegmentedControl(listOf("Active · ${active.size}", "Past · ${pastAll.size}"), tab, { tab = it }, tagPrefix = "my_bookings_tab_") }
         cancelError?.let { message ->
             item {
-                DuskCard(Modifier.fillMaxWidth().testTag("cancel_error"), color = EventsColors.DangerContainer, padding = PaddingValues(14.dp)) {
+                DuskCard(Modifier.fillMaxWidth().testTag("cancel_error"), color = LodgeItColors.DangerContainer, padding = PaddingValues(14.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        EventsIcon(R.drawable.ic_warning, tint = EventsColors.Text, size = 18.dp)
-                        Text(message, style = EventsType.BodySmall, color = EventsColors.Text, modifier = Modifier.weight(1f))
+                        LodgeItIcon(R.drawable.ic_warning, tint = LodgeItColors.Text, size = 18.dp)
+                        Text(message, style = LodgeItType.BodySmall, color = LodgeItColors.Text, modifier = Modifier.weight(1f))
                         Box(Modifier.size(48.dp).clip(CircleShape).clickable(onClick = vm::dismissError).testTag("cancel_error_dismiss"), contentAlignment = Alignment.Center) {
-                            EventsIcon(R.drawable.ic_close, tint = EventsColors.Text, size = 16.dp, contentDescription = "Dismiss")
+                            LodgeItIcon(R.drawable.ic_close, tint = LodgeItColors.Text, size = 16.dp, contentDescription = "Dismiss")
                         }
                     }
                 }
@@ -172,15 +172,15 @@ fun EntrantBookingsScreen(container: AppContainer, onOpen: (String) -> Unit, onE
             if (tab == 0 && r == list.first()) ActiveBookingCard(r, site, s.today, cancelling == r.lotteryId, { onOpen(r.lotteryId) }, { confirmCancel = r }, chat)
             else DuskCard(Modifier.fillMaxWidth().testTag("my_booking_${r.lotteryId}"), onClick = { onOpen(r.lotteryId) }, padding = PaddingValues(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Box(Modifier.size(60.dp).clip(EventsShapes.Medium)) { CampsiteImage(r.campsiteId, site?.imageBase64) }
+                    Box(Modifier.size(60.dp).clip(LodgeItShapes.Medium)) { CampsiteImage(r.campsiteId, site?.imageBase64) }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(r.campsiteName, style = EventsType.BodyStrong, color = EventsColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(r.campsiteName, style = LodgeItType.BodyStrong, color = LodgeItColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         MetaItem(R.drawable.ic_calendar, "${formatStay(r.checkInDay, r.checkOutDay).substringBefore(" ·")} · ${r.guests} guest${if (r.guests == 1) "" else "s"}")
                         ReservationTag(r, s.today)
                     }
                     // Figma E-BOOKINGS: later active stays keep the chat button; past ones open on tap.
                     if (tab == 0) ChatTile(r.lotteryId, chat)
-                    else EventsIcon(R.drawable.ic_chevron_right, tint = EventsColors.TextSecondary, size = 20.dp)
+                    else LodgeItIcon(R.drawable.ic_chevron_right, tint = LodgeItColors.TextSecondary, size = 20.dp)
                 }
             }
         }
@@ -204,7 +204,7 @@ private fun ActiveBookingCard(r: Reservation, site: Campsite?, today: Long, canc
         }
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(r.campsiteName, style = EventsType.Title, color = EventsColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Text(r.campsiteName, style = LodgeItType.Title, color = LodgeItColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 ReservationTag(r, today)
             }
             MetaItem(R.drawable.ic_calendar, "${formatStay(r.checkInDay, r.checkOutDay).substringBefore(" ·")} · ${r.nights} night${if (r.nights == 1L) "" else "s"}")
@@ -222,9 +222,9 @@ private fun ActiveBookingCard(r: Reservation, site: Campsite?, today: Long, canc
 @Composable
 private fun ChatTile(lotteryId: String, onChat: () -> Unit) {
     Box(
-        Modifier.size(40.dp).clip(EventsShapes.Medium).background(EventsColors.CoralContainer).clickable(onClick = onChat).testTag("chat_$lotteryId"),
+        Modifier.size(40.dp).clip(LodgeItShapes.Medium).background(LodgeItColors.CoralContainer).clickable(onClick = onChat).testTag("chat_$lotteryId"),
         contentAlignment = Alignment.Center,
-    ) { EventsIcon(R.drawable.ic_chat, size = 18.dp, tint = EventsColors.Coral, contentDescription = "Message host") }
+    ) { LodgeItIcon(R.drawable.ic_chat, size = 18.dp, tint = LodgeItColors.Coral, contentDescription = "Message host") }
 }
 
 /**

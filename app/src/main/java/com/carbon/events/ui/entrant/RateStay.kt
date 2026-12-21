@@ -53,7 +53,7 @@ import androidx.compose.ui.window.Dialog
 fun StarRow(stars: Int, onChange: ((Int) -> Unit)?, size: Int = 32, modifier: Modifier = Modifier) {
     if (onChange == null) {
         Row(modifier.clearAndSetSemantics { contentDescription = "$stars of 5 stars" }, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            for (i in 1..5) EventsIcon(R.drawable.ic_star, tint = if (i <= stars) EventsColors.Star else EventsColors.Outline, size = size.dp)
+            for (i in 1..5) LodgeItIcon(R.drawable.ic_star, tint = if (i <= stars) LodgeItColors.Star else LodgeItColors.Outline, size = size.dp)
         }
         return
     }
@@ -65,7 +65,7 @@ fun StarRow(stars: Int, onChange: ((Int) -> Unit)?, size: Int = 32, modifier: Mo
                     .semantics { contentDescription = if (i == 1) "1 star" else "$i stars" }.testTag("star_$i"),
                 contentAlignment = Alignment.Center,
             ) {
-                EventsIcon(R.drawable.ic_star, tint = if (i <= stars) EventsColors.Star else EventsColors.Outline, size = size.dp)
+                LodgeItIcon(R.drawable.ic_star, tint = if (i <= stars) LodgeItColors.Star else LodgeItColors.Outline, size = size.dp)
             }
         }
     }
@@ -86,7 +86,7 @@ fun RateDialog(current: Rating?, onDismiss: () -> Unit, campsiteName: String = "
     Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
         // Tapping the dimmed sky above the card closes it; a tap handler (not clickable) keeps the
         // card's stars and review box separate for screen readers.
-        Box(Modifier.fillMaxSize().background(EventsColors.SkyTop.copy(alpha = 0.55f)).pointerInput(Unit) { detectTapGestures { onDismiss() } }, contentAlignment = Alignment.BottomCenter) {
+        Box(Modifier.fillMaxSize().background(LodgeItColors.SkyTop.copy(alpha = 0.55f)).pointerInput(Unit) { detectTapGestures { onDismiss() } }, contentAlignment = Alignment.BottomCenter) {
             RateCard(campsiteName, stayed, stars, { stars = it }, { onSubmit(stars, review.trim()) }, onDismiss, review, { review = it.take(RatingPolicy.MAX_COMMENT) })
         }
     }
@@ -104,20 +104,20 @@ fun RateCard(
 ) {
     Column(
         Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-            .background(EventsColors.Surface).pointerInput(Unit) { detectTapGestures { } }.imePadding().navigationBarsPadding().padding(PageMargin).testTag("rate_dialog"),
+            .background(LodgeItColors.Surface).pointerInput(Unit) { detectTapGestures { } }.imePadding().navigationBarsPadding().padding(PageMargin).testTag("rate_dialog"),
         verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.size(width = 40.dp, height = 4.dp).clip(EventsShapes.Pill).background(EventsColors.TextTertiary))
-        Text(if (campsiteName.isBlank()) "Rate your stay" else "Rate $campsiteName", style = EventsType.Title, color = EventsColors.Text)
-        stayed?.let { MetaItem(R.drawable.ic_calendar, "You stayed $it", EventsColors.TextSecondary) }
+        Box(Modifier.size(width = 40.dp, height = 4.dp).clip(LodgeItShapes.Pill).background(LodgeItColors.TextTertiary))
+        Text(if (campsiteName.isBlank()) "Rate your stay" else "Rate $campsiteName", style = LodgeItType.Title, color = LodgeItColors.Text)
+        stayed?.let { MetaItem(R.drawable.ic_calendar, "You stayed $it", LodgeItColors.TextSecondary) }
         StarRow(stars, onStars, size = 40)
-        Text(if (stars == 0) "Tap a star to rate" else "$stars of 5 stars · tap a star to change", style = EventsType.BodySmall, color = EventsColors.TextSecondary)
-        EventsTextField(
+        Text(if (stars == 0) "Tap a star to rate" else "$stars of 5 stars · tap a star to change", style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary)
+        LodgeItTextField(
             review, onReview, "Your review", Modifier.fillMaxWidth().testTag("rate_review"),
             placeholder = "What was your stay like?", singleLine = false, minLines = 3,
         )
-        Text("${review.length} / ${RatingPolicy.MAX_COMMENT}", style = EventsType.Caption, color = EventsColors.TextTertiary, modifier = Modifier.align(Alignment.End))
+        Text("${review.length} / ${RatingPolicy.MAX_COMMENT}", style = LodgeItType.Caption, color = LodgeItColors.TextTertiary, modifier = Modifier.align(Alignment.End))
         PrimaryButton("Submit rating", onSubmit, Modifier.fillMaxWidth().testTag("rate_submit"), enabled = RatingPolicy.isComplete(stars, review))
-        TextLinkButton("Not now", onNotNow, color = EventsColors.TextSecondary)
+        TextLinkButton("Not now", onNotNow, color = LodgeItColors.TextSecondary)
     }
 }

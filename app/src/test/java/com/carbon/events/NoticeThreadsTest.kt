@@ -21,11 +21,11 @@ import org.junit.Test
  */
 class NoticeThreadsTest {
     private val lot = TestData.lottery()
-    private fun store(): InMemoryEventsStore {
+    private fun store(): InMemoryLodgeItStore {
         val e = TestData.entries(count = 3).mapIndexed { i, it ->
             it.copy(campsiteId = "two-jack", campsiteName = "Two Jack Lakeside", ownerId = "owner-1", status = if (i == 0) EntryStatus.WON else EntryStatus.LOST)
         }
-        return InMemoryEventsStore(EventsSnapshot(campsites = mapOf("two-jack" to TestData.campsite()), lotteries = mapOf(lot.id to lot), entries = e))
+        return InMemoryLodgeItStore(LodgeItSnapshot(campsites = mapOf("two-jack" to TestData.campsite()), lotteries = mapOf(lot.id to lot), entries = e))
     }
 
     @Test fun notifyEveryone_putsTheNoticeInEachEntrantsConversation() = runTest {

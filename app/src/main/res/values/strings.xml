@@ -1,4 +1,4 @@
 <resources>
-    <string name="app_name">Events</string>
+    <string name="app_name">LodgeIt</string>
     <string name="notification_channel_lottery">Lotteries and messages</string>
 </resources>

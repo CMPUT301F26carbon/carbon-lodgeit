@@ -36,11 +36,11 @@ class AdminRemovalTest {
     private val models = ViewModelStore()
     private val now = TestData.NOW
     private val maya = UserProfile("sample-entrant-0", "Maya Chen", "maya@example.com", "+1 780 555 0110", authUid = "uid-maya", photoBase64 = "abc")
-    private lateinit var store: InMemoryEventsStore
+    private lateinit var store: InMemoryLodgeItStore
 
     @Before fun setUp() {
         Dispatchers.setMain(dispatcher)
-        store = InMemoryEventsStore(SampleData.snapshot(now))
+        store = InMemoryLodgeItStore(SampleData.snapshot(now))
         runBlocking {
             store.saveProfile(maya)
             store.saveProfile(SampleData.owner(now))

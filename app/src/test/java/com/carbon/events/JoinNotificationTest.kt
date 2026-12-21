@@ -26,12 +26,12 @@ class JoinNotificationTest {
     private val now = TestData.NOW
     private val lot = TestData.lottery()
 
-    private fun store(vararg lotteries: Lottery) = InMemoryEventsStore(EventsSnapshot(
+    private fun store(vararg lotteries: Lottery) = InMemoryLodgeItStore(LodgeItSnapshot(
         campsites = mapOf("two-jack" to TestData.campsite(), "whistlers" to TestData.campsite("whistlers", "Whistlers Hollow")),
         lotteries = lotteries.associateBy { it.id },
     ))
 
-    private fun InMemoryEventsStore.notices(id: String = "maya") = snapshot.notifications.filter { it.recipientId == id }
+    private fun InMemoryLodgeItStore.notices(id: String = "maya") = snapshot.notifications.filter { it.recipientId == id }
 
     @Test fun joining_tellsTheEntrantTheyreOnTheWaitingList() = runTest {
         val s = store(lot)

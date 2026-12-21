@@ -37,7 +37,7 @@ import org.junit.Test
 class DeleteProfileLoginTest {
     private val dispatcher = UnconfinedTestDispatcher()
     private val models = ViewModelStore()
-    private val store = InMemoryEventsStore()
+    private val store = InMemoryLodgeItStore()
     private val auth = InMemoryAuth(null)
     private val container = AppContainer.inMemory("pixel", FixedClock(TestData.NOW), store, auth)
     private val email = "adam@example.com"

@@ -1,6 +1,6 @@
 # Changelog
 
-Notable changes to Events. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+Notable changes to LodgeIt. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
@@ -75,4 +75,4 @@ Halfway checkpoint (Part 3): the 30 selected user stories.
 - Real-time owner–guest messaging.
 - Firestore security rules, and unit, UI and rules tests in CI.
 
-[Unreleased]: https://github.com/CMPUT301F26carbon/carbon-events/compare/master...fix/new
+[Unreleased]: https://github.com/CMPUT301F26carbon/carbon-lodgeit/compare/master...fix/new

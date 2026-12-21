@@ -159,7 +159,7 @@ fun EntrantShell(
                 // Figma E-NOTIFS keeps the nav bar with Lotteries selected.
                 val selected = if (route == EntrantRoutes.NOTIFICATIONS) EntrantRoutes.LOTTERIES else route
                 if (route in setOf(EntrantRoutes.EXPLORE, EntrantRoutes.LOTTERIES, EntrantRoutes.BOOKINGS, EntrantRoutes.PROFILE, EntrantRoutes.NOTIFICATIONS)) {
-                    EventsNavBar(tabs, selected) { item -> if (item.raised) nav.navigate(item.route) else nav.tapTab(item.route, tabRoutes) }
+                    LodgeItNavBar(tabs, selected) { item -> if (item.raised) nav.navigate(item.route) else nav.tapTab(item.route, tabRoutes) }
                 }
             },
         ) { padding ->

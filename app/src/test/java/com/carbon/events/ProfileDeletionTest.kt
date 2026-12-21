@@ -21,7 +21,7 @@ import org.junit.Test
  */
 class ProfileDeletionTest {
     private val now = TestData.NOW
-    private val store = InMemoryEventsStore(SampleData.snapshot(now))
+    private val store = InMemoryLodgeItStore(SampleData.snapshot(now))
 
     private fun person(i: Int) = UserProfile("sample-entrant-$i", "Entrant $i", "entrant$i@example.com")
     private fun entry(lotteryId: String, i: Int) = store.snapshot.entries.firstOrNull { it.lotteryId == lotteryId && it.entrantId == "sample-entrant-$i" }
@@ -70,9 +70,9 @@ class ProfileDeletionTest {
 
 
     /** A lottery that closed an hour ago, not drawn yet, with entrants 0 to 2 waiting. */
-    private fun closed(): InMemoryEventsStore {
+    private fun closed(): InMemoryLodgeItStore {
         val lot = TestData.lottery().copy(registrationStart = now - 7_200_000L, registrationEnd = now - 3_600_000L, winnerCount = 1, entrantCount = 3)
-        return InMemoryEventsStore(EventsSnapshot(
+        return InMemoryLodgeItStore(LodgeItSnapshot(
             campsites = mapOf(lot.campsiteId to TestData.campsite()),
             lotteries = mapOf(lot.id to lot),
             entries = (0..2).map { WaitlistEntry(lot.id, "sample-entrant-$it", "Entrant $it", now - 5_000_000L) },

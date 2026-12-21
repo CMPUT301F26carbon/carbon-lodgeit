@@ -31,7 +31,7 @@ import org.junit.runner.RunWith
 class ChatPhotosTest {
     @get:Rule val compose = createComposeRule()
     private val lot = TestData.lottery()
-    private val store = InMemoryEventsStore(EventsSnapshot(
+    private val store = InMemoryLodgeItStore(LodgeItSnapshot(
         campsites = mapOf("two-jack" to TestData.campsite()),
         lotteries = mapOf(lot.id to lot),
         entries = listOf(
@@ -55,7 +55,7 @@ class ChatPhotosTest {
 
     private fun openChat(userId: String, name: String, with: Chat = chat) {
         val c = AppContainer.inMemory(userId, FixedClock(TestData.NOW), store)
-        compose.setContent { EventsTheme { ChatScreen(c, UserProfile(userId, name, "$userId@example.com"), with, onBack = {}) } }
+        compose.setContent { LodgeItTheme { ChatScreen(c, UserProfile(userId, name, "$userId@example.com"), with, onBack = {}) } }
         waitFor("chat_screen")
     }
 
@@ -112,7 +112,7 @@ class ChatPhotosTest {
 
     @Test fun aPendingPhoto_showsAboveTheBox_andTheCrossTakesItOff() {
         var removed = 0
-        compose.setContent { EventsTheme { PendingPhoto(photo, onRemove = { removed++ }) } }
+        compose.setContent { LodgeItTheme { PendingPhoto(photo, onRemove = { removed++ }) } }
         compose.onNodeWithTag("chat_pending_photo").assertExists()
         compose.onNodeWithContentDescription("Photo to send").assertExists()
         tap("chat_pending_photo_remove")
@@ -121,19 +121,19 @@ class ChatPhotosTest {
 
     @Test fun aMessagePhoto_opensWhenTapped() {
         var opened = 0
-        compose.setContent { EventsTheme { MessagePhoto(photo, "m1") { opened++ } } }
+        compose.setContent { LodgeItTheme { MessagePhoto(photo, "m1") { opened++ } } }
         tap("chat_photo_m1")
         assertEquals(1, opened)
     }
 
     @Test fun aPhotoThatCantBeShown_saysSo() {
-        compose.setContent { EventsTheme { MessagePhoto("not a photo", "m2") {} } }
+        compose.setContent { LodgeItTheme { MessagePhoto("not a photo", "m2") {} } }
         compose.onNodeWithContentDescription("Photo couldn't be shown").assertExists()
     }
 
     @Test fun theViewer_closesWithTheCross() {
         var closed = 0
-        compose.setContent { EventsTheme { PhotoViewer(photo) { closed++ } } }
+        compose.setContent { LodgeItTheme { PhotoViewer(photo) { closed++ } } }
         compose.onNodeWithTag("chat_photo_viewer").assertExists()
         compose.onNodeWithTag("chat_photo_close").performClick()
         assertEquals(1, closed)
@@ -144,7 +144,7 @@ class ChatPhotosTest {
     @Test fun theAdminLog_showsAPhotoSentInAChat() {
         runBlocking { store.sendMessage(chat, "owner-1", "Priya", "Site map", TestData.NOW, photoBase64 = photo) }
         val c = AppContainer.inMemory("admin-1", FixedClock(TestData.NOW), store)
-        compose.setContent { EventsTheme { AdminChatLogScreen(c, chat, onBack = {}) } }
+        compose.setContent { LodgeItTheme { AdminChatLogScreen(c, chat, onBack = {}) } }
         val tag = "chat_photo_${onlyMessageId()}"
         waitFor(tag)
         compose.onNodeWithText("Site map").assertExists()

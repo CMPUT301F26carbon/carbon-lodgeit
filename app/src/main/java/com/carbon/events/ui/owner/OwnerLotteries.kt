@@ -52,10 +52,10 @@ import kotlinx.coroutines.launch
 
 /** Avatar fills and initials colours used on the Figma waitlist rows. */
 private val avatarTones = listOf(
-    EventsColors.CoralContainer to EventsColors.Coral,
-    EventsColors.PrimaryContainer to EventsColors.Primary,
-    EventsColors.GreenContainer to EventsColors.Green,
-    EventsColors.AmberContainer to EventsColors.Amber,
+    LodgeItColors.CoralContainer to LodgeItColors.Coral,
+    LodgeItColors.PrimaryContainer to LodgeItColors.Primary,
+    LodgeItColors.GreenContainer to LodgeItColors.Green,
+    LodgeItColors.AmberContainer to LodgeItColors.Amber,
 )
 
 private val sharing = SharingStarted.WhileSubscribed(5_000)
@@ -79,7 +79,7 @@ fun OwnerLotteriesScreen(container: AppContainer, onOpen: (String) -> Unit, onNe
     ) {
         item {
             Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Lotteries", style = EventsType.DisplaySmall, color = EventsColors.Coral, modifier = Modifier.weight(1f))
+                Text("Lotteries", style = LodgeItType.DisplaySmall, color = LodgeItColors.Coral, modifier = Modifier.weight(1f))
                 PrimaryButton("Add", onNew, Modifier.testTag("owner_new_lottery"), icon = R.drawable.ic_add, size = ButtonSize.SMALL)
             }
         }
@@ -116,9 +116,9 @@ private fun InvitesCard(
 ) {
     var accepting by remember { mutableStateOf<LotteryInvite?>(null) }
     var showLater by rememberSaveable { mutableStateOf(false) }
-    DuskCard(Modifier.fillMaxWidth().testTag("owner_invites"), spacing = 10.dp, borderColor = EventsColors.Primary) {
-        Text("Lottery invitations", style = EventsType.TitleSmall, color = EventsColors.Text)
-        if (waiting.isEmpty()) Text("No new invitations.", style = EventsType.BodySmall, color = EventsColors.TextSecondary)
+    DuskCard(Modifier.fillMaxWidth().testTag("owner_invites"), spacing = 10.dp, borderColor = LodgeItColors.Primary) {
+        Text("Lottery invitations", style = LodgeItType.TitleSmall, color = LodgeItColors.Text)
+        if (waiting.isEmpty()) Text("No new invitations.", style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary)
         waiting.forEachIndexed { i, inv ->
             if (i > 0) CardDivider()
             InviteRow(inv, now) {
@@ -132,8 +132,8 @@ private fun InvitesCard(
         if (later.isNotEmpty()) {
             CardDivider()
             Row(Modifier.fillMaxWidth().clickable { showLater = !showLater }.testTag("invites_later"), verticalAlignment = Alignment.CenterVertically) {
-                Text("Answer later · ${later.size}", style = EventsType.LabelSmall, color = EventsColors.TextSoft, modifier = Modifier.weight(1f))
-                EventsIcon(if (showLater) R.drawable.ic_chevron_down else R.drawable.ic_chevron_right, size = 18.dp, tint = EventsColors.TextSecondary)
+                Text("Answer later · ${later.size}", style = LodgeItType.LabelSmall, color = LodgeItColors.TextSoft, modifier = Modifier.weight(1f))
+                LodgeItIcon(if (showLater) R.drawable.ic_chevron_down else R.drawable.ic_chevron_right, size = 18.dp, tint = LodgeItColors.TextSecondary)
             }
             if (showLater) later.forEach { inv ->
                 InviteRow(inv, now) {
@@ -147,11 +147,11 @@ private fun InvitesCard(
         closed.forEach { inv ->
             CardDivider()
             Row(Modifier.fillMaxWidth().testTag("invite_closed_${inv.id}"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("${inv.lotteryName.ifBlank { inv.fromCampsiteName }} · ${inv.campsiteName}", style = EventsType.BodySmall, color = EventsColors.TextSecondary, modifier = Modifier.weight(1f), maxLines = 1)
+                Text("${inv.lotteryName.ifBlank { inv.fromCampsiteName }} · ${inv.campsiteName}", style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary, modifier = Modifier.weight(1f), maxLines = 1)
                 StatusTag("Closed", TagTone.GREY)
             }
         }
-        if (message != null) Text(message, style = EventsType.BodySmall, color = EventsColors.Danger, modifier = Modifier.testTag("invite_message"))
+        if (message != null) Text(message, style = LodgeItType.BodySmall, color = LodgeItColors.Danger, modifier = Modifier.testTag("invite_message"))
     }
     accepting?.let { inv ->
         val size = sites[inv.campsiteId]?.maxOccupancy?.coerceAtLeast(1) ?: 1
@@ -169,14 +169,14 @@ private fun InvitesCard(
 @Composable
 private fun InviteRow(inv: LotteryInvite, now: Long, actions: @Composable () -> Unit) {
     Column(Modifier.fillMaxWidth().testTag("invite_${inv.id}"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("${inv.fromOwnerName.ifBlank { "An owner" }} invited ${inv.campsiteName}${inv.lotteryName.takeIf { it.isNotBlank() }?.let { " to $it" } ?: ""}", style = EventsType.BodyStrong, color = EventsColors.Text)
-        Text("Shared with ${inv.fromCampsiteName}. Entrants join once for every campsite; you run ${inv.campsiteName}'s draw.", style = EventsType.BodySmall, color = EventsColors.TextSecondary)
-        MetaItem(R.drawable.ic_clock, "Waitlist ${formatRange(inv.registrationStart, inv.registrationEnd)}", EventsColors.TextSecondary)
-        if (inv.bookingStartDay != null && inv.bookingEndDay != null) MetaItem(R.drawable.ic_event_check, "Stays ${formatStay(inv.bookingStartDay, inv.bookingEndDay)}", EventsColors.TextSecondary)
-        MetaItem(R.drawable.ic_trophy, "${inv.winnerCount} winner${if (inv.winnerCount == 1) "" else "s"}${inv.waitlistCap?.let { " · cap $it" } ?: ""}", EventsColors.TextSecondary)
+        Text("${inv.fromOwnerName.ifBlank { "An owner" }} invited ${inv.campsiteName}${inv.lotteryName.takeIf { it.isNotBlank() }?.let { " to $it" } ?: ""}", style = LodgeItType.BodyStrong, color = LodgeItColors.Text)
+        Text("Shared with ${inv.fromCampsiteName}. Entrants join once for every campsite; you run ${inv.campsiteName}'s draw.", style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary)
+        MetaItem(R.drawable.ic_clock, "Waitlist ${formatRange(inv.registrationStart, inv.registrationEnd)}", LodgeItColors.TextSecondary)
+        if (inv.bookingStartDay != null && inv.bookingEndDay != null) MetaItem(R.drawable.ic_event_check, "Stays ${formatStay(inv.bookingStartDay, inv.bookingEndDay)}", LodgeItColors.TextSecondary)
+        MetaItem(R.drawable.ic_trophy, "${inv.winnerCount} winner${if (inv.winnerCount == 1) "" else "s"}${inv.waitlistCap?.let { " · cap $it" } ?: ""}", LodgeItColors.TextSecondary)
         if (now >= inv.registrationStart && now < inv.registrationEnd) Text(
             "The waitlist is already open: people who joined before you accept can join ${inv.campsiteName} from its page.",
-            style = EventsType.Caption, color = EventsColors.Amber,
+            style = LodgeItType.Caption, color = LodgeItColors.Amber,
         )
         actions()
     }
@@ -197,10 +197,10 @@ private fun InviteStatusTag(inv: LotteryInvite) = when (inv.status) {
 @Composable
 private fun SentInvitesCard(invites: List<LotteryInvite>) {
     DuskCard(Modifier.fillMaxWidth().testTag("owner_invites_sent"), spacing = 8.dp) {
-        Text("Invitations you sent", style = EventsType.TitleSmall, color = EventsColors.Text)
+        Text("Invitations you sent", style = LodgeItType.TitleSmall, color = LodgeItColors.Text)
         invites.forEach { inv ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("${inv.campsiteName} · ${inv.lotteryName.ifBlank { inv.fromCampsiteName }}", style = EventsType.BodySmall, color = EventsColors.TextSecondary, modifier = Modifier.weight(1f), maxLines = 1)
+                Text("${inv.campsiteName} · ${inv.lotteryName.ifBlank { inv.fromCampsiteName }}", style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary, modifier = Modifier.weight(1f), maxLines = 1)
                 InviteStatusTag(inv)
             }
         }
@@ -232,7 +232,7 @@ private fun OwnerLotteryCard(lot: Lottery, site: Campsite?, now: Long, onOpen: (
                 if (lot.status == LotteryStatus.DRAWN) "${formatDay(lot.drawnAt ?: lot.registrationEnd)} · ${lot.winnerCount} winners notified"
                 else if (now < lot.registrationStart && lot.closedAt == null) "Opens ${formatDay(lot.registrationStart)} · closes ${formatDay(lot.registrationEnd)}"
                 else "Closes ${formatDay(lot.registrationEnd)} · ${lot.waitlistCap?.let { "${lot.entrantCount} / $it" } ?: "${lot.entrantCount}"} joined",
-                style = EventsType.Caption, color = EventsColors.TextSecondary, maxLines = 1,
+                style = LodgeItType.Caption, color = LodgeItColors.TextSecondary, maxLines = 1,
             )
         }
     }
@@ -243,11 +243,11 @@ private fun OwnerLotteryCard(lot: Lottery, site: Campsite?, now: Long, onOpen: (
 private fun SentInvitesRows(invites: List<LotteryInvite>) {
     Column(Modifier.fillMaxWidth().padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         CardDivider()
-        Text("Invited", style = EventsType.LabelSmall, color = EventsColors.TextSoft)
+        Text("Invited", style = LodgeItType.LabelSmall, color = LodgeItColors.TextSoft)
         invites.forEach { inv ->
             Row(Modifier.fillMaxWidth().testTag("invite_sent_${inv.id}"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                EventsIcon(R.drawable.ic_tent, tint = EventsColors.TextSecondary, size = 16.dp)
-                Text(inv.campsiteName, style = EventsType.BodySmall, color = EventsColors.TextSecondary, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                LodgeItIcon(R.drawable.ic_tent, tint = LodgeItColors.TextSecondary, size = 16.dp)
+                Text(inv.campsiteName, style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 InviteStatusTag(inv)
             }
         }
@@ -286,7 +286,7 @@ fun WaitlistScreen(
         BackTopBar(lot?.let { "Waitlist · ${it.title}" } ?: "Waitlist", onBack) {
             if (lot != null && lot.status != LotteryStatus.DRAWN) GlassIconButton(R.drawable.ic_edit, "Edit lottery", { onEdit(lot.id) }, Modifier.testTag("waitlist_edit"))
         }
-        if (s.loading) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = EventsColors.Coral) }; return@Column }
+        if (s.loading) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = LodgeItColors.Coral) }; return@Column }
         if (lot == null) { EmptyState(R.drawable.ic_info, "Lottery not found", "It may have been removed."); return@Column }
         val winners = s.entries.filter { it.status == EntryStatus.WON }
         // Figma O-WAITLIST: two tabs, Waitlist (everyone else) and Winners.
@@ -297,27 +297,27 @@ fun WaitlistScreen(
                 DuskCard(Modifier.fillMaxWidth().testTag("waitlist_summary"), padding = PaddingValues(14.dp), spacing = 8.dp) {
                     Row(Modifier.height(24.dp), verticalAlignment = Alignment.CenterVertically) {
                         val cap = lot.waitlistCap
-                        Text(if (cap != null) "${s.entries.size} of $cap spots filled" else "${s.entries.size} joined", style = EventsType.BodyStrong, color = EventsColors.Text, modifier = Modifier.weight(1f))
+                        Text(if (cap != null) "${s.entries.size} of $cap spots filled" else "${s.entries.size} joined", style = LodgeItType.BodyStrong, color = LodgeItColors.Text, modifier = Modifier.weight(1f))
                         if (lot.status == LotteryStatus.DRAWN) StatusTag("Drawn", TagTone.GREY)
                         else if (lot.isRegistrationOpen(s.now)) StatusTag("Open", TagTone.GREEN)
                         else LotteryStatusTag(lot, s.now)
                     }
                     lot.waitlistCap?.takeIf { it > 0 }?.let { cap ->
-                        Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(EventsColors.PrimaryContainer)) {
-                            Box(Modifier.fillMaxWidth((s.entries.size.toFloat() / cap).coerceIn(0f, 1f)).height(8.dp).clip(RoundedCornerShape(4.dp)).background(EventsColors.Primary))
+                        Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(LodgeItColors.PrimaryContainer)) {
+                            Box(Modifier.fillMaxWidth((s.entries.size.toFloat() / cap).coerceIn(0f, 1f)).height(8.dp).clip(RoundedCornerShape(4.dp)).background(LodgeItColors.Primary))
                         }
                     }
                     MetaItem(R.drawable.ic_calendar, "Open ${formatRange(lot.registrationStart, lot.registrationEnd)}")
                     MetaItem(R.drawable.ic_trophy, "${if (lot.status == LotteryStatus.DRAWN) "Drawn" else "Auto-draw"} ${formatDayTime(lot.drawnAt ?: lot.registrationEnd)} · ${lot.winnerCount} winners")
                     if (lot.hasBookingPeriod) MetaItem(R.drawable.ic_event_check, "Stays ${formatStay(lot.bookingStartDay!!, lot.bookingEndDay!!)}")
-                    if (lot.closedAt != null) MetaItem(R.drawable.ic_close, "Closed early ${formatDayTime(lot.closedAt)}", EventsColors.TextSecondary)
+                    if (lot.closedAt != null) MetaItem(R.drawable.ic_close, "Closed early ${formatDayTime(lot.closedAt)}", LodgeItColors.TextSecondary)
                     if (lot.isDrawDue(s.now)) DrawNowButton(s.drawing) { vm.drawNow() }
                     // Only the owner who created the lottery closes it, for every campsite in it.
                     if (LotteryClosing.canClose(lot, container.userId, s.now)) DangerButton(
                         "Close lottery", { confirmClose = true }, Modifier.fillMaxWidth().testTag("waitlist_close"), size = ButtonSize.SMALL, loading = s.closing,
                     )
-                    s.message?.let { Text(it, style = EventsType.BodySmall, color = EventsColors.Danger, modifier = Modifier.testTag("waitlist_message")) }
-                    if (lot.spotsFree > 0) Text("${lot.spotsFree} spot${if (lot.spotsFree == 1) "" else "s"} given back; offering ${if (lot.spotsFree == 1) "it" else "them"} to the next entrants…", style = EventsType.BodySmall, color = EventsColors.Amber)
+                    s.message?.let { Text(it, style = LodgeItType.BodySmall, color = LodgeItColors.Danger, modifier = Modifier.testTag("waitlist_message")) }
+                    if (lot.spotsFree > 0) Text("${lot.spotsFree} spot${if (lot.spotsFree == 1) "" else "s"} given back; offering ${if (lot.spotsFree == 1) "it" else "them"} to the next entrants…", style = LodgeItType.BodySmall, color = LodgeItColors.Amber)
                 }
             }
             item {
@@ -333,7 +333,7 @@ fun WaitlistScreen(
                 }
             }
             if (shown.isNotEmpty()) item {
-                Column(Modifier.fillMaxWidth().clip(EventsShapes.Large).background(EventsColors.Surface).padding(6.dp)) {
+                Column(Modifier.fillMaxWidth().clip(LodgeItShapes.Large).background(LodgeItColors.Surface).padding(6.dp)) {
                     shown.forEach { e ->
                         Row(
                             Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 12.dp).testTag("entry_${e.entrantId}"),
@@ -342,7 +342,7 @@ fun WaitlistScreen(
                             val tone = avatarTones[(e.entrantId.hashCode() and 0x7fffffff) % avatarTones.size]
                             Avatar(e.entrantName.split(" ").take(2).joinToString("") { it.take(1).uppercase() }, size = 40.dp, bg = tone.first, fg = tone.second)
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(e.entrantName, style = EventsType.BodyStrong, color = EventsColors.Text, maxLines = 1)
+                                Text(e.entrantName, style = LodgeItType.BodyStrong, color = LodgeItColors.Text, maxLines = 1)
                                 Text(
                                     // Figma: "Party of 4 · joined Oct 2" (party size is known once they book).
                                     listOfNotNull(
@@ -350,11 +350,11 @@ fun WaitlistScreen(
                                         if (e.isBooked) "booked ${formatStayShort(e.checkInDay!!, e.checkOutDay!!).substringBefore(" ·")}"
                                         else if (e.status == EntryStatus.WON) "hasn’t picked dates yet" else "joined ${formatDay(e.joinedAt)}",
                                     ).joinToString(" · ").replaceFirstChar { it.uppercase() },
-                                    style = EventsType.BodySmall, color = EventsColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                    style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 )
                             }
                             RoundIconButton(
-                                R.drawable.ic_chat, "Message ${e.entrantName}", EventsColors.PrimaryContainer, EventsColors.Text, Modifier.testTag("waitlist_chat_${e.entrantId}"),
+                                R.drawable.ic_chat, "Message ${e.entrantName}", LodgeItColors.PrimaryContainer, LodgeItColors.Text, Modifier.testTag("waitlist_chat_${e.entrantId}"),
                             ) { onChat(Chat(Chat.idFor(lot.campsiteId, e.entrantId), lot.campsiteId, lot.campsiteName, lot.ownerId, ownerName, e.entrantId, e.entrantName, lotteryKey = Paths.keyOf(lot.id))) }
                             when (e.status) {
                                 EntryStatus.WAITING -> StatusTag("Waiting", TagTone.BLUE)

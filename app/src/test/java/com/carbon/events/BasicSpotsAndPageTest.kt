@@ -39,7 +39,7 @@ class BasicSpotsAndPageTest {
     // ---- Spots per campsite ----
 
     @Test fun aLotteryOverTwoCampsites_savesEachCampsitesOwnSpots() = runTest(dispatcher) {
-        val store = InMemoryEventsStore(EventsSnapshot(campsites = mapOf(
+        val store = InMemoryLodgeItStore(LodgeItSnapshot(campsites = mapOf(
             "two-jack" to TestData.campsite("two-jack", "Two Jack Lakeside", owner = "parks"),
             "tunnel" to TestData.campsite("tunnel", "Tunnel Mountain", owner = "parks"),
         )))

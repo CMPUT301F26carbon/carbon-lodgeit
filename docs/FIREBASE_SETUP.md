@@ -1,6 +1,6 @@
 # Firebase setup and data guide
 
-Everything needed to connect Events to a Firebase project, publish its security rules and
+Everything needed to connect LodgeIt to a Firebase project, publish its security rules and
 indexes, and understand what is stored where. Setup takes about 15 minutes on the free
 **Spark** plan; nothing here needs billing.
 
@@ -28,7 +28,7 @@ and a red "Offline demo – no Firebase, nothing is saved" strip shows at the to
 ## 2. Register the Android app
 1. In the project overview, click the **Android** icon.
 2. **Android package name:** `com.carbon.events` (it must match exactly).
-3. App nickname: `Events`. The SHA-1 is not needed.
+3. App nickname: `LodgeIt`. The SHA-1 is not needed.
 4. Download **`google-services.json`** and put it in the `app/` folder, next to
    `app/build.gradle.kts`.
 5. Skip the "add SDK" steps; the project already has them.
@@ -195,4 +195,4 @@ and `$env:AUTH_EMULATOR="127.0.0.1:9199"`. The same command runs in the
 | "Missing or insufficient permissions" | The published rules are older than the app. Publish `docs/firestore.rules` from the repository again (step 5). |
 | Changing your email asks you to open a link | Email enumeration protection is on (step 3). |
 | Changing your email asks for your password | Normal: Firebase wants a recent sign-in before changing it. Enter the password and save again. |
-| A notification never pops up on the phone | Allow notifications for Events in the phone's settings. They show under "Lotteries and messages". |
+| A notification never pops up on the phone | Allow notifications for LodgeIt in the phone's settings. They show under "Lotteries and messages". |

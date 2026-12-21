@@ -26,13 +26,13 @@ class ThemeTest {
     @get:Rule val compose = createComposeRule()
 
     @Test fun statusTag_isUppercase() {
-        compose.setContent { EventsTheme { StatusTag("Lottery live", TagTone.values().first()) } }
+        compose.setContent { LodgeItTheme { StatusTag("Lottery live", TagTone.values().first()) } }
         compose.onNodeWithText("LOTTERY LIVE").assertExists()
     }
 
     @Test fun primaryButton_clicks() {
         var clicks = 0
-        compose.setContent { EventsTheme { PrimaryButton("Join lottery", { clicks++ }) } }
+        compose.setContent { LodgeItTheme { PrimaryButton("Join lottery", { clicks++ }) } }
         compose.onNodeWithText("Join lottery").performClick()
         assertEquals(1, clicks)
     }

@@ -51,14 +51,14 @@ class GroupLotteryEditTest {
     private val tunnel = lottery("tunnel/may", "tunnel", "Tunnel Mountain", "parks")
     private val whistlers = lottery("whistlers/may", "whistlers", "Whistlers Hollow", "jasper")
 
-    private lateinit var store: InMemoryEventsStore
+    private lateinit var store: InMemoryLodgeItStore
 
     @Before fun setUp() { Dispatchers.setMain(dispatcher) }
 
     @After fun tearDown() { models.clear(); Dispatchers.resetMain() }
 
     private fun with(vararg lotteries: Lottery) {
-        store = InMemoryEventsStore(EventsSnapshot(
+        store = InMemoryLodgeItStore(LodgeItSnapshot(
             campsites = mapOf(
                 "two-jack" to TestData.campsite("two-jack", "Two Jack Lakeside", owner = "parks"),
                 "tunnel" to TestData.campsite("tunnel", "Tunnel Mountain", owner = "parks"),

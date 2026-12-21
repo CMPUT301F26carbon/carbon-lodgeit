@@ -32,7 +32,7 @@ import org.junit.runner.RunWith
 class ChatReactionViewsTest {
     @get:Rule val compose = createComposeRule()
     private val lot = TestData.lottery()
-    private val store = InMemoryEventsStore(EventsSnapshot(
+    private val store = InMemoryLodgeItStore(LodgeItSnapshot(
         campsites = mapOf("two-jack" to TestData.campsite()),
         lotteries = mapOf(lot.id to lot),
         entries = listOf(WaitlistEntry(lot.id, "wren", "Wren Won", TestData.NOW, status = EntryStatus.WON)),
@@ -55,7 +55,7 @@ class ChatReactionViewsTest {
         runBlocking { store.sendMessage(chat, "owner-1", "Priya", "Firewood is $8 at the shack.", TestData.NOW, photoBase64 = photo) }
         val id = store.snapshot.messages.single().id
         val c = AppContainer.inMemory("wren", FixedClock(TestData.NOW), store)
-        compose.setContent { EventsTheme { ChatScreen(c, UserProfile("wren", "Wren Won", "wren@example.com"), chat, onBack = {}) } }
+        compose.setContent { LodgeItTheme { ChatScreen(c, UserProfile("wren", "Wren Won", "wren@example.com"), chat, onBack = {}) } }
         waitFor("chat_bubble_$id")
         return id
     }
@@ -122,7 +122,7 @@ class ChatReactionViewsTest {
 
     @Test fun theRow_marksYourReaction_andHandsBackThePick() {
         var picked: String? = null
-        compose.setContent { EventsTheme { ReactionBar("m1", mine = "❤️") { picked = it } } }
+        compose.setContent { LodgeItTheme { ReactionBar("m1", mine = "❤️") { picked = it } } }
         compose.onNodeWithContentDescription("React ❤️").assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, true))
         compose.onNodeWithContentDescription("React 👍").assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, false))
         tap("reaction_pick_3")
@@ -131,7 +131,7 @@ class ChatReactionViewsTest {
 
     @Test fun thePills_countEachEmoji_andMarkYours() {
         var toggled: String? = null
-        compose.setContent { EventsTheme { ReactionPills("m1", mapOf("a" to "🔥", "b" to "🔥", "me" to "👍"), "me", { toggled = it }) } }
+        compose.setContent { LodgeItTheme { ReactionPills("m1", mapOf("a" to "🔥", "b" to "🔥", "me" to "👍"), "me", { toggled = it }) } }
         compose.onNodeWithContentDescription("🔥 2").assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, false))
         compose.onNodeWithContentDescription("👍 1").assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, true))
         tap("reaction_m1_5")
@@ -139,7 +139,7 @@ class ChatReactionViewsTest {
     }
 
     @Test fun noReactions_showNothing() {
-        compose.setContent { EventsTheme { ReactionPills("m1", emptyMap(), "me", {}) } }
+        compose.setContent { LodgeItTheme { ReactionPills("m1", emptyMap(), "me", {}) } }
         compose.onAllNodesWithTag("reactions_m1").assertCountEquals(0)
     }
 }

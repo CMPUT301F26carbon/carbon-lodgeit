@@ -14,7 +14,7 @@ package com.carbon.events
  */
 object QrCodes {
     /** URI prefix every campsite QR code starts with. */
-    const val PREFIX = "carbon-events://campsite/"
+    const val PREFIX = "carbon-lodgeit://campsite/"
 
     private val idPattern = Regex("^[A-Za-z0-9_-]{1,64}$")
 
@@ -32,7 +32,7 @@ object QrCodes {
     /**
      * Extracts the campsite ID from scanned or typed text.
      *
-     * Accepts a full payload ("carbon-events://campsite/abc") or, for manual entry, the
+     * Accepts a full payload ("carbon-lodgeit://campsite/abc") or, for manual entry, the
      * bare ID ("abc"). Anything else (a website link, random text) returns null.
      *
      * @param text the scanned or typed text.

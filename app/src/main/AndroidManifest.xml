@@ -17,23 +17,23 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Events">
+        android:theme="@style/Theme.LodgeIt">
 
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:theme="@style/Theme.Events"
+            android:theme="@style/Theme.LodgeIt"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Promo QR codes encode carbon-events://campsite/<id>; scanning them with any camera app opens the listing. -->
+            <!-- Promo QR codes encode carbon-lodgeit://campsite/<id>; scanning them with any camera app opens the listing. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="carbon-events" android:host="campsite" />
+                <data android:scheme="carbon-lodgeit" android:host="campsite" />
             </intent-filter>
         </activity>
     </application>
