@@ -94,7 +94,7 @@ fun ScanScreen(onClose: () -> Unit, onCampsite: (String) -> Unit, campsite: (Str
     var torch by remember { mutableStateOf(false) }
     val onScanned: (String) -> Unit = { text ->
         val id = QrCodes.parseCampsiteId(text)
-        if (id != null) { detectedId = id; error = null } else error = "That QR code isn't an LodgeIt campsite code."
+        if (id != null) { detectedId = id; error = null } else error = "That QR code isn't a LodgeIt campsite code."
     }
 
     Box(Modifier.fillMaxSize().background(LodgeItColors.Scrim).testTag("scan_screen")) {
@@ -120,7 +120,7 @@ fun ScanScreen(onClose: () -> Unit, onCampsite: (String) -> Unit, campsite: (Str
                     Spacer(Modifier.height(12.dp))
                     PrimaryButton("Open campsite", {
                         val id = QrCodes.parseCampsiteId(code)
-                        if (id != null) onCampsite(id) else error = "That isn't an LodgeIt campsite code."
+                        if (id != null) onCampsite(id) else error = "That isn't a LodgeIt campsite code."
                     }, Modifier.fillMaxWidth().testTag("scan_open"))
                 }
             }
