@@ -40,7 +40,7 @@ class ScanTest {
 
     @Test fun otherCode_isRefused() {
         assertNull(enter("https://example.com/hello"))
-        compose.onNodeWithText("That isn't an LodgeIt campsite code.").assertExists()
+        compose.onNodeWithText("That isn't a LodgeIt campsite code.").assertExists()
     }
 
     @Test fun typedCode_isKept_whenThePhoneTurns() {
