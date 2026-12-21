@@ -19,7 +19,7 @@ kind of change:
 | `fix/` | Bug fixes | `fix/draw-timing` |
 | `test/` | Tests only | `test/basic-spots-page` |
 | `chore/` | Build, CI and housekeeping | `chore/final-part-story-tags` |
-| `images/` | Wiki and README images | `images/storyboard` |
+| `images/` | README and UML images | `images/uml` |
 
 ## Commits
 * **Order:** CI workflow changes first, then tests, then the code they test. Tests land before
