@@ -72,7 +72,8 @@ without a network. The same tests can run against both versions.
 
 ### 4. Photos as compressed base64 in documents
 **Why:** Cloud Storage needs a billing account. Photos are scaled and compressed to stay well
-under Firestore's 1 MB document limit, and the rules cap their size.
+under Firestore's 1 MB document limit, and the rules cap their size. A campsite carries a small
+copy for lists, and its full photo sits in a document of its own that only its page loads.
 
 ### 5. Jetpack Compose with MVC
 **Why:** Compose keeps screens declarative and testable with semantics tags. ViewModels act as
