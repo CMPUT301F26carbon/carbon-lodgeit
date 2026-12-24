@@ -190,6 +190,13 @@ interface LotteryRepository {
     suspend fun runDrawIfDue(lotteryId: String, now: Long, random: Random = Random.Default): Boolean
 
     /**
+     * Tells everyone the result of a draw whose notices didn't all go out ([Lottery.noticesPending]),
+     * e.g. because the phone lost its connection. Nobody is told twice. A store that saves the
+     * draw and its notices together has nothing to do here.
+     */
+    suspend fun sendDrawNotices(lotteryId: String, now: Long) = Unit
+
+    /**
      * Saves an owner's changes to a lottery (US 02.04.06). Only the dates, winner count, cap and
      * booking period change; the campsite, owner, status and entrant count are kept.
      * @throws LotteryEditException if [LotteryEditPolicy] refuses the change.

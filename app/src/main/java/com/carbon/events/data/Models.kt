@@ -274,6 +274,7 @@ enum class LotteryStatus {
  * @property spots how many of the campsite's places a night this lottery uses: up to that many
  *   winners can stay the same night. A spot for one night is one slot.
  * @property imageBase64 optional promo photo for the lottery as a small base64 JPEG; entrants see the campsite's photo when null.
+ * @property noticesPending the draw has run but not everyone has been told yet; the owner's phone finishes telling them.
  *
  * @author Vaibhav Baswala
  */
@@ -298,6 +299,7 @@ data class Lottery(
     val closedAt: Long? = null,
     val spots: Int = 1,
     val imageBase64: String? = null,
+    val noticesPending: Boolean = false,
 ) {
     /** The owner who created the lottery and can close it. */
     val host: String get() = hostId.ifBlank { ownerId }

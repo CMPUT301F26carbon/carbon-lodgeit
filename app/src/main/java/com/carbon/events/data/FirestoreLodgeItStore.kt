@@ -33,6 +33,12 @@ import kotlinx.coroutines.withTimeoutOrNull
 private const val SERVER_CHECK_MS = 5_000L
 
 /**
+ * How many people one write may cover. The security rules look something up for each of them (is
+ * this person on the waiting list?), and Firestore refuses a write that needs more than 20 lookups.
+ */
+private const val PEOPLE_PER_WRITE = 8
+
+/**
  * Firestore implementation of all four repositories. Lookups by ID are direct document reads;
  * lists across campsites use indexed collection-group queries (see docs/firestore.indexes.json),
  * so each costs the size of its result, not the size of the database.
@@ -150,9 +156,9 @@ class FirestoreLodgeItStore(private val db: FirebaseFirestore) :
     }
 
     override suspend fun renameEverywhere(userId: String, name: String) {
-        // Each kind on its own (in batches under the 500-write limit), so one failing doesn't stop the rest.
+        // Each kind on its own (in small batches, see [PEOPLE_PER_WRITE]), so one failing doesn't stop the rest.
         suspend fun rename(docs: List<DocumentSnapshot>, field: String) = runCatching {
-            docs.filter { it.getString(field) != name }.chunked(450).forEach { group ->
+            docs.filter { it.getString(field) != name }.chunked(PEOPLE_PER_WRITE).forEach { group ->
                 db.batch().also { b -> group.forEach { b.update(it.reference, field, name) } }.commit().await()
             }
         }
@@ -289,7 +295,7 @@ class FirestoreLodgeItStore(private val db: FirebaseFirestore) :
         val entries = lotteries.flatMap { it.reference.collection(Paths.ENTRANTS).get().await().documents }
         // 1. Tell everyone it still mattered to, while their entries still exist (the rules check them).
         val notices = CampsiteRemoval.notices(campsite, entries.map { it.toEntry() }, dayOf(now), now)
-        commitInChunks(notices.map { n -> { b: com.google.firebase.firestore.WriteBatch -> b.set(notificationsOf(n.recipientId).document(), n.toMap()) } })
+        sendInGroups(notices)
         // 2. Firestore doesn't delete sub-collections with their parent, so remove them first,
         //    in batches under Firestore's 500-write limit.
         val subDeletes = entries.map { it.reference } +
@@ -308,6 +314,13 @@ class FirestoreLodgeItStore(private val db: FirebaseFirestore) :
     /** Commits [writes] in batches of at most 450, under Firestore's 500-write limit. */
     private suspend fun commitInChunks(writes: List<(com.google.firebase.firestore.WriteBatch) -> Unit>) {
         writes.chunked(450).forEach { chunk -> db.batch().also { b -> chunk.forEach { it(b) } }.commit().await() }
+    }
+
+    /** Sends [notices] in groups of [PEOPLE_PER_WRITE]. */
+    private suspend fun sendInGroups(notices: List<AppNotification>) {
+        notices.chunked(PEOPLE_PER_WRITE).forEach { group ->
+            db.batch().also { b -> group.forEach { n -> b.set(notificationsOf(n.recipientId).document(), n.toMap()) } }.commit().await()
+        }
     }
 
     // ---- Lotteries ----
@@ -382,15 +395,40 @@ class FirestoreLodgeItStore(private val db: FirebaseFirestore) :
         val lotRef = lotteryRef(lotteryId)
         // Registration is closed once a draw is due, so the waiting list can no longer change.
         val waitlist = entrantsOf(lotteryId).get().await().documents.map { it.toEntry() }
-        return db.runTransaction { t ->
+        val drew = db.runTransaction { t ->
             val lottery = t.get(lotRef).toLottery()
             if (!lottery.isDrawDue(now)) return@runTransaction false
             val result = LotteryDrawer.draw(lottery, waitlist, now, random)
             result.entries.forEach { e -> t.update(entrantsOf(lotteryId).document(e.entrantId), mapOf("status" to e.status.word(), "wonAt" to e.wonAt?.toTimestamp())) }
-            result.notifications.forEach { n -> t.set(notificationsOf(n.recipientId).document(), n.toMap()) }
-            t.update(lotRef, mapOf("status" to LotteryStatus.DRAWN.word(), "drawnAt" to now.toTimestamp()))
+            t.update(lotRef, mapOf("status" to LotteryStatus.DRAWN.word(), "drawnAt" to now.toTimestamp(), "noticesPending" to true))
             true
         }.await()
+        // The result is saved for good; if telling people stops halfway, the next check carries on.
+        if (drew) runCatching { sendDrawNotices(lotteryId, now) }
+        return drew
+    }
+
+    override suspend fun sendDrawNotices(lotteryId: String, now: Long) {
+        val lotRef = lotteryRef(lotteryId)
+        val lottery = lotRef.get().await().takeIf { it.exists() }?.toLottery() ?: return
+        if (lottery.status != LotteryStatus.DRAWN || !lottery.noticesPending) return
+        val entries = entrantsOf(lotteryId).get().await().documents.map { it.toEntry() }
+        // The same ID every time: a notice that already went out is refused by the rules, not repeated.
+        fun refOf(n: AppNotification) = notificationsOf(n.recipientId).document("draw-${lottery.campsiteId}-${Paths.keyOf(lotteryId)}")
+        LotteryDrawer.resultNotices(lottery, entries, lottery.drawnAt ?: now).chunked(PEOPLE_PER_WRITE).forEach { group ->
+            val together = refusedOrSent { db.batch().also { b -> group.forEach { b.set(refOf(it), it.toMap()) } }.commit().await() }
+            if (!together) group.forEach { n -> refusedOrSent { refOf(n).set(n.toMap()).await() } }
+        }
+        lotRef.update("noticesPending", false).await()
+    }
+
+    /** Runs [write]: true if it was saved, false if the rules refused it. Any other failure, like no connection, is thrown. */
+    private suspend fun refusedOrSent(write: suspend () -> Unit): Boolean = try {
+        write()
+        true
+    } catch (e: com.google.firebase.firestore.FirebaseFirestoreException) {
+        if (e.code != com.google.firebase.firestore.FirebaseFirestoreException.Code.PERMISSION_DENIED) throw e
+        false
     }
 
     override suspend fun updateLottery(updated: Lottery, now: Long) {
@@ -474,34 +512,44 @@ class FirestoreLodgeItStore(private val db: FirebaseFirestore) :
 
     override suspend fun fillFreeSpots(lotteryId: String, now: Long, random: Random): Int {
         val lotRef = lotteryRef(lotteryId)
-        val entries = entrantsOf(lotteryId).get().await().documents.map { it.toEntry() }
-        return db.runTransaction { t ->
-            val lottery = t.get(lotRef).toLottery()
-            if (lottery.status != LotteryStatus.DRAWN || lottery.spotsFree <= 0) return@runTransaction 0
-            val result = LotteryDrawer.fillSpots(lottery, entries, now, random)
-            result.entries.forEach { e -> t.update(entrantsOf(lotteryId).document(e.entrantId), mapOf("status" to EntryStatus.WON.word(), "wonAt" to now.toTimestamp())) }
-            result.notifications.forEach { n -> t.set(notificationsOf(n.recipientId).document(), n.toMap()) }
-            t.update(lotRef, "spotsFree", 0)
-            result.entries.size
-        }.await()
+        var filled = 0
+        do {
+            val entries = entrantsOf(lotteryId).get().await().documents.map { it.toEntry() }
+            val (offered, left) = db.runTransaction { t ->
+                val lottery = t.get(lotRef).toLottery()
+                if (lottery.status != LotteryStatus.DRAWN || lottery.spotsFree <= 0) return@runTransaction 0 to 0
+                val result = LotteryDrawer.fillSpots(lottery, entries, now, random)
+                val group = result.winnerIds.take(PEOPLE_PER_WRITE).toSet()
+                group.forEach { id -> t.update(entrantsOf(lotteryId).document(id), mapOf("status" to EntryStatus.WON.word(), "wonAt" to now.toTimestamp())) }
+                result.notifications.filter { it.recipientId in group }.forEach { n -> t.set(notificationsOf(n.recipientId).document(), n.toMap()) }
+                val left = if (result.entries.size > group.size) lottery.spotsFree - group.size else 0
+                t.update(lotRef, "spotsFree", left)
+                group.size to left
+            }.await()
+            filled += offered
+        } while (left > 0)
+        return filled
     }
 
     override suspend fun expireUnbookedWinners(lotteryId: String, now: Long): Int {
         val lotRef = lotteryRef(lotteryId)
-        val entries = entrantsOf(lotteryId).whereEqualTo("status", EntryStatus.WON.word()).get().await().documents.map { it.toEntry() }
-        return db.runTransaction { t ->
-            val lottery = t.get(lotRef).toLottery()
-            // Read again inside the transaction: a winner who just booked keeps their spot.
-            val current = entries.mapNotNull { e -> t.get(entrantsOf(lotteryId).document(e.entrantId)).takeIf { it.exists() }?.toEntry() }
-            if (lottery.status != LotteryStatus.DRAWN) return@runTransaction 0
-            val result = LotteryDrawer.expireUnbooked(lottery, current, now)
-            result.entries.forEach { e ->
-                t.update(entrantsOf(lotteryId).document(e.entrantId), mapOf("status" to e.status.word(), "endedAt" to now.toTimestamp(), "note" to e.note))
-            }
-            result.notifications.forEach { n -> t.set(notificationsOf(n.recipientId).document(), n.toMap()) }
-            if (result.entries.isNotEmpty()) t.update(lotRef, "spotsFree", FieldValue.increment(result.entries.size.toLong()))
-            result.entries.size
-        }.await()
+        val winners = entrantsOf(lotteryId).whereEqualTo("status", EntryStatus.WON.word()).get().await().documents.map { it.toEntry() }
+        val overdue = LotteryDrawer.expireUnbooked(lotRef.get().await().toLottery(), winners, now).entries
+        return overdue.chunked(PEOPLE_PER_WRITE).sumOf { group ->
+            db.runTransaction { t ->
+                val lottery = t.get(lotRef).toLottery()
+                // Read again inside the transaction: a winner who just booked keeps their spot.
+                val current = group.mapNotNull { e -> t.get(entrantsOf(lotteryId).document(e.entrantId)).takeIf { it.exists() }?.toEntry() }
+                if (lottery.status != LotteryStatus.DRAWN) return@runTransaction 0
+                val result = LotteryDrawer.expireUnbooked(lottery, current, now)
+                result.entries.forEach { e ->
+                    t.update(entrantsOf(lotteryId).document(e.entrantId), mapOf("status" to e.status.word(), "endedAt" to now.toTimestamp(), "note" to e.note))
+                }
+                result.notifications.forEach { n -> t.set(notificationsOf(n.recipientId).document(), n.toMap()) }
+                if (result.entries.isNotEmpty()) t.update(lotRef, "spotsFree", FieldValue.increment(result.entries.size.toLong()))
+                result.entries.size
+            }.await()
+        }
     }
 
     // ---- Lotteries shared with other owners (US 02.04.08) ----
@@ -666,10 +714,7 @@ class FirestoreLodgeItStore(private val db: FirebaseFirestore) :
 
     override suspend fun notifyFollowers(lottery: Lottery, now: Long): Int {
         val followers = followersOf(lottery.campsiteId).get().await().documents.map { it.id }
-        if (followers.isEmpty()) return 0
-        val batch = db.batch()
-        followers.forEach { batch.set(notificationsOf(it).document(), openedNotice(lottery, it, now).toMap()) }
-        batch.commit().await()
+        sendInGroups(followers.map { openedNotice(lottery, it, now) })
         return followers.size
     }
 
@@ -716,8 +761,8 @@ class FirestoreLodgeItStore(private val db: FirebaseFirestore) :
         val recipients = entrantsOf(lottery.id).get().await().documents.map { it.toEntry() }.filter(audience::includes)
         val ownerName = campsites.document(lottery.campsiteId).get().await().getString("ownerName").orEmpty()
         // The notice goes into each recipient's conversation for this campsite (made if needed),
-        // adding one unread for them. 150 people per batch keeps under Firestore's 500-write limit.
-        recipients.chunked(150).forEach { group ->
+        // adding one unread for them. Each person takes two rule lookups here, so the groups are smaller.
+        recipients.chunked(PEOPLE_PER_WRITE / 2).forEach { group ->
             val batch = db.batch()
             group.forEach { e ->
                 val ref = chats.document(Chat.idFor(lottery.campsiteId, e.entrantId))

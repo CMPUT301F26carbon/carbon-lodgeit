@@ -103,7 +103,12 @@ object LotteryDrawer {
     fun draw(lottery: Lottery, entries: List<WaitlistEntry>, now: Long, random: Random = Random.Default): DrawResult {
         val winners = pickWinners(entries, lottery.winnerCount, random)
         val updated = entries.map { if (it.entrantId in winners) it.copy(status = EntryStatus.WON, wonAt = now) else it.copy(status = EntryStatus.LOST) }
-        val notifications = updated.map { entry ->
+        return DrawResult(updated, resultNotices(lottery, updated, now))
+    }
+
+    /** What to tell everyone in [entries] once [lottery] is drawn: one notice each for the people who won or weren't selected. */
+    fun resultNotices(lottery: Lottery, entries: List<WaitlistEntry>, now: Long): List<AppNotification> =
+        entries.filter { it.status == EntryStatus.WON || it.status == EntryStatus.LOST }.map { entry ->
             val won = entry.status == EntryStatus.WON
             AppNotification(
                 id = "",
@@ -120,8 +125,6 @@ object LotteryDrawer {
                 createdAt = now,
             )
         }
-        return DrawResult(updated, notifications)
-    }
 
     /**
      * Whether deleting a profile takes [entry] off the list: always while it's still waiting for
@@ -299,6 +302,10 @@ class DrawScheduler(
         for (lottery in current.filter { it.isDrawDue(now) }) {
             val drew = runCatching { lotteries.runDrawIfDue(lottery.id, now) }.getOrDefault(false)
             if (drew) count++
+        }
+        // A draw whose phone stopped before everyone was told: finish telling them.
+        for (lottery in current.filter { it.status == LotteryStatus.DRAWN && it.noticesPending }) {
+            runCatching { lotteries.sendDrawNotices(lottery.id, now) }
         }
         for (lottery in current.filter { it.status == LotteryStatus.DRAWN && LotteryDrawer.hasNightsLeft(it, now) }) {
             // Reading the whole list is checked every few minutes, not on every tick.
