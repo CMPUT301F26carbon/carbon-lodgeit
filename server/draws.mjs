@@ -10,7 +10,7 @@
  */
 import { randomBytes } from 'node:crypto';
 import { Timestamp } from 'firebase-admin/firestore';
-import { hasNightsLeft, isDrawDue, listHash, nextInLine, notice, overdue, pickWinners, REPLY_HOURS } from './rules.mjs';
+import { hasNightsLeft, isDrawDue, nextInLine, notice, overdue, pickWinners, proofOf, REPLY_HOURS } from './rules.mjs';
 
 /** Notices saved in one write. */
 const PER_WRITE = 400;
@@ -30,7 +30,7 @@ const noticeDoc = (lottery, text, now) => ({
   ...text, campsiteId: lottery.campsiteId, lotteryId: lottery.key, createdAt: Timestamp.fromMillis(now), read: false,
 });
 
-/** Draws the lottery at [ref] if it is due, and keeps the seed and list fingerprint so the result can be checked. Returns whether it did. */
+/** Draws the lottery at [ref] if it is due, and saves a proof without names, so the result can be checked. Returns whether it did. */
 export async function drawIfDue(db, ref, now, seed = newSeed()) {
   return db.runTransaction(async (t) => {
     const doc = await t.get(ref);
@@ -42,7 +42,8 @@ export async function drawIfDue(db, ref, now, seed = newSeed()) {
     const winners = new Set(pickWinners(ids, lottery.winnerCount, seed));
     const at = Timestamp.fromMillis(now);
     entrants.docs.forEach((e) => t.update(e.ref, winners.has(e.id) ? { status: 'won', wonAt: at } : { status: 'lost' }));
-    t.update(ref, { status: 'drawn', drawnAt: at, noticesPending: true, drawSeed: seed, drawListHash: listHash(ids) });
+    t.update(ref, { status: 'drawn', drawnAt: at, noticesPending: true });
+    t.set(ref.collection('proof').doc('draw'), { ...proofOf(ids, lottery.winnerCount, seed), drawnAt: at });
     return true;
   });
 }

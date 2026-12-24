@@ -8,7 +8,7 @@
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { hasNightsLeft, isDrawDue, isoDay, listHash, nextInLine, overdue, pickWinners, REPLY_HOURS } from './rules.mjs';
+import { hasNightsLeft, isDrawDue, isoDay, nextInLine, overdue, pickWinners, proofOf, REPLY_HOURS, ticket } from './rules.mjs';
 
 const HOUR = 3_600_000;
 const NOW = Date.parse('2026-12-05T18:00:00Z');
@@ -32,9 +32,16 @@ test('everyone has about the same chance', () => {
   wins.forEach((n, p) => assert.ok(n > 480 && n < 720, `${p} won ${n} times, about 600 expected`));
 });
 
-test('the list fingerprint changes when someone is added, not with the order', () => {
-  assert.equal(listHash([...people].reverse()), listHash(people));
-  assert.notEqual(listHash([...people, 'one-more']), listHash(people));
+test('the proof has every ticket in order, names nobody, and its first tickets are the winners', () => {
+  const proof = proofOf(people, 4, 'seed');
+  assert.equal(proof.tickets.length, 30);
+  assert.deepEqual([...proof.tickets].sort(), proof.tickets);
+  assert.deepEqual(pickWinners(people, 4, 'seed').map((id) => ticket(id, 'seed')), proof.tickets.slice(0, 4));
+  assert.ok(!JSON.stringify(proof).includes('guest'));
+});
+
+test('a ticket is worked out the same way as in the app', () => {
+  assert.equal(ticket('maya', 'seed'), '541ea4e8c67fb9b6');
 });
 
 test('a draw is due once registration has closed, and only once', () => {

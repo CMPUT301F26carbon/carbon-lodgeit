@@ -13,7 +13,7 @@ import { test } from 'node:test';
 import { initializeApp } from 'firebase-admin/app';
 import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { drawIfDue, runOnce, sendResults } from './draws.mjs';
-import { listHash, pickWinners } from './rules.mjs';
+import { ticket } from './rules.mjs';
 
 const skip = !process.env.FIRESTORE_EMULATOR_HOST && 'needs the Firestore emulator';
 const HOUR = 3_600_000;
@@ -46,8 +46,9 @@ test('draws a due lottery with 30 people and tells everyone once', { skip }, asy
   assert.equal(people.filter((p) => p.status === 'lost').length, 26);
   assert.equal(saved.status, 'drawn');
   assert.equal(saved.noticesPending, false);
-  assert.deepEqual(pickWinners(people.map((p) => p.id), 4, saved.drawSeed).sort(), won.sort());
-  assert.equal(saved.drawListHash, listHash(people.map((p) => p.id)));
+  const proof = (await ref.collection('proof').doc('draw').get()).data();
+  assert.equal(proof.tickets.length, 30);
+  assert.deepEqual(won.map((id) => ticket(id, proof.seed)).sort(), proof.tickets.slice(0, proof.winners));
 
   await ref.update({ noticesPending: true });
   await runOnce(db, NOW + HOUR);

@@ -26,18 +26,18 @@ export const isDrawDue = (lottery, now) => lottery.status === 'open' && now >= l
 /** Whether a spot given back at [now] could still be used. */
 export const hasNightsLeft = (lottery, now) => !lottery.stayUntil || isoDay(now) < lottery.stayUntil;
 
-/**
- * People in the order [seed] puts them, each with the same chance of any place: sorted by the
- * SHA-256 of "seed:id". Anyone with the seed and the list gets the same order.
- */
+/** Someone's ticket: the start of the SHA-256 of "seed:id". It says nothing about who they are, and they can work out their own. */
+export const ticket = (id, seed) => sha256(`${seed}:${id}`).slice(0, 16);
+
+/** Everyone in [ids] by ticket, lowest first, so each has the same chance of any place. */
 export const order = (ids, seed) =>
-  [...new Set(ids)].map((id) => [sha256(`${seed}:${id}`), id]).sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([, id]) => id);
+  [...new Set(ids)].map((id) => [ticket(id, seed), id]).sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([, id]) => id);
 
 /** The [count] people [seed] picks from [ids]. */
 export const pickWinners = (ids, count, seed) => order(ids, seed).slice(0, Math.max(0, count));
 
-/** A fingerprint of the waiting list: the SHA-256 of its sorted IDs, one per line. */
-export const listHash = (ids) => sha256([...new Set(ids)].sort().join('\n'));
+/** What anyone can check a draw with: the seed, how many win, and every ticket in order. The first [winners] tickets won. */
+export const proofOf = (ids, winners, seed) => ({ seed, winners: Math.max(0, winners), tickets: order(ids, seed).map((id) => ticket(id, seed)) });
 
 /** Winners among [entries] who haven't booked within [REPLY_HOURS] of winning. */
 export const overdue = (entries, now) =>
