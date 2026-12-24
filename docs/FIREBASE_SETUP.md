@@ -4,7 +4,7 @@ Everything needed to connect LodgeIt to a Firebase project, publish its security
 indexes, and understand what is stored where. Setup takes about 15 minutes on the free
 **Spark** plan; nothing here needs billing.
 
-Until the app is connected it runs in **offline demo mode**: it starts empty, nothing is saved,
+Until the app is connected it runs in **offline demo mode**: it starts with sample data, nothing is saved,
 and a red "Offline demo – no Firebase, nothing is saved" strip shows at the top.
 
 * [1. Create the project](#1-create-the-project)
