@@ -125,4 +125,10 @@ class LotteryRulesTest {
         assertEquals("two-jack", n.campsiteId)
         assertEquals(now, n.createdAt)
     }
+
+    @Test fun resultNotices_goOnlyToPeopleWithAResult() {
+        val all = listOf(entry(1, EntryStatus.WON), entry(2, EntryStatus.LOST), entry(3, EntryStatus.WAITING), entry(4, EntryStatus.DECLINED))
+        val notices = LotteryDrawer.resultNotices(drawn(1, 0), all, now)
+        assertEquals(listOf("entrant-1" to NotificationType.LOTTERY_WON, "entrant-2" to NotificationType.LOTTERY_LOST), notices.map { it.recipientId to it.type })
+    }
 }

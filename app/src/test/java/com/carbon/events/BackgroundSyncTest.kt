@@ -40,4 +40,14 @@ class BackgroundSyncTest {
         assertEquals(0, pass(s, "uid-owner"))
         assertEquals(0, pass(s, "nobody"))
     }
+
+    @Test fun owner_offersASpotNobodyBookedInTime() {
+        val s = store(UserProfile("owner-1", "Priya", "p@example.com", activeRole = Role.OWNER, authUid = "uid-owner"))
+        assertEquals(1, pass(s, "uid-owner"))
+        val first = s.snapshot.entries.filter { it.status == EntryStatus.WON }.map { it.entrantId }.toSet()
+        runBlocking { BackgroundSync.run(null, s, s, s, s, "uid-owner", TestData.NOW + 49 * 3_600_000L) }
+        assertEquals(first, s.snapshot.entries.filter { it.status == EntryStatus.DECLINED }.map { it.entrantId }.toSet())
+        val next = s.snapshot.entries.filter { it.status == EntryStatus.WON }.map { it.entrantId }
+        assertEquals("the spots go to other people", 2, next.count { it !in first })
+    }
 }

@@ -87,6 +87,7 @@ class LargeLotteryFirestorePersistenceTest {
     private fun seed(docs: Map<String, Map<String, Any>>) {
         val (h, p) = System.getenv("FIRESTORE_EMULATOR")!!.split(":")
         fun value(v: Any) = when (v) {
+            is Boolean -> """{"booleanValue":$v}"""
             is Int -> """{"integerValue":"$v"}"""
             is Long -> """{"timestampValue":"${java.time.Instant.ofEpochMilli(v)}"}"""
             else -> """{"stringValue":"$v"}"""
@@ -120,15 +121,16 @@ class LargeLotteryFirestorePersistenceTest {
 
     private fun entries(lotteryId: String) = call { owner.store.observeEntries(lotteryId).first { it.size == PEOPLE } }
 
-    /** How many of [people] have a notification, read as the emulator's admin. */
-    private fun notified(): Int {
+    /** How many notifications [id] has, read as the emulator's admin. */
+    private fun notices(id: String): Int {
         val (h, p) = System.getenv("FIRESTORE_EMULATOR")!!.split(":")
-        return people.count { id ->
-            val c = URL("http://$h:$p/v1/projects/demo-carbon-events/databases/(default)/documents/users/$id/notifications").openConnection(java.net.Proxy.NO_PROXY) as HttpURLConnection
-            c.setRequestProperty("Authorization", "Bearer owner")
-            "\"title\"" in c.inputStream.bufferedReader().readText()
-        }
+        val c = URL("http://$h:$p/v1/projects/demo-carbon-events/databases/(default)/documents/users/$id/notifications").openConnection(java.net.Proxy.NO_PROXY) as HttpURLConnection
+        c.setRequestProperty("Authorization", "Bearer owner")
+        return "\"title\"".toRegex().findAll(c.inputStream.bufferedReader().readText()).count()
     }
+
+    /** How many of [people] have been told something. */
+    private fun notified(): Int = people.count { notices(it) > 0 }
 
     @Test fun drawsAndTellsEveryone() {
         val id = lottery(winners = 5)
@@ -137,6 +139,18 @@ class LargeLotteryFirestorePersistenceTest {
         val after = entries(id)
         step("5 won and the rest didn't", after.count { it.status == EntryStatus.WON } == 5 && after.count { it.status == EntryStatus.LOST } == PEOPLE - 5)
         step("everyone is told", notified() == PEOPLE, "${notified()} of $PEOPLE")
+    }
+
+    @Test fun aDrawCutShort_tellsEveryoneLater_andNobodyTwice() {
+        val id = lottery(winners = 5, status = EntryStatus.LOST, lot = mapOf("status" to "drawn", "drawnAt" to now, "noticesPending" to true))
+        val sent = attempt { owner.store.sendDrawNotices(id, now) }
+        step("the rest are told", sent.isSuccess && notified() == PEOPLE, "${notified()} of $PEOPLE ${sent.exceptionOrNull()?.message.orEmpty()}")
+        val lot = call { owner.store.observeLottery(id).first { it?.noticesPending == false } }!!
+        step("nothing is left to send", !lot.noticesPending)
+        seed(mapOf("campsites/$site/lotteries/${Paths.keyOf(id)}" to mapOf("noticesPending" to true)))
+        val again = attempt { owner.store.sendDrawNotices(id, now) }
+        step("trying again is harmless", again.isSuccess, again.exceptionOrNull()?.message.orEmpty())
+        step("nobody is told twice", notices(people.first()) == 1, "${notices(people.first())}")
     }
 
     @Test fun offersManySpotsGivenBack() {
