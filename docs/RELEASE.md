@@ -20,6 +20,10 @@ In `app/build.gradle.kts`, under `defaultConfig`:
 # app/build/outputs/apk/debug/app-debug.apk
 ```
 
+**Release:** `./gradlew :app:assembleRelease` removes unused code, so the APK is smaller. Shrinking
+can break an app in ways other tests miss, so the UI workflow also opens this build on an emulator,
+and step 5 below should be done with it, not the debug build.
+
 **Signed release:** in Android Studio, choose **Build → Generate Signed App Bundle or APK**, then
 **APK**, and create or pick a keystore. Keep the keystore and its passwords out of the repository:
 every later update must be signed with the same key.
