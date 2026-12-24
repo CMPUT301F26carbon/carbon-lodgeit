@@ -20,6 +20,8 @@ to remove it.
   to show nearby lotteries and to start a new campsite's map pin. Only a pin an owner saves on
   a campsite is stored.
 * **Camera images aren't stored.** The camera is used only to scan campsite QR codes.
+* **Checking for updates sends nothing about you.** When it opens, the app asks GitHub for the
+  latest version. GitHub sees your IP address, as any website does.
 * **No payment details, advertising IDs or analytics.**
 
 ## Permissions the app asks for
