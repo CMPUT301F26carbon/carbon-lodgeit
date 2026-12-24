@@ -1,0 +1,35 @@
+# draws.yml (Rayner)
+#
+# Purpose: the draw server. About every 15 minutes it draws the lotteries that are due and offers
+# spots nobody booked in time. It does nothing until it is turned on (docs/FIREBASE_SETUP.md, step 9).
+
+name: Draw server
+
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: draws
+  cancel-in-progress: false
+
+jobs:
+  draw:
+    if: vars.DRAW_SERVER == 'on' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    environment: draws
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --prefix server
+      - name: Run one pass
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: npm start --prefix server
