@@ -151,7 +151,7 @@ private fun NotificationCard(n: AppNotification, isNew: Boolean, now: Long, onCl
         NotificationType.REJECTED, NotificationType.WARNING -> R.drawable.ic_warning
         NotificationType.MESSAGE -> R.drawable.ic_chat
         NotificationType.OPENED -> R.drawable.ic_bell
-        NotificationType.CANCELLED -> R.drawable.ic_event_check
+        NotificationType.CANCELLED, NotificationType.REMINDER -> R.drawable.ic_event_check
         NotificationType.REMOVED -> R.drawable.ic_delete
         NotificationType.SLOTS -> R.drawable.ic_group
         NotificationType.JOINED -> R.drawable.ic_ticket

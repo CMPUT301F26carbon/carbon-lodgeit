@@ -2,7 +2,7 @@
  * BackgroundSync.kt (Rayner)
  *
  * Free background work with Android's WorkManager (no paid server): about every 15 minutes, even
- * when the app is closed, it shows phone notifications for new results and messages
+ * when the app is closed, it shows phone notifications for new results, reminders and messages
  * (US 01.03.01, US 01.03.02) and runs any lottery draw that is due on the owner's phones
  * (US 02.05.01).
  *
@@ -63,8 +63,8 @@ object BackgroundSync {
 
     /**
      * Runs one pass for the account [authUid]: due draws of the lotteries this person owns, spots
-     * not booked in time offered to the next person, then phone notifications for new results and
-     * unread messages, honouring Profile > Notifications.
+     * not booked in time offered to the next person, then phone notifications for new results,
+     * reminders and unread messages, honouring Profile > Notifications.
      * Returns how many draws it ran.
      */
     suspend fun run(
@@ -92,6 +92,9 @@ object BackgroundSync {
         if (context != null) {
             val prefs = profile.prefs
             LocalNotifier.showNew(context, notifications.observeNotifications(profile.id).first(), now) { prefs.allows(it.type) }
+            if (prefs.allows(NotificationType.REMINDER)) {
+                LocalNotifier.showNew(context, Reminders.due(lotteries.observeEntriesForEntrant(profile.id).first(), now), now)
+            }
             if (prefs.allows(NotificationType.MESSAGE)) {
                 val unread = social.observeChatsFor(profile.id).first().filter { it.unreadFor(profile.id) && it.lastSenderId != profile.id }.map { c ->
                     AppNotification("$CHAT_NOTICE_PREFIX${c.id}-${c.lastAt}", profile.id, NotificationType.MESSAGE,
