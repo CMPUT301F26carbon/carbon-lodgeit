@@ -192,7 +192,8 @@ enum class CancellationPolicy(val label: String, val freeDaysBefore: Int, val su
  * @property description short description shown on the details screen.
  * @property tags short labels such as "Lakeside" or "Pet friendly".
  * @property pricePerNight price in Canadian dollars.
- * @property imageBase64 optional promo photo as a compressed base64 JPEG.
+ * @property imageBase64 optional promo photo as a small base64 JPEG, light enough for lists.
+ * @property fullPhoto the same photo at full size, or null in lists and until it has loaded.
  * @property rating average of every guest rating, out of 5; 0 until someone rates.
  * @property ratingCount number of ratings behind [rating].
  * @property createdAt creation time in epoch milliseconds.
@@ -228,7 +229,11 @@ data class Campsite(
     val maxNights: Int = 7,
     val rules: String = "",
     val cancellation: CancellationPolicy = CancellationPolicy.FLEXIBLE,
+    val fullPhoto: String? = null,
 ) {
+    /** The best photo available: the full one, or the small one until it loads. */
+    val largePhoto: String? get() = if (imageBase64 == null) null else fullPhoto ?: imageBase64
+
     /** True when the owner has dropped a pin on the map. */
     val hasMapLocation: Boolean get() = latitude != null && longitude != null
 }
