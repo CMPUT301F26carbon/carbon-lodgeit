@@ -17,5 +17,9 @@ failed = [c for c in cases if c.find('failure') is not None or c.find('error') i
 executed = [c for c in cases if c.find('skipped') is None]
 minimum = 6 if args.suite == 'android' else 1
 print(f'{args.suite}: {len(executed)} executed, {len(cases)-len(executed)} skipped, {len(failed)} failed')
+for c in failed:
+    why = c.find('failure') if c.find('failure') is not None else c.find('error')
+    reason = (why.get('message') or why.text or '').strip().splitlines()
+    print(f"FAILED {c.get('classname')}.{c.get('name')}: {reason[0][:300] if reason else 'no message'}")
 if len(executed) < minimum or failed:
     sys.exit('Expected tests did not execute successfully; inspect the uploaded reports.')
