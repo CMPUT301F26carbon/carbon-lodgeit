@@ -93,7 +93,9 @@ object BackgroundSync {
             val prefs = profile.prefs
             LocalNotifier.showNew(context, notifications.observeNotifications(profile.id).first(), now) { prefs.allows(it.type) }
             if (prefs.allows(NotificationType.REMINDER)) {
-                LocalNotifier.showNew(context, Reminders.due(lotteries.observeEntriesForEntrant(profile.id).first(), now), now)
+                val entries = lotteries.observeEntriesForEntrant(profile.id).first()
+                val won = entries.filter(Reminders::needsBooking).mapNotNull { lotteries.observeLottery(it.lotteryId).first() }
+                LocalNotifier.showNew(context, Reminders.due(entries, now, won), now)
             }
             if (prefs.allows(NotificationType.MESSAGE)) {
                 val unread = social.observeChatsFor(profile.id).first().filter { it.unreadFor(profile.id) && it.lastSenderId != profile.id }.map { c ->
