@@ -123,7 +123,9 @@ private fun SignInScreen(s: AccountState, vm: AccountViewModel) {
                 }
                 LodgeItTextField(s.password, vm::onPassword, "Password", placeholder = "Your password", isPassword = true, modifier = Modifier.testTag("sign_in_password"))
                 s.message?.let { Text(it, style = LodgeItType.BodySmall, color = LodgeItColors.Danger, modifier = Modifier.testTag("sign_in_error")) }
+                s.note?.let { Text(it, style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary, modifier = Modifier.testTag("sign_in_note")) }
                 PrimaryButton("Sign in", vm::signIn, Modifier.fillMaxWidth().testTag("sign_in_submit"), loading = s.working)
+                TextLinkButton("Forgot password?", vm::forgotPassword, Modifier.align(Alignment.CenterHorizontally).testTag("sign_in_forgot"))
                 // Figma S-START / S-START-PHONE: the white button switches between email and phone number.
                 WhiteButton(
                     if (s.byPhone) "Continue with email" else "Continue with phone number", if (s.byPhone) R.drawable.ic_mail else R.drawable.ic_phone,

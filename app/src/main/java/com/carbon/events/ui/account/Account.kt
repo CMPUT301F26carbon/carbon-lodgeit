@@ -104,6 +104,9 @@ data class AccountState(
     val byPhone: Boolean get() = method == SignInMethod.PHONE
 }
 
+/** What "Forgot password?" says to someone signing in with a phone number. */
+const val NO_PHONE_RESET_MESSAGE = "A phone-number login has no email to send a reset link to. If you're still signed in on another phone, you can keep using LodgeIt there."
+
 /** [SignInTrust.askFor] while signing in, before the profile is known. */
 const val ASK_PENDING = "pending"
 
@@ -232,6 +235,19 @@ class AccountViewModel(private val container: AppContainer, account: AuthAccount
             } else {
                 val trusted = container.profiles.trustedUserIdNow(container.deviceId) == profile.id
                 SignInTrust.askFor = if (trusted || container.profiles.isPhoneBlocked(container.deviceId)) null else profile.id
+            }
+        }
+    }
+
+    /** Sign in's "Forgot password?": emails a link for choosing a new one. Phone-number logins have no email to send it to. */
+    fun forgotPassword() {
+        val s = _state.value
+        when {
+            s.byPhone -> _state.value = s.copy(message = NO_PHONE_RESET_MESSAGE, note = null)
+            !ProfileValidator.isEmail(s.email) -> _state.value = s.copy(message = "Enter your email above first, then tap Forgot password.", note = null)
+            else -> run {
+                container.auth.sendPasswordReset(s.email)
+                _state.value = _state.value.copy(note = "If ${s.email.trim()} has an account, a link to choose a new password is on its way. Check your spam folder too.")
             }
         }
     }

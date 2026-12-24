@@ -204,4 +204,36 @@ class AccountTest {
         vm.signIn()
         assertEquals("Enter your phone number and password.", vm.state.value.message)
     }
+
+    // ---- Forgot password ----
+
+    @Test fun forgotPassword_emailsALink_andSaysSo() = runTest {
+        auth.signUp("maya@example.com", "campfire8"); auth.signOut()
+        val vm = vm()
+        vm.go(AccountStep.SIGN_IN); vm.onEmail(" Maya@example.com "); vm.forgotPassword()
+        assertEquals(listOf("maya@example.com"), auth.passwordResets)
+        assertTrue(vm.state.value.note!!.startsWith("If Maya@example.com has an account"))
+        assertNull(vm.state.value.message)
+    }
+
+    @Test fun forgotPassword_forAnUnknownEmail_saysTheSame() {
+        val vm = vm()
+        vm.go(AccountStep.SIGN_IN); vm.onEmail("nobody@example.com"); vm.forgotPassword()
+        assertTrue(auth.passwordResets.isEmpty())
+        assertTrue("it doesn't give away who has an account", vm.state.value.note!!.startsWith("If nobody@example.com has an account"))
+    }
+
+    @Test fun forgotPassword_needsAnEmailFirst() {
+        val vm = vm()
+        vm.go(AccountStep.SIGN_IN); vm.forgotPassword()
+        assertEquals("Enter your email above first, then tap Forgot password.", vm.state.value.message)
+        assertNull(vm.state.value.note)
+    }
+
+    @Test fun forgotPassword_withAPhoneNumber_explainsWhyNot() {
+        val vm = vm()
+        vm.go(AccountStep.SIGN_IN); vm.onSignInMethod(SignInMethod.PHONE); vm.onPhone("780 555 0142"); vm.forgotPassword()
+        assertEquals(NO_PHONE_RESET_MESSAGE, vm.state.value.message)
+        assertTrue(auth.passwordResets.isEmpty())
+    }
 }

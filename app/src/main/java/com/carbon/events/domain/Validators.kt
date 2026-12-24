@@ -36,6 +36,9 @@ object ProfileValidator {
         if (phone.isNotBlank() && !phonePattern.matches(phone.trim())) put(Field.PHONE, "Enter a valid phone number")
     }
 
+    /** Whether [email] looks like an email address. */
+    fun isEmail(email: String): Boolean = emailPattern.matches(email.trim())
+
     /** Figma S-SIGNUP's rule: 8 or more characters with at least one number. */
     fun isStrongPassword(password: String): Boolean = password.length >= 8 && password.any(Char::isDigit)
 
