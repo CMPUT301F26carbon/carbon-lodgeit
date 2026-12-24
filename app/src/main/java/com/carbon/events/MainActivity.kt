@@ -163,6 +163,7 @@ class MainActivity : ComponentActivity() {
         // Without Firebase nothing is saved; say so on every screen instead of pretending.
         OfflineDemoFrame(enabled = !AppContainer.instance.usingServer) {
             AppScreens()
+            UpdateNotice()
         }
     }
 
