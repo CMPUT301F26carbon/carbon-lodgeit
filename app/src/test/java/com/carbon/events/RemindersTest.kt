@@ -66,4 +66,19 @@ class RemindersTest {
         assertFalse(NotificationPrefs(reservations = false).allows(NotificationType.REMINDER))
         assertFalse(NotificationPrefs(optOut = true).allows(NotificationType.REMINDER))
     }
+
+    @Test fun severalWinsInOneLottery_giveOneReminder() {
+        fun lottery(id: String, group: String) = Lottery(id, id.substringBefore('/'), id, "owner-1", 0L, 1L, winnerCount = 1, groupId = group)
+        fun win(id: String, minutes: Int = 0) = won.copy(lotteryId = id, campsiteId = id.substringBefore('/'), campsiteName = id, wonAt = won.wonAt!! + minutes * 60_000L)
+        val wins = listOf(win("c/dec", 20), win("a/dec"), win("b/dec"))
+        val shared = wins.map { lottery(it.lotteryId, "grp-1") }
+        val r = Reminders.due(wins, won.wonAt!! + 37 * hour, shared).single()
+        assertEquals("the spot that runs out first sets the time", "11 hours left to book your spot", r.title)
+        assertEquals("You won 3 campsites. Choose one and book your nights, or the spots go to other people.", r.body)
+        assertEquals("the same ID before the later wins are due", Reminders.due(wins, won.wonAt + 36 * hour, shared).single().id, r.id)
+
+        val apart = wins.map { lottery(it.lotteryId, "") }
+        assertEquals("separate lotteries each remind", 3, Reminders.due(wins, won.wonAt + 37 * hour, apart).size)
+        assertEquals("so do lotteries that can't be found", 3, Reminders.due(wins, won.wonAt + 37 * hour).size)
+    }
 }
