@@ -1,0 +1,21 @@
+# dependabot.yml (Rayner)
+#
+# Purpose: once a month, opens one pull request with newer versions of the app's libraries and one
+# with newer versions of the GitHub Actions. Security fixes come as they are found.
+
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      libraries:
+        patterns: ["*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
