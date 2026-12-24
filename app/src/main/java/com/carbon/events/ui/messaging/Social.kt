@@ -134,22 +134,28 @@ private fun ChatRow(c: Chat, me: String, onClick: () -> Unit) {
     }
 }
 
-// ---- Reporting a campsite ----
+// ---- Reporting a campsite or a conversation ----
 
 /**
- * Report a campsite to the admins (Figma E-REPORT).
+ * Report a campsite to the admins (Figma E-REPORT), or anything else [subject] names, for one of [reasons].
  *
  * @author Tausif Hasnine Choudhury
  */
 @Composable
-fun ReportDialog(campsiteName: String, onDismiss: () -> Unit, onSubmit: (String) -> Unit) {
-    var reason by remember { mutableStateOf(REPORT_REASONS.first()) }
+fun ReportDialog(
+    subject: String,
+    onDismiss: () -> Unit,
+    reasons: List<String> = REPORT_REASONS,
+    note: String = "An admin will review it. The owner won't see who reported.",
+    onSubmit: (String) -> Unit,
+) {
+    var reason by remember { mutableStateOf(reasons.first()) }
     var details by remember { mutableStateOf("") }
     Dialog(onDismissRequest = onDismiss) {
         DuskCard(Modifier.fillMaxWidth().testTag("report_dialog"), padding = PaddingValues(20.dp), spacing = 10.dp) {
-            Text("Report $campsiteName", style = LodgeItType.Title, color = LodgeItColors.Text)
-            Text("An admin will review it. The owner won't see who reported.", style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary)
-            REPORT_REASONS.forEach { r ->
+            Text("Report $subject", style = LodgeItType.Title, color = LodgeItColors.Text)
+            Text(note, style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary)
+            reasons.forEach { r ->
                 Row(Modifier.fillMaxWidth().clickable { reason = r }, verticalAlignment = Alignment.CenterVertically) {
                     RadioButton(reason == r, { reason = r }, colors = RadioButtonDefaults.colors(selectedColor = LodgeItColors.Primary, unselectedColor = LodgeItColors.TextSecondary))
                     Text(r, style = LodgeItType.Body, color = LodgeItColors.Text)

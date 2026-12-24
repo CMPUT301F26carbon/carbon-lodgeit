@@ -745,6 +745,10 @@ class FirestoreLodgeItStore(private val db: FirebaseFirestore) :
             .commit().await()
     }
 
+    override suspend fun setChatBlocked(chatId: String, userId: String, blocked: Boolean) {
+        chats.document(chatId).update("blockedBy", if (blocked) FieldValue.arrayUnion(userId) else FieldValue.arrayRemove(userId)).await()
+    }
+
     override suspend fun react(chatId: String, messageId: String, userId: String, emoji: String?) {
         chats.document(chatId).collection(Paths.MESSAGES).document(messageId)
             .update(FieldPath.of("reactions", userId), emoji ?: FieldValue.delete()).await()
