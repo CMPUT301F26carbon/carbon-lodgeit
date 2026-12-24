@@ -116,6 +116,12 @@ interface AuthRepository {
      */
     suspend fun changeEmail(newEmail: String): Boolean
 
+    /**
+     * Emails a link for choosing a new password. An address nobody signs in with is not an error,
+     * so this can't be used to find out who has an account. @throws AuthException
+     */
+    suspend fun sendPasswordReset(email: String)
+
     /** Emails a link that verifies the address. */
     suspend fun sendEmailVerification()
 
@@ -230,6 +236,14 @@ class InMemoryAuth(signedInUid: String? = null) : AuthRepository {
 
     override suspend fun sendEmailVerification() {}
 
+    /** Sign-in emails a password reset link was sent to (tests). */
+    val passwordResets = mutableListOf<String>()
+
+    override suspend fun sendPasswordReset(email: String) {
+        val key = email.trim().lowercase()
+        if (key in accounts) passwordResets += key
+    }
+
     /** Marks [email]'s address verified, as if its link was tapped (tests). */
     fun verify(email: String) { accounts[email.lowercase()]?.verified = true }
 
@@ -320,6 +334,16 @@ class FirebaseAuthStore(private val auth: FirebaseAuth) : AuthRepository {
 
     override suspend fun signIn(email: String, password: String): AuthAccount =
         mapped { auth.signInWithEmailAndPassword(email.trim(), password).await().user!!.toAccount() }
+
+    override suspend fun sendPasswordReset(email: String) {
+        mapped {
+            try {
+                auth.sendPasswordResetEmail(email.trim()).await()
+            } catch (e: FirebaseAuthInvalidUserException) {
+                android.util.Log.i("LodgeIt", "Password reset asked for an unknown email")
+            }
+        }
+    }
 
     override suspend fun sendEmailVerification() {
         auth.currentUser?.sendEmailVerification()?.await()
