@@ -148,7 +148,7 @@ fun WaitlistEntry.toMap(): Map<String, Any?> = mapOf(
     "checkIn" to checkInDay?.toIsoDay(), "checkOut" to checkOutDay?.toIsoDay(), "bookedAt" to bookedAt?.toTimestamp(),
     "campsiteId" to campsiteId, "campsiteName" to campsiteName, "lotteryId" to Paths.keyOf(lotteryId), "ownerId" to ownerId,
     "guests" to guests, "agreedToRules" to agreedToRules, "note" to note, "endedAt" to endedAt?.toTimestamp(),
-    "wonAt" to wonAt?.toTimestamp(),
+    "wonAt" to wonAt?.toTimestamp(), "pricePerNight" to pricePerNight, "cancellation" to cancellation?.name?.lowercase(),
 )
 
 /** `entrants` document -> waiting-list entry. */
@@ -177,6 +177,7 @@ fun DocumentSnapshot.toEntry(): WaitlistEntry {
         campsiteId = campsiteId, campsiteName = str("campsiteName"), ownerId = str("ownerId"),
         guests = getLong("guests")?.toInt(), agreedToRules = getBoolean("agreedToRules") ?: false,
         note = str("note"), endedAt = timeOrNull("endedAt"), wonAt = timeOrNull("wonAt"),
+        pricePerNight = getLong("pricePerNight")?.toInt(), cancellation = getString("cancellation")?.let(CancellationPolicy::of),
     )
 }
 

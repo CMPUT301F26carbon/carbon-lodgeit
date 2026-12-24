@@ -335,6 +335,7 @@ class InMemoryLodgeItStore(initial: LodgeItSnapshot = LodgeItSnapshot()) :
                     checkInDay = checkInDay, checkOutDay = checkOutDay, bookedAt = now,
                     campsiteId = lottery.campsiteId, campsiteName = lottery.campsiteName, ownerId = lottery.ownerId,
                     guests = guests, agreedToRules = agreedToRules,
+                    pricePerNight = s.campsites[lottery.campsiteId]?.pricePerNight, cancellation = s.campsites[lottery.campsiteId]?.cancellation,
                 ) else it
             }
             val notices = LotteryDrawer.slotsNotices(lottery, s.campsites[lottery.campsiteId], entries, now)
@@ -356,7 +357,7 @@ class InMemoryLodgeItStore(initial: LodgeItSnapshot = LodgeItSnapshot()) :
             val booked = entries[i]
             entries[i] = booked.copy(status = if (booked.isBooked) EntryStatus.CANCELLED else EntryStatus.DECLINED, endedAt = now)
             val notice = if (!booked.isBooked) emptyList()
-                else listOf(LotteryDrawer.cancelledNotice(lottery, entrantId, booked.checkInDay!!, booked.checkOutDay!!, now, s.campsites[lottery.campsiteId]).copy(id = newId("note")))
+                else listOf(LotteryDrawer.cancelledNotice(lottery, entrantId, booked.checkInDay!!, booked.checkOutDay!!, now, s.campsites[lottery.campsiteId]?.asBooked(booked.toReservation()!!)).copy(id = newId("note")))
             s.copy(entries = entries, lotteries = s.lotteries + (lotteryId to lottery.copy(spotsFree = lottery.spotsFree + 1)), notifications = s.notifications + notice)
         }
     }

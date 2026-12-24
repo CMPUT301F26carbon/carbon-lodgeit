@@ -158,7 +158,7 @@ private fun GuestReservationDialog(r: Reservation, site: Campsite?, today: Long,
             DetailRow(R.drawable.ic_tent, "Campsite", r.campsiteName)
             DetailRow(R.drawable.ic_calendar, "Stay", formatStay(r.checkInDay, r.checkOutDay))
             DetailRow(R.drawable.ic_group, "Guests", "${r.guests}")
-            if (site != null) DetailRow(R.drawable.ic_money, "Pays at check-in", "$${StayPrice(r.nights, site.pricePerNight).total}")
+            if (site != null) DetailRow(R.drawable.ic_money, "Pays at check-in", "$${StayPrice(r.nights, site.asBooked(r).pricePerNight).total}")
             if (r.status == EntryStatus.REJECTED) Text("Rejected: ${r.note.ifBlank { "no reason given" }}", style = LodgeItType.BodySmall, color = LodgeItColors.Danger)
             if (rejecting) {
                 LodgeItTextField(reason, { if (it.length <= 200) reason = it }, "Reason (sent to the guest)", Modifier.testTag("reject_reason"), "e.g. The site is closed for repairs that week", singleLine = false, minLines = 2)
