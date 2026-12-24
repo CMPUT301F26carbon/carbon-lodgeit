@@ -84,7 +84,7 @@ data class UserProfile(
  * switch). The in-app Notifications tab always keeps everything.
  *
  * @property results entrant: lottery wins, losses, spots that open up and waiting lists joined.
- * @property reservations entrant: reservation updates (rejections, cancellations).
+ * @property reservations entrant: reservation updates (rejections, cancellations) and reminders.
  * @property messages entrant "Messages from owners" / owner "Messages from entrants".
  * @property news entrant: news & tips (no such notifications are sent yet).
  * @property openings new lotteries at campsites the person follows (they asked for these).
@@ -112,7 +112,7 @@ data class NotificationPrefs(
         optOut -> false
         else -> when (type) {
             NotificationType.LOTTERY_WON, NotificationType.LOTTERY_LOST, NotificationType.SPOT_OPENED, NotificationType.SLOTS, NotificationType.JOINED -> results
-            NotificationType.REJECTED, NotificationType.CANCELLED, NotificationType.REMOVED -> reservations
+            NotificationType.REJECTED, NotificationType.CANCELLED, NotificationType.REMOVED, NotificationType.REMINDER -> reservations
             NotificationType.MESSAGE -> messages
             NotificationType.OPENED -> openings
             NotificationType.WARNING -> true
@@ -490,13 +490,16 @@ enum class NotificationType {
     SLOTS,
 
     /** The entrant joined a lottery's waiting list (US 01.02.01). */
-    JOINED;
+    JOINED,
+
+    /** A reminder made on the phone itself ([Reminders]); never stored. */
+    REMINDER;
 
     /** The word stored in Firestore ("won", "lost", "spot", ...). */
     val word: String get() = when (this) {
         LOTTERY_WON -> "won"; LOTTERY_LOST -> "lost"; SPOT_OPENED -> "spot"; REJECTED -> "rejected"
         MESSAGE -> "message"; OPENED -> "opened"; WARNING -> "warning"; CANCELLED -> "cancelled"; REMOVED -> "removed"; SLOTS -> "slots"
-        JOINED -> "joined"
+        JOINED -> "joined"; REMINDER -> "reminder"
     }
 
     /** Reading a stored notification type. */
