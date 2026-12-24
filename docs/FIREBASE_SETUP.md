@@ -107,7 +107,28 @@ Admins are granted by hand in the console; nobody can make themselves an admin f
 4. **Firestore → `users` → the document with that `userId`**: set `isAdmin` (boolean) to `true`.
 5. They sign out and back in, then open **Profile → Viewing as → Admin**.
 
-## 9. Where everything is stored
+## 9. Turn on the draw server (optional)
+Without it, a lottery is drawn by its owner's phone. The draw server is a GitHub Actions job
+([`draws.yml`](../.github/workflows/draws.yml)) that does the same about every 15 minutes, so
+results come even if the owner's phone is off. It is **off** until you do this:
+
+1. **Google Cloud console → IAM & Admin → Service Accounts** (same project) → **Create service
+   account**, named `draw-server`, with only the role **Cloud Datastore User**.
+2. Open it → **Keys → Add key → JSON**. The file is a password to the whole database: never commit
+   it, paste it in a chat or email it.
+3. **GitHub → Settings → Environments → New environment**, named `draws`. Under **Deployment
+   branches**, allow only `master`, so no other branch can use the key.
+4. In that environment, add the secret `FIREBASE_SERVICE_ACCOUNT` with the whole file as its value,
+   then delete the file from your computer.
+5. **Settings → Secrets and variables → Actions → Variables**: add `DRAW_SERVER` = `on`.
+6. **Actions → Draw server → Run workflow** to try it. The log says how many draws it ran.
+
+To turn it off, set `DRAW_SERVER` to `off`. If the key ever leaks, delete it on the service
+account's **Keys** page. GitHub can start scheduled jobs late, and stops them after 60 days
+without repository activity. Every run reads each open and drawn lottery, and the entrants of
+those with nights left, so check **Firestore → Usage** once there are many.
+
+## 10. Where everything is stored
 Dates and times are Firestore timestamps; stay dates are ISO day strings (`2026-12-05`).
 Photos are compressed JPEGs stored as base64 text inside the document (no Cloud Storage).
 
@@ -137,7 +158,7 @@ reports/{id}                                campsites reported to admins
 | `campsites` | `ownerId`, `ownerName`, `name`, `nameLower` (for search), `location`, `latitude`, `longitude`, `maxGuests`, `amenities`, `description`, `tags`, `pricePerNight`, `photo`, `rating`, `ratingCount`, `checkInTime`, `checkOutTime`, `minNights`, `maxNights`, `rules`, `cancellation`, `createdAt` |
 | `ratings` | `userName`, `stars`, `comment`, `lotteryId`, `createdAt` |
 | `followers` | `userName`, `followedAt` |
-| `lotteries` | `campsiteId`, `campsiteName`, `ownerId`, `name`, `opensAt`, `closesAt`, `stayFrom`, `stayUntil`, `winnerCount`, `waitlistCap`, `status` (open / drawn / …), `drawnAt`, `closedAt`, `entrantCount`, `spotsFree`, `spots`, `groupId` and `hostId` (shared lotteries), `image` |
+| `lotteries` | `campsiteId`, `campsiteName`, `ownerId`, `name`, `opensAt`, `closesAt`, `stayFrom`, `stayUntil`, `winnerCount`, `waitlistCap`, `status` (open / drawn / …), `drawnAt`, `closedAt`, `entrantCount`, `spotsFree`, `spots`, `groupId` and `hostId` (shared lotteries), `image`, `drawSeed` and `drawListHash` (draw server only) |
 | `entrants` | `userId`, `userName`, `joinedAt`, `status` (waiting / won / lost / …), `checkIn`, `checkOut`, `bookedAt`, `guests`, `agreedToRules`, `note`, `wonAt`, `endedAt`, plus `campsiteId`, `campsiteName`, `lotteryId`, `ownerId` copied in for the cross-campsite lists |
 | `announcements` | `campsiteId`, `campsiteName`, `ownerId`, `text`, `audience`, `recipientCount`, `sentAt` |
 | `chats` | `campsiteId`, `campsiteName`, `ownerId`, `ownerName`, `entrantId`, `entrantName`, `lotteryId`, `lastText`, `lastAt`, `lastSenderId`, `unreadForOwner`, `unreadForEntrant` |
