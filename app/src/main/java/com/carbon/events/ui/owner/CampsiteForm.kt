@@ -92,7 +92,7 @@ fun CampsiteFormScreen(container: AppContainer, profile: UserProfile, campsiteId
         if (uri != null) {
             val data = compressImageToBase64(context, uri)
             photoError = data == null
-            if (data != null) vm.update { it.copy(imageBase64 = data) }
+            if (data != null) vm.setPhoto(full = data, small = shrinkPhoto(data) ?: data)
         }
     }
     androidx.activity.compose.BackHandler { if (!vm.back()) onBack() }
@@ -112,7 +112,7 @@ fun CampsiteFormScreen(container: AppContainer, profile: UserProfile, campsiteId
         if (s.loading) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = LodgeItColors.Coral) }; return@Column }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = PageMargin).padding(top = 8.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // Photo upload (Figma "Photo Upload": 104dp Dusk card with a 10% outline).
-            val preview = remember(s.imageBase64) { decodeBase64Image(s.imageBase64) }
+            val preview = remember(s.imageBase64, s.fullPhoto) { decodeBase64Image(s.fullPhoto ?: s.imageBase64) }
             Box(
                 Modifier.fillMaxWidth().height(104.dp).clip(LodgeItShapes.Large).background(LodgeItColors.Surface)
                     .border(1.dp, Color(0x1AFFFFFF), LodgeItShapes.Large)
@@ -231,7 +231,8 @@ private fun ColumnScope.AvailabilityStep(s: CampsiteFormState, vm: CampsiteFormV
  * @property description description text.
  * @property tags chosen tags.
  * @property price price per night typed.
- * @property imageBase64 photo as compressed base64 JPEG, or null.
+ * @property imageBase64 photo as a small base64 JPEG, or null.
+ * @property fullPhoto the same photo at full size when it was just picked or has loaded, or null.
  * @property rules campsite rules guests accept.
  * @property cancellation refund rules.
  * @property step form step shown (1 details, 2 price and rules).
@@ -254,6 +255,7 @@ data class CampsiteFormState(
     val tags: List<String> = emptyList(),
     val price: String = "",
     val imageBase64: String? = null,
+    val fullPhoto: String? = null,
     val rules: String = "",
     val cancellation: CancellationPolicy = CancellationPolicy.FLEXIBLE,
     val step: Int = 1,
@@ -291,7 +293,7 @@ class CampsiteFormViewModel(private val container: AppContainer, private val cam
             _state.value = if (site == null) CampsiteFormState(message = "This campsite no longer exists.") else CampsiteFormState(
                 name = site.name, location = site.location, latitude = site.latitude, longitude = site.longitude,
                 maxOccupancy = site.maxOccupancy, amenities = site.amenities, description = site.description, tags = site.tags,
-                price = site.pricePerNight.toString(), imageBase64 = site.imageBase64, rules = site.rules, cancellation = site.cancellation,
+                price = site.pricePerNight.toString(), imageBase64 = site.imageBase64, fullPhoto = site.fullPhoto, rules = site.rules, cancellation = site.cancellation,
             )
         }
     }
@@ -303,6 +305,9 @@ class CampsiteFormViewModel(private val container: AppContainer, private val cam
     fun update(vararg fields: Field, change: (CampsiteFormState) -> CampsiteFormState) {
         _state.value = change(_state.value).let { it.copy(errors = it.errors - fields.toSet()) }
     }
+
+    /** Sets the photo in both sizes. */
+    fun setPhoto(full: String, small: String) = update { it.copy(imageBase64 = small, fullPhoto = full) }
 
     /** Adds or removes a tag. */
     fun toggleTag(tag: String) = update { s -> s.copy(tags = if (tag in s.tags) s.tags - tag else s.tags + tag) }
@@ -356,11 +361,12 @@ class CampsiteFormViewModel(private val container: AppContainer, private val cam
             createdAt = container.clock.now(),
         )
         val pin = if (original == null) newCampsitePin(s.latitude, s.longitude, phoneLocation) else null
+        val photo = splitPhoto(s.imageBase64, s.fullPhoto)
         val site = base.copy(
             ownerName = owner.name, name = s.name.trim(), location = s.location.trim(),
             latitude = pin?.first ?: s.latitude, longitude = pin?.second ?: s.longitude,
             maxOccupancy = s.maxOccupancy, amenities = s.amenities.trim(), description = s.description.trim(), tags = s.tags,
-            pricePerNight = s.priceValue, imageBase64 = s.imageBase64, rules = s.rules.trim(), cancellation = s.cancellation,
+            pricePerNight = s.priceValue, imageBase64 = photo.small, fullPhoto = photo.full, rules = s.rules.trim(), cancellation = s.cancellation,
         )
         _state.value = s.copy(saving = true, message = null)
         viewModelScope.launch {

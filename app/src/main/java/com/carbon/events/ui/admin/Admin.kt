@@ -248,7 +248,7 @@ private fun AdminCampsiteScreen(container: AppContainer, campsiteId: String, onB
         if (load == null) return@Column
         if (c == null) { if (!s.removed && !s.removing) EmptyState(R.drawable.ic_info, "Not found", "This campsite has already been removed."); return@Column }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = PageMargin).padding(top = 8.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.fillMaxWidth().height(180.dp).clip(LodgeItShapes.Large)) { CampsiteImage(c.id, c.imageBase64) }
+            Box(Modifier.fillMaxWidth().height(180.dp).clip(LodgeItShapes.Large)) { CampsiteImage(c.id, c.largePhoto) }
             Text(c.name, style = LodgeItType.Headline, color = LodgeItColors.Text, modifier = Modifier.testTag("admin_campsite_name"))
             DuskCard(Modifier.fillMaxWidth(), spacing = 10.dp) {
                 DetailRow(R.drawable.ic_person, "Owner", c.ownerName, LodgeItColors.TextSecondary)

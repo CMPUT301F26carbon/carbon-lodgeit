@@ -74,7 +74,7 @@ fun PublishedScreen(container: AppContainer, campsiteId: String, onCreateLottery
     val context = LocalContext.current
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding()) {
         // Hero 220dp; the check badge overlaps its bottom edge by 34dp.
-        Box(Modifier.fillMaxWidth().height(220.dp)) { CampsiteImage(campsiteId, site?.imageBase64) }
+        Box(Modifier.fillMaxWidth().height(220.dp)) { CampsiteImage(campsiteId, site?.largePhoto) }
         Column(
             Modifier.offset(y = (-34).dp).fillMaxWidth().padding(horizontal = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -165,7 +165,7 @@ fun ManageCampsiteScreen(
     }
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            Box(Modifier.fillMaxWidth().height(210.dp)) { CampsiteImage(site.id, site.imageBase64) }
+            Box(Modifier.fillMaxWidth().height(210.dp)) { CampsiteImage(site.id, site.largePhoto) }
             // The sheet overlaps the hero by 30dp (hero 210, sheet starts at 180 in Figma).
             Column(
                 Modifier

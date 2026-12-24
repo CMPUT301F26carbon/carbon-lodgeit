@@ -498,7 +498,7 @@ private fun LotteryPhotoPicker(imageBase64: String?, onChange: (String?) -> Unit
     var photoError by remember { mutableStateOf(false) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) {
-            val data = compressImageToBase64(context, uri)
+            val data = compressImageToBase64(context, uri, maxSide = 600, quality = 65)
             photoError = data == null
             if (data != null) onChange(data)
         }
