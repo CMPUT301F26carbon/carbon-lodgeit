@@ -205,6 +205,15 @@ class AccountTest {
         assertEquals("Enter your phone number and password.", vm.state.value.message)
     }
 
+    @Test fun demoPerson_signsInWithoutAnAccountOrATrustQuestion() = runTest {
+        val demo = AppContainer.inMemory("phone", FixedClock(TestData.NOW), InMemoryLodgeItStore(DemoData.snapshot(TestData.NOW)), DemoData.auth())
+        val vm = AccountViewModel(demo, null)
+        assertTrue(vm.isDemo)
+        vm.tryDemo(Role.OWNER)
+        assertEquals(DemoData.email(Role.OWNER), demo.auth.observeAccount().first()!!.email)
+        assertNull(SignInTrust.askFor)
+    }
+
     // ---- Forgot password ----
 
     @Test fun forgotPassword_emailsALink_andSaysSo() = runTest {
