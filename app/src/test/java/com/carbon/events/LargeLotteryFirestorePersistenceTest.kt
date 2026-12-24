@@ -89,6 +89,7 @@ class LargeLotteryFirestorePersistenceTest {
         fun value(v: Any) = when (v) {
             is Boolean -> """{"booleanValue":$v}"""
             is Int -> """{"integerValue":"$v"}"""
+            is List<*> -> """{"arrayValue":{"values":[${v.joinToString(",") { """{"stringValue":"$it"}""" }}]}}"""
             is Long -> """{"timestampValue":"${java.time.Instant.ofEpochMilli(v)}"}"""
             else -> """{"stringValue":"$v"}"""
         }
@@ -191,6 +192,17 @@ class LargeLotteryFirestorePersistenceTest {
         val gone = attempt { owner.store.deleteCampsite(site, System.currentTimeMillis()) }
         step("the campsite is removed", gone.isSuccess, gone.exceptionOrNull()?.message.orEmpty())
         step("everyone on the list is told", notified() == PEOPLE, "${notified()} of $PEOPLE")
+    }
+
+    @Test fun theDrawsRecord_isPublic_andOnlyTheServerWritesIt() {
+        val id = lottery(winners = 2)
+        val path = "campsites/$site/lotteries/${Paths.keyOf(id)}/proof/draw"
+        val stranger = Who("Riley").signUp()
+        step("the owner can't write one", attempt { owner.db.document(path).set(mapOf("seed" to "mine")).await() }.isFailure)
+        seed(mapOf(path to mapOf("seed" to "s", "winners" to 2, "tickets" to listOf("a", "b", "c"))))
+        val proof = call { stranger.store.observeDrawProof(id).first { it != null } }
+        step("anyone can read it", proof == DrawProof("s", 2, listOf("a", "b", "c")), "$proof")
+        step("the owner can't delete it", attempt { owner.db.document(path).delete().await() }.isFailure)
     }
 
     private companion object {
