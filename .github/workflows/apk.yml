@@ -2,7 +2,8 @@
 #
 # Purpose: the "Build APK" button. Builds any branch, tag or commit as an APK to download. Every
 # build uses the same key and a higher number than the last, so it installs over the app already on
-# a phone, even when it is an older version. Setup: docs/RELEASE.md, "Build an APK on GitHub".
+# a phone, even when it is an older version. Tick "Tell everyone" to publish it as a GitHub release,
+# which the app offers to every phone. Setup: docs/RELEASE.md, "Build an APK on GitHub".
 
 name: Build APK
 
@@ -13,9 +14,13 @@ on:
         description: 'Branch, tag or commit to build'
         required: true
         default: master
+      publish:
+        description: 'Tell everyone: publish it, so the app offers this version to every phone'
+        type: boolean
+        default: false
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   apk:
@@ -66,3 +71,10 @@ jobs:
           path: ${{ env.APK }}
           archive: false
           retention-days: 30
+      - name: Publish for everyone
+        if: inputs.publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "build-$((1000 + GITHUB_RUN_NUMBER))" "$APK" --repo "$GITHUB_REPOSITORY" --target "$(git rev-parse HEAD)" --latest \
+            --title "LodgeIt build $((1000 + GITHUB_RUN_NUMBER))" --notes "Built from $VERSION. Open the APK on an Android phone to install or update LodgeIt."
