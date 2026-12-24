@@ -132,8 +132,21 @@ class AccountScreensTest {
         compose.onNodeWithTag("sign_in_password").assertExists()
         compose.onNodeWithTag("sign_in_switch").assertExists()
         compose.onNodeWithTag("sign_in_remember").assertDoesNotExist()
-        compose.onNodeWithTag("sign_in_forgot").assertDoesNotExist()
+        compose.onNodeWithTag("sign_in_forgot").assertExists()
         compose.onNodeWithText("Continue with Google").assertDoesNotExist()
+    }
+
+    @Test fun forgotPassword_asksForTheEmail_thenSaysTheLinkIsOnItsWay() {
+        launch()
+        tap("welcome_sign_in")
+        waitFor("sign_in")
+        tap("sign_in_forgot")
+        compose.onNodeWithTag("sign_in_error").assertTextEquals("Enter your email above first, then tap Forgot password.")
+        field("sign_in_email").performTextInput(adamEmail)
+        tap("sign_in_forgot")
+        waitFor("sign_in_note")
+        compose.onNodeWithTag("sign_in_error").assertDoesNotExist()
+        assertEquals(listOf(adamEmail), auth.passwordResets)
     }
 
     @Test fun phoneNumber_switchesTheField() {
