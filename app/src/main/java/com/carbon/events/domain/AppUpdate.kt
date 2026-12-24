@@ -2,9 +2,9 @@
  * AppUpdate.kt (Rayner)
  *
  * Purpose: Finds out whether a newer LodgeIt has been published on GitHub, since the app isn't on
- * an app store that would update it. The person downloads and installs it themselves.
+ * an app store that would update it.
  *
- * Outstanding issues: it looks only when the app opens, not while it is closed.
+ * Outstanding issues: it looks only when the app opens or someone asks, not while it is closed.
  */
 package com.carbon.events
 
@@ -24,6 +24,25 @@ import kotlinx.coroutines.withContext
 data class AppUpdate(val build: Int, val url: String)
 
 /**
+ * What looking for an update found.
+ *
+ * @author Rayner Dcunha
+ */
+sealed interface UpdateResult {
+    /** There is a newer version. */
+    data class Available(val update: AppUpdate) : UpdateResult
+
+    /** This is the newest version. */
+    data object UpToDate : UpdateResult
+
+    /** GitHub couldn't be reached. */
+    data object Unreachable : UpdateResult
+
+    /** This copy came from Android Studio, so its key differs and a published version can't replace it. */
+    data object OtherKey : UpdateResult
+}
+
+/**
  * Looks for updates among the project's GitHub releases ("build-1042"), made by the Build APK workflow.
  *
  * @author Rayner Dcunha
@@ -33,7 +52,7 @@ object UpdateCheck {
     private const val LATEST = "https://api.github.com/repos/$REPO/releases/latest"
     private const val DOWNLOADS = "https://github.com/$REPO/releases/download/"
 
-    /** The first build number of the workflow. Lower ones come from Android Studio and can't be updated by it: their key differs. */
+    /** The first build number of the workflow; Android Studio's are lower. */
     const val FIRST_BUILD = 1000
 
     private const val TIMEOUT_MS = 8_000
@@ -48,9 +67,9 @@ object UpdateCheck {
         return if (build > installed) AppUpdate(build, url) else null
     }
 
-    /** Asks GitHub for an update to build [installed]; null if there is none or GitHub can't be reached. */
-    suspend fun find(installed: Int): AppUpdate? {
-        if (installed < FIRST_BUILD) return null
+    /** Asks GitHub for an update to build [installed]. */
+    suspend fun find(installed: Int): UpdateResult {
+        if (installed < FIRST_BUILD) return UpdateResult.OtherKey
         return withContext(Dispatchers.IO) {
             runCatching {
                 val connection = URL(LATEST).openConnection() as HttpURLConnection
@@ -58,12 +77,16 @@ object UpdateCheck {
                     connection.connectTimeout = TIMEOUT_MS
                     connection.readTimeout = TIMEOUT_MS
                     connection.setRequestProperty("Accept", "application/vnd.github+json")
-                    if (connection.responseCode != HttpURLConnection.HTTP_OK) null
-                    else newer(connection.inputStream.bufferedReader().use { it.readText() }, installed)
+                    when (connection.responseCode) {
+                        HttpURLConnection.HTTP_OK -> newer(connection.inputStream.bufferedReader().use { it.readText() }, installed)
+                            ?.let { UpdateResult.Available(it) } ?: UpdateResult.UpToDate
+                        HttpURLConnection.HTTP_NOT_FOUND -> UpdateResult.UpToDate
+                        else -> UpdateResult.Unreachable
+                    }
                 } finally {
                     connection.disconnect()
                 }
-            }.getOrNull()
+            }.getOrDefault(UpdateResult.Unreachable)
         }
     }
 }
