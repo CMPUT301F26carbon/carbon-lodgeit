@@ -196,12 +196,12 @@ class InMemoryLodgeItStore(initial: LodgeItSnapshot = LodgeItSnapshot()) :
 
     // ---- Campsites ----
 
-    override fun observeCampsites(): Flow<List<Campsite>> = select { s -> s.campsites.values.sortedBy { it.name } }
+    override fun observeCampsites(): Flow<List<Campsite>> = select { s -> s.campsites.values.sortedBy { it.name }.map { it.copy(fullPhoto = null) } }
 
     override fun observeCampsite(id: String): Flow<Campsite?> = select { it.campsites[id] }
 
     override fun observeCampsitesByOwner(ownerId: String): Flow<List<Campsite>> =
-        select { s -> s.campsites.values.filter { it.ownerId == ownerId }.sortedByDescending { it.createdAt } }
+        select { s -> s.campsites.values.filter { it.ownerId == ownerId }.sortedByDescending { it.createdAt }.map { it.copy(fullPhoto = null) } }
 
     override suspend fun createCampsite(campsite: Campsite): String {
         val id = newId("site")
@@ -211,8 +211,9 @@ class InMemoryLodgeItStore(initial: LodgeItSnapshot = LodgeItSnapshot()) :
 
     override suspend fun updateCampsite(campsite: Campsite) {
         state.update { s ->
-            require(campsite.id in s.campsites) { "No campsite ${campsite.id}" }
-            s.copy(campsites = s.campsites + (campsite.id to campsite))
+            val before = requireNotNull(s.campsites[campsite.id]) { "No campsite ${campsite.id}" }
+            val photo = if (campsite.imageBase64 == null) null else campsite.fullPhoto ?: before.fullPhoto
+            s.copy(campsites = s.campsites + (campsite.id to campsite.copy(fullPhoto = photo)))
         }
     }
 

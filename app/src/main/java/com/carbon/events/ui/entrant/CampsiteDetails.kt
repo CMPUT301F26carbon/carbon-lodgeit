@@ -117,7 +117,7 @@ fun CampsiteDetailsScreen(
         }
         else -> Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().verticalScroll(scroll).testTag("details_scroll")) {
-                Box(Modifier.fillMaxWidth().height(270.dp)) { CampsiteImage(site.id, site.imageBase64) }
+                Box(Modifier.fillMaxWidth().height(270.dp)) { CampsiteImage(site.id, site.largePhoto) }
                 // The sheet overlaps the hero by 34dp (hero 270, sheet starts at 236 in Figma).
                 Column(
                     Modifier

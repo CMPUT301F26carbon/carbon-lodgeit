@@ -117,6 +117,7 @@ devices/{androidId}                         phones trusted to stay signed in
 users/{userId}
   └─ notifications/{id}                     the bell's notifications
 campsites/{campsiteId}
+  ├─ media/photo                            the full-size photo
   ├─ ratings/{userId}                       one rating and review per guest
   ├─ followers/{userId}                     told when a new lottery opens
   └─ lotteries/{lotteryKey}
@@ -135,6 +136,7 @@ reports/{id}                                campsites reported to admins
 | `users` | `authUid`, `name`, `email`, `phone`, `age`, `role` (entrant / owner), `isAdmin`, `blocked`, `removed`, `warnings`, `photo`, `prefs` (notification switches), `createdAt`, `signedOutAt` |
 | `notifications` | `type`, `title`, `body`, `campsiteId`, `lotteryId`, `createdAt`, `read`. Types: `won`, `lost`, `spot`, `rejected`, `joined`, `opened`, `message`, `warning`, `cancelled`, `removed`, `slots` |
 | `campsites` | `ownerId`, `ownerName`, `name`, `nameLower` (for search), `location`, `latitude`, `longitude`, `maxGuests`, `amenities`, `description`, `tags`, `pricePerNight`, `photo`, `rating`, `ratingCount`, `checkInTime`, `checkOutTime`, `minNights`, `maxNights`, `rules`, `cancellation`, `createdAt` |
+| `media/photo` | `photo` (full size; the campsite's own `photo` is a small copy for lists) |
 | `ratings` | `userName`, `stars`, `comment`, `lotteryId`, `createdAt` |
 | `followers` | `userName`, `followedAt` |
 | `lotteries` | `campsiteId`, `campsiteName`, `ownerId`, `name`, `opensAt`, `closesAt`, `stayFrom`, `stayUntil`, `winnerCount`, `waitlistCap`, `status` (open / drawn / …), `drawnAt`, `closedAt`, `entrantCount`, `spotsFree`, `spots`, `groupId` and `hostId` (shared lotteries), `image` |

@@ -221,6 +221,14 @@ service cloud.firestore {
         allow delete: if isAdmin() || (isMe(ownerOf(campsiteId)) && !existsAfter(campsiteDoc(campsiteId)));
       }
 
+      // The full-size photo, apart from the campsite so lists only download the small one.
+      match /media/photo {
+        allow read: if true;
+        allow create, update: if data().keys().hasOnly(['photo']) && data().photo is string && data().photo.size() < 900000
+          && (isAdmin() || actsAs(getAfter(campsiteDoc(campsiteId)).data.ownerId));
+        allow delete: if isAdmin() || isMe(ownerOf(campsiteId));
+      }
+
       match /followers/{userId} {
         allow read: if isMe(userId) || isMe(ownerOf(campsiteId)) || isAdmin();
         allow create: if actsAs(userId) && str(data().userName, 80);

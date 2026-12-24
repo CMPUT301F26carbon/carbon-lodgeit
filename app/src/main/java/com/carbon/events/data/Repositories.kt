@@ -109,10 +109,10 @@ interface ProfileRepository {
  * @author Vaibhav Baswala
  */
 interface CampsiteRepository {
-    /** Emits every campsite, and every later change. */
+    /** Emits every campsite, and every later change, with small photos only. */
     fun observeCampsites(): Flow<List<Campsite>>
 
-    /** Emits the campsite with [id], or null if it does not exist (e.g. removed). */
+    /** Emits the campsite with [id], or null if it does not exist (e.g. removed). Its [Campsite.fullPhoto] may follow a moment later. */
     fun observeCampsite(id: String): Flow<Campsite?>
 
     /** Emits the campsites owned by [ownerId]; callers should apply their required display order. */
@@ -124,7 +124,10 @@ interface CampsiteRepository {
      */
     suspend fun createCampsite(campsite: Campsite): String
 
-    /** Replaces an existing campsite's details. */
+    /**
+     * Replaces an existing campsite's details. The full photo is kept when [Campsite.fullPhoto] is null
+     * (as it is in lists) and removed when the campsite has no [Campsite.imageBase64].
+     */
     suspend fun updateCampsite(campsite: Campsite)
 
     /**
@@ -339,6 +342,10 @@ object Paths {
     const val ACCOUNTS = "accounts"
     /** A campsite’s ratings and reviews (subcollection). */
     const val RATINGS = "ratings"
+    /** A campsite’s full-size photo, kept apart so lists stay light (subcollection). */
+    const val MEDIA = "media"
+    /** The one document in [MEDIA]. */
+    const val PHOTO = "photo"
     /** People following a campsite (subcollection). */
     const val FOLLOWERS = "followers"
     /** Notices an owner sent to a lottery’s waiting list (subcollection). */

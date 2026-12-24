@@ -276,7 +276,7 @@ private fun BookDatesContent(
     }
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            Box(Modifier.fillMaxWidth().height(170.dp)) { CampsiteImage(lot.campsiteId, lot.imageBase64 ?: site?.imageBase64) }
+            Box(Modifier.fillMaxWidth().height(170.dp)) { CampsiteImage(lot.campsiteId, lot.imageBase64 ?: site?.largePhoto) }
             Column(
                 Modifier.fillMaxWidth().padding(horizontal = PageMargin).padding(bottom = 120.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),

@@ -21,6 +21,7 @@ import kotlin.random.Random
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -270,14 +271,29 @@ class FirestoreLodgeItStore(private val db: FirebaseFirestore) :
     override fun observeCampsites(): Flow<List<Campsite>> =
         campsites.orderBy("nameLower").listen { docs -> docs.map { it.toCampsite() } }
 
-    override fun observeCampsite(id: String): Flow<Campsite?> = campsites.document(id).listen { it.toCampsite() }
+    override fun observeCampsite(id: String): Flow<Campsite?> =
+        combine(campsites.document(id).listen { it.toCampsite() }, observeFullPhoto(id)) { site, photo -> site?.copy(fullPhoto = photo) }
+
+    /** The full-size photo's document of campsite [id]. */
+    private fun photoOf(id: String) = campsites.document(id).collection(Paths.MEDIA).document(Paths.PHOTO)
+
+    /** Emits null at once, then the full photo when it arrives. A photo that can't be read stays null: the small one is shown. */
+    private fun observeFullPhoto(id: String): Flow<String?> = callbackFlow {
+        trySend(null)
+        val reg = photoOf(id).addSnapshotListener { snap, err ->
+            if (err != null) logListenError(err) else snap?.getString("photo")?.let { trySend(it) } ?: trySend(null)
+        }
+        awaitClose { reg.remove() }
+    }.distinctUntilChanged()
 
     override fun observeCampsitesByOwner(ownerId: String): Flow<List<Campsite>> =
         campsites.whereEqualTo("ownerId", ownerId).listen { docs -> docs.map { it.toCampsite() }.sortedByDescending { it.createdAt } }
 
     override suspend fun createCampsite(campsite: Campsite): String {
         val id = Ids.readable(campsite.name)
-        campsites.document(id).set(campsite.copy(id = id).toMap()).await()
+        val batch = db.batch().set(campsites.document(id), campsite.copy(id = id).toMap())
+        if (campsite.imageBase64 != null && campsite.fullPhoto != null) batch.set(photoOf(id), mapOf("photo" to campsite.fullPhoto))
+        batch.commit().await()
         return id
     }
 
@@ -285,7 +301,10 @@ class FirestoreLodgeItStore(private val db: FirebaseFirestore) :
         // Ratings belong to the guests (RatingPolicy) and the creation time never changes, so an
         // edit leaves them as they are in the database.
         val fields = campsite.toMap() - setOf("rating", "ratingCount", "createdAt")
-        campsites.document(campsite.id).set(fields, com.google.firebase.firestore.SetOptions.merge()).await()
+        val batch = db.batch().set(campsites.document(campsite.id), fields, com.google.firebase.firestore.SetOptions.merge())
+        if (campsite.imageBase64 == null) batch.delete(photoOf(campsite.id))
+        else if (campsite.fullPhoto != null) batch.set(photoOf(campsite.id), mapOf("photo" to campsite.fullPhoto))
+        batch.commit().await()
     }
 
     override suspend fun deleteCampsite(id: String, now: Long) {
@@ -307,6 +326,7 @@ class FirestoreLodgeItStore(private val db: FirebaseFirestore) :
         val last = db.batch()
         site.collection(Paths.RATINGS).get().await().documents.forEach { last.delete(it.reference) }
         site.collection(Paths.FOLLOWERS).get().await().documents.forEach { last.delete(it.reference) }
+        last.delete(photoOf(id))
         last.delete(site)
         last.commit().await()
     }

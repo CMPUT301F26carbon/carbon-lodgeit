@@ -421,6 +421,49 @@ fun compressImageToBase64(
     Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
 }.getOrNull()
 
+/** Longest [Campsite.imageBase64] that counts as small, in characters (about 60 KB). */
+const val MAX_SMALL_PHOTO = 80_000
+
+/**
+ * A campsite photo in its two sizes.
+ *
+ * @property small what lists show, or null without a photo.
+ * @property full what the campsite's own page shows, or null when only [small] is known.
+ *
+ * @author Rayner Dcunha
+ */
+data class PhotoPair(val small: String?, val full: String?)
+
+/**
+ * The two sizes to save. A photo from before they were split is too big for lists, so it becomes the
+ * full one and [shrink] makes the small one; if that fails, it is saved as it was.
+ *
+ * @author Rayner Dcunha
+ */
+fun splitPhoto(small: String?, full: String?, shrink: (String) -> String? = ::shrinkPhoto): PhotoPair {
+    if (small == null) return PhotoPair(null, null)
+    if (full != null || small.length <= MAX_SMALL_PHOTO) return PhotoPair(small, full)
+    val shrunk = shrink(small) ?: return PhotoPair(small, null)
+    return PhotoPair(shrunk, small)
+}
+
+/**
+ * A copy of [base64] for lists, at most [maxSide] pixels on its longest side (roughly 15–30 KB).
+ *
+ * @return the encoded copy, or null if the photo could not be read.
+ *
+ * @author Rayner Dcunha
+ */
+fun shrinkPhoto(base64: String, maxSide: Int = 400, quality: Int = 65): String? = runCatching {
+    val bytes = Base64.decode(base64, Base64.DEFAULT)
+    val photo = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)!!
+    val scale = minOf(1f, maxSide.toFloat() / maxOf(photo.width, photo.height))
+    val small = Bitmap.createScaledBitmap(photo, (photo.width * scale).toInt().coerceAtLeast(1), (photo.height * scale).toInt().coerceAtLeast(1), true)
+    val out = ByteArrayOutputStream()
+    small.compress(Bitmap.CompressFormat.JPEG, quality, out)
+    Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+}.getOrNull()
+
 /** Android 9 and newer: ImageDecoder reads the photo straight at the smaller size, the right way up. */
 @RequiresApi(Build.VERSION_CODES.P)
 private fun decodeWithImageDecoder(context: Context, uri: Uri, maxSide: Int): Bitmap =

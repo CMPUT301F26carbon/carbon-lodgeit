@@ -112,6 +112,30 @@ class ControllerTest {
         assertEquals("Two Jack North", store.observeCampsite("two-jack").first()!!.name)
     }
 
+    @Test fun campsitePhoto_isSmallInLists_andFullOnTheCampsitesPage() = runTest(dispatcher) {
+        store = InMemoryLodgeItStore(LodgeItSnapshot(campsites = mapOf("two-jack" to TestData.campsite())))
+        val vm = track(CampsiteFormViewModel(container("owner-1"), "two-jack"))
+        observe(vm.state)
+        vm.setPhoto(full = "full", small = "small")
+        vm.save(UserProfile("owner-1", "Parks Lodge", "owner@example.com")) {}
+        val listed = store.observeCampsites().first().single()
+        assertEquals("small", listed.imageBase64); assertNull(listed.fullPhoto)
+        assertEquals("full", store.observeCampsite("two-jack").first()!!.largePhoto)
+
+        store.updateCampsite(listed.copy(name = "Two Jack North"))
+        assertEquals("an edit from a list keeps the full photo", "full", store.observeCampsite("two-jack").first()!!.fullPhoto)
+        store.updateCampsite(listed.copy(imageBase64 = null))
+        assertNull("removing the photo removes both", store.observeCampsite("two-jack").first()!!.largePhoto)
+    }
+
+    @Test fun oldBigPhoto_isSplitWhenTheOwnerSaves() {
+        val big = "x".repeat(MAX_SMALL_PHOTO + 1)
+        assertEquals(PhotoPair(small = "tiny", full = big), splitPhoto(big, null) { "tiny" })
+        assertEquals("kept as it is when it can't be read", PhotoPair(small = big, full = null), splitPhoto(big, null) { null })
+        assertEquals("already small", PhotoPair(small = "small", full = null), splitPhoto("small", null) { "tiny" })
+        assertEquals(PhotoPair(small = "small", full = "full"), splitPhoto("small", "full") { "tiny" })
+    }
+
     @Test fun profileEdit_savesNameAndPhoneWhileKeepingLoginEmail() = runTest(dispatcher) {
         val profile = UserProfile("phone", "Maya Chen", "maya@example.com")
         store.saveProfile(profile); store.linkDevice("phone", "phone")
