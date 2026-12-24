@@ -128,6 +128,31 @@ object StayPeriods {
 }
 
 /**
+ * How many winners a lottery has room for.
+ *
+ * @author Rayner Dcunha
+ */
+object StayRoom {
+    /** The most stays that fit in [nights] nights with [spots] places a night, if every stay is the shortest allowed. */
+    fun stays(nights: Long, spots: Int, minNights: Int): Int = ((nights / minNights.coerceAtLeast(1)) * spots).toInt()
+
+    /**
+     * What to tell an owner who picks more [winners] than fit between days [start] and [end], or
+     * null if they fit. The winners are drawn for each of [sites], so the one with the least room
+     * counts; [spotsFor] gives the places a night used at each. A warning only: winners may not all book.
+     */
+    fun warning(sites: List<Campsite>, start: Long?, end: Long?, winners: Int, spotsFor: (String) -> Int): String? {
+        if (start == null || end == null || end <= start) return null
+        val (site, room) = sites.map { it to stays(end - start, spotsFor(it.id), it.minNights) }.minByOrNull { it.second } ?: return null
+        return when {
+            room == 0 -> "${site.name} takes stays of at least ${site.minNights} nights, so nobody can book in this period."
+            winners > room -> "${site.name} has room for at most $room ${if (room == 1) "stay" else "stays"} in this period, so ${winners - room} of $winners winners could have nothing to book."
+            else -> null
+        }
+    }
+}
+
+/**
  * Why an owner's lottery change was refused (US 02.04.06).
  *
  * @author Vaibhav Baswala

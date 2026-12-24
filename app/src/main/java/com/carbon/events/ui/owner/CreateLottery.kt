@@ -162,6 +162,9 @@ fun CreateLotteryScreen(container: AppContainer, presetCampsiteId: String?, onBa
             // Figma O-LOTTERY-NEW / O-LOTTERY-EDIT: both numbers can be tapped up and down or typed.
             Stepper(s.winners, vm::setWinners, 1, 99, "Number of winners", supporting = "Drawn from the waitlist", typeTag = "lottery_winners_input")
             s.errors[Field.WINNERS]?.let { Text(it, style = LodgeItType.Caption, color = LodgeItColors.Danger) }
+            StayRoom.warning(s.campsites.filter { it.id in s.chosenIds }, s.bookingStartDay, s.bookingEndDay, s.winners, s::spotsFor)?.let {
+                Text(it, style = LodgeItType.Caption, color = LodgeItColors.Amber, modifier = Modifier.testTag("lottery_room_warning"))
+            }
             // Figma O-LOTTERY-NEW "per campsite": how many of each campsite's places a night this
             // lottery uses. Lotteries sharing nights at a campsite can't use more than it has.
             val picked = s.campsites.filter { it.id in s.chosenIds }
