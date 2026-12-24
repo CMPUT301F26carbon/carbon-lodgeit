@@ -58,6 +58,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -150,6 +151,14 @@ class LotteryPageViewModel(private val container: AppContainer, private val lott
         LotteryPageState(false, lot, s, entry, lotteryAction(lot, entry, now), now, working, message)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LotteryPageState())
 
+    /** Whether this person's result matches the draw's published record, or null with nothing to check. */
+    val drawCheck: StateFlow<DrawCheckResult?> = lottery.map { it?.status == LotteryStatus.DRAWN }.distinctUntilChanged()
+        .flatMapLatest { drawn -> if (drawn) container.lotteries.observeDrawProof(lotteryId) else flowOf(null) }
+        .combine(state) { proof, s ->
+            val entry = s.myEntry ?: return@combine null
+            DrawCheck.check(proof, s.lottery?.winnerCount ?: 0, entry.entrantId, entry.status)
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     private val _banner = MutableStateFlow<String?>(null)
 
     /** The line for the banner at the top once a join or leave has gone through, or null. */
@@ -201,6 +210,7 @@ fun LotteryPageScreen(
     val vm = containerViewModel(container, key = "lottery-$lotteryId") { LotteryPageViewModel(it, lotteryId) }
     val s by vm.state.collectAsStateWithLifecycle()
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
+    val drawCheck by vm.drawCheck.collectAsStateWithLifecycle()
     val banner by vm.banner.collectAsStateWithLifecycle()
     LaunchedEffect(banner) { if (banner != null) { delay(4_000); vm.clearBanner() } }
     val lot = s.lottery
@@ -219,6 +229,7 @@ fun LotteryPageScreen(
                         CampsiteImage(lot.campsiteId, lot.imageBase64 ?: hero?.imageBase64, Modifier.fillMaxSize())
                     }
                     LotteryOverview(lot, s.sites, s.action, s.now)
+                    drawCheck?.let { DrawCheckCard(it, s.myEntry?.status ?: EntryStatus.LOST) }
                     LotteryCampsites(s.sites, onCampsite)
                 }
             }
@@ -275,6 +286,25 @@ private fun LotteryOverview(lot: Lottery, sites: List<LotterySite>, action: Lott
         val most = sites.maxOfOrNull { it.lottery.spots } ?: lot.spots
         DetailRow(R.drawable.ic_tent, "Spots a night", if (sites.size > 1) "Up to $most per campsite" else spots(lot.spots))
         DetailRow(R.drawable.ic_group, "On waitlist", lot.waitlistCap?.let { "${lot.entrantCount} / $it" } ?: "${lot.entrantCount}")
+    }
+}
+
+/**
+ * Says whether this person's result follows from the draw's published record.
+ *
+ * @author Rayner Dcunha
+ */
+@Composable
+private fun DrawCheckCard(check: DrawCheckResult, status: EntryStatus) {
+    DuskCard(Modifier.fillMaxWidth().testTag("draw_check"), padding = PaddingValues(horizontal = 14.dp, vertical = 12.dp), spacing = 8.dp) {
+        when (check) {
+            is DrawCheckResult.Matches -> {
+                StatusTag("Draw checked", TagTone.GREEN)
+                Text(check.text(status), style = LodgeItType.BodySmall, color = LodgeItColors.Text)
+                Text("Worked out on your phone from the draw's published record.", style = LodgeItType.Caption, color = LodgeItColors.TextSecondary)
+            }
+            DrawCheckResult.Differs -> Text("Your result doesn't match the draw's published record. Ask the host about it.", style = LodgeItType.BodySmall, color = LodgeItColors.Danger)
+        }
     }
 }
 

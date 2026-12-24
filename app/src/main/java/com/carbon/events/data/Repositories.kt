@@ -161,6 +161,9 @@ interface LotteryRepository {
      */
     suspend fun createLottery(lottery: Lottery): String
 
+    /** Emits the published record of a lottery's draw, or null if it has none (not drawn yet, or drawn by a phone). */
+    fun observeDrawProof(lotteryId: String): Flow<DrawProof?>
+
     /** Emits the waiting list of one lottery, in join order. */
     fun observeEntries(lotteryId: String): Flow<List<WaitlistEntry>>
 
@@ -361,6 +364,10 @@ object Paths {
     const val LOTTERIES = "lotteries"
     /** A lottery’s waiting list (subcollection). */
     const val ENTRANTS = "entrants"
+    /** The record of a lottery’s draw (subcollection), written only by the draw server. */
+    const val PROOF = "proof"
+    /** The one document in [PROOF]. */
+    const val DRAW = "draw"
     /** Invitations to share a lottery with other owners’ campsites. */
     const val LOTTERY_INVITES = "lotteryInvites"
 
