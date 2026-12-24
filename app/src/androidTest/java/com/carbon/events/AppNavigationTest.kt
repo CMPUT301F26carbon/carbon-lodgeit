@@ -109,8 +109,9 @@ class AppNavigationTest {
         field("profile_name").performTextInput("Adam K.")
         field("profile_phone").performScrollTo().performTextInput("+1 780 555 0142")
         compose.onNodeWithTag("profile_save").performClick()
+        compose.waitUntil(10_000) { store.snapshot.profiles.getValue(device).phone == "+1 780 555 0142" }
+        compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("profile_save")).fetchSemanticsNodes().isEmpty() }
         compose.onNodeWithText("Adam K.").assertIsDisplayed()
-        assertEquals("+1 780 555 0142", store.snapshot.profiles.getValue(device).phone)
     }
 
     @Test fun owner_createsListingThroughTheForm() {
