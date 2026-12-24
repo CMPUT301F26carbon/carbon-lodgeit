@@ -121,4 +121,22 @@ class ChatPhotoFirestorePersistenceTest {
         val fine = attempt { messages.add(message("photo" to photo)).await() }
         step("a photo of a normal size is allowed", fine.isSuccess, fine.exceptionOrNull()?.message ?: "")
     }
+
+    @Test fun aBlockedConversation_takesNoMessages_untilTheSamePersonUnblocksIt() {
+        assumeTrue(System.getenv("FIRESTORE_EMULATOR") != null && System.getenv("AUTH_EMULATOR") != null)
+        val (owner, wren, chat) = selectedGuest()
+        fun say(who: Who) = attempt { who.store.sendMessage(chat, who.id, who.name, "Hello", System.currentTimeMillis()) }
+        step("the owner writes first", say(owner).isSuccess)
+        step("the guest blocks the conversation", attempt { wren.store.setChatBlocked(chat.id, wren.id, true) }.isSuccess)
+        step("the owner's message is refused", denied(say(owner)))
+        step("the guest's own message is refused too", denied(say(wren)))
+        step("the owner can't undo the guest's block", denied(attempt { owner.store.setChatBlocked(chat.id, wren.id, false) }))
+        step("the owner can't block in the guest's name", denied(attempt { owner.db.collection("chats").document(chat.id).update("blockedBy", listOf(wren.id, "someone")).await() }))
+        val lot = call { owner.store.observeLottery(Paths.lotteryId(chat.campsiteId, chat.lotteryKey)).first { it != null } }!!
+        val notice = attempt { owner.store.sendAnnouncement(lot, Audience.ALL, "Gates open at 2 pm.", System.currentTimeMillis()) }
+        step("a notice to the whole waiting list still goes out", notice.isSuccess, notice.exceptionOrNull()?.message ?: "")
+        step("the guest can mark it read", attempt { wren.store.markChatRead(chat.id, wren.id) }.isSuccess)
+        step("the guest unblocks", attempt { wren.store.setChatBlocked(chat.id, wren.id, false) }.isSuccess)
+        step("the owner can write again", say(owner).isSuccess)
+    }
 }

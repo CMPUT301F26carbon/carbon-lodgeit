@@ -239,4 +239,29 @@ class SocialDataTest {
         store.react(chat.id, store.observeMessages(chat.id).first().single().id, "won", "😂")
         assertEquals(before, store.observeChat(chat.id).first())
     }
+
+    // ---- Blocking and reporting a conversation ----
+
+    @Test fun blocking_isPerPerson_andOnlyThatPersonUndoesIt() = runTest {
+        val chat = Chat(Chat.idFor("two-jack", "won"), "two-jack", "Two Jack Lakeside", "owner-1", "Priya", "won", "Wren Won", lotteryKey = lot.id)
+        store.sendMessage(chat, "owner-1", "Priya", "Welcome!", now)
+        store.setChatBlocked(chat.id, "won", true)
+        val blocked = store.observeChat(chat.id).first()!!
+        assertEquals(ChatBlock.BY_ME, blocked.blockFor("won"))
+        assertEquals(ChatBlock.BY_OTHER, blocked.blockFor("owner-1"))
+        store.setChatBlocked(chat.id, "owner-1", true)
+        store.setChatBlocked(chat.id, "won", false)
+        assertEquals("the owner's own block stays", ChatBlock.BY_OTHER, store.observeChat(chat.id).first()!!.blockFor("won"))
+        store.setChatBlocked(chat.id, "owner-1", false)
+        assertEquals(ChatBlock.NONE, store.observeChat(chat.id).first()!!.blockFor("won"))
+    }
+
+    @Test fun reportingAConversation_reachesTheCampsitesReports() {
+        val chat = Chat("two-jack--won", "two-jack", "Two Jack Lakeside", "owner-1", "Priya", "won", "Wren Won")
+        val r = chatReport(chat, UserProfile("won", "Wren Won", "w@example.com"), "Spam or scam", now)
+        assertEquals("two-jack", r.campsiteId)
+        assertEquals("Chat between Priya and Wren Won. Spam or scam", r.reason)
+        assertEquals("won", r.reporterId)
+        assertEquals("fits the rules", 400, chatReport(chat, UserProfile("won", "Wren Won", "w@example.com"), "x".repeat(500), now).reason.length)
+    }
 }

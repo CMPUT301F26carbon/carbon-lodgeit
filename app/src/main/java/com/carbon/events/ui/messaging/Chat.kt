@@ -44,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
@@ -157,6 +158,23 @@ class ChatViewModel(private val container: AppContainer, private val start: Chat
         }
     }
 
+    /** Blocks the conversation for this person, or takes their block off. */
+    fun setBlocked(blocked: Boolean) {
+        viewModelScope.launch {
+            runCatching { container.social.setChatBlocked(start.id, container.userId, blocked) }
+                .onFailure { e -> draft.value = draft.value.copy(message = e.userMessage()) }
+        }
+    }
+
+    /** Reports the conversation to the admins, then calls [onSent]. */
+    fun report(profile: UserProfile, reason: String, onSent: () -> Unit) {
+        viewModelScope.launch {
+            runCatching { container.social.report(chatReport(state.value.chat ?: start, profile, reason, container.clock.now())) }
+                .onSuccess { onSent() }
+                .onFailure { e -> draft.value = draft.value.copy(message = e.userMessage()) }
+        }
+    }
+
     /** Sends the draft: text, a photo, or a photo with the text as its caption. */
     fun send(senderName: String) {
         val text = draft.value.draft.trim()
@@ -188,6 +206,10 @@ fun ChatScreen(container: AppContainer, profile: UserProfile, start: Chat, onBac
     val me = container.userId
     val list = rememberLazyListState()
     var viewing by rememberSaveable { mutableStateOf<String?>(null) }
+    var safety by rememberSaveable { mutableStateOf(false) }
+    var reporting by rememberSaveable { mutableStateOf(false) }
+    var reported by rememberSaveable { mutableStateOf(false) }
+    val block = chat.blockFor(me)
     // The message whose reaction row is open (long-pressed), if any.
     var reactingTo by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(s.messages.size, chat.lastAt) {
@@ -207,6 +229,7 @@ fun ChatScreen(container: AppContainer, profile: UserProfile, start: Chat, onBac
                 Text(other, style = LodgeItType.BodyStrong, color = LodgeItColors.Text, maxLines = 1)
                 Text(chat.campsiteName, style = LodgeItType.Caption, color = LodgeItColors.TextSecondary, maxLines = 1)
             }
+            if (s.messages.isNotEmpty()) GlassIconButton(R.drawable.ic_shield, "Report or block", { safety = true }, Modifier.testTag("chat_safety"))
         }
         LazyColumn(
             Modifier.weight(1f), state = list,
@@ -240,7 +263,9 @@ fun ChatScreen(container: AppContainer, profile: UserProfile, start: Chat, onBac
             }
         }
         s.message?.let { Text(it, style = LodgeItType.BodySmall, color = LodgeItColors.Danger, modifier = Modifier.padding(horizontal = PageMargin)) }
-        if (s.canSend == false) Row(
+        if (reported) Text("Thanks. An admin will review this conversation.", style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary, modifier = Modifier.padding(horizontal = PageMargin).testTag("chat_reported"))
+        if (block != ChatBlock.NONE) BlockedBar(block, chat.otherName(me)) { vm.setBlocked(false) }
+        else if (s.canSend == false) Row(
             Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = PageMargin, vertical = 10.dp)
                 .clip(LodgeItShapes.Medium).background(LodgeItColors.Surface).padding(12.dp).testTag("chat_read_only"),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -262,6 +287,56 @@ fun ChatScreen(container: AppContainer, profile: UserProfile, start: Chat, onBac
         }
     }
     viewing?.let { PhotoViewer(it) { viewing = null } }
+    if (safety) ChatSafetyDialog(
+        chat.otherName(me), blocked = block == ChatBlock.BY_ME,
+        onReport = { safety = false; reporting = true }, onBlock = { safety = false; vm.setBlocked(block != ChatBlock.BY_ME) }, onDismiss = { safety = false },
+    )
+    if (reporting) ReportDialog(
+        "this conversation", onDismiss = { reporting = false }, reasons = CHAT_REPORT_REASONS,
+        note = "An admin will read this conversation. ${chat.otherName(me)} won't see that you reported it.",
+    ) { reason -> reporting = false; vm.report(profile, reason) { reported = true } }
+}
+
+/**
+ * Report or block, opened from the shield at the top of a chat.
+ *
+ * @author Rayner Dcunha
+ */
+@Composable
+private fun ChatSafetyDialog(other: String, blocked: Boolean, onReport: () -> Unit, onBlock: () -> Unit, onDismiss: () -> Unit) {
+    Dialog(onDismissRequest = onDismiss) {
+        DuskCard(Modifier.fillMaxWidth().testTag("chat_safety_dialog"), padding = PaddingValues(20.dp), spacing = 10.dp) {
+            Text("Report or block", style = LodgeItType.Title, color = LodgeItColors.Text)
+            Text(
+                "Blocking stops messages both ways until you unblock. Your booking stays, and notices sent to the whole waiting list still arrive.",
+                style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary,
+            )
+            SecondaryButton("Report to an admin", onReport, Modifier.fillMaxWidth().testTag("chat_report"))
+            if (blocked) SecondaryButton("Unblock $other", onBlock, Modifier.fillMaxWidth().testTag("chat_block"))
+            else DangerButton("Block $other", onBlock, Modifier.fillMaxWidth().testTag("chat_block"))
+            TextLinkButton("Cancel", onDismiss, Modifier.align(Alignment.CenterHorizontally))
+        }
+    }
+}
+
+/**
+ * Shown instead of the message box in a blocked conversation, with Unblock for the person who blocked it.
+ *
+ * @author Rayner Dcunha
+ */
+@Composable
+private fun BlockedBar(block: ChatBlock, other: String, onUnblock: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = PageMargin, vertical = 10.dp)
+            .clip(LodgeItShapes.Medium).background(LodgeItColors.Surface).padding(horizontal = 12.dp).heightIn(min = 48.dp).testTag("chat_blocked"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            if (block == ChatBlock.BY_ME) "You blocked $other." else "You can't send messages in this conversation.",
+            style = LodgeItType.BodySmall, color = LodgeItColors.Text, modifier = Modifier.weight(1f),
+        )
+        if (block == ChatBlock.BY_ME) TextLinkButton("Unblock", onUnblock, Modifier.testTag("chat_unblock"))
+    }
 }
 
 /** Figma's pill "Write a message…" box (grows to a few lines). [hint] shows while it's empty. */

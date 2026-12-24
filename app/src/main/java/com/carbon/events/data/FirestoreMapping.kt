@@ -231,7 +231,7 @@ fun DocumentSnapshot.toRating(): Rating {
 }
 
 /**
- * Chat -> `chats` document.
+ * Chat -> `chats` document. Blocks are left out: only [SocialRepository.setChatBlocked] changes them.
  *
  * @author Vaibhav Baswala
  */
@@ -250,7 +250,7 @@ fun Chat.toMap(): Map<String, Any?> = mapOf(
 fun DocumentSnapshot.toChat(): Chat = Chat(
     id, str("campsiteId"), str("campsiteName"), str("ownerId"), str("ownerName"), str("entrantId"), str("entrantName"),
     str("lastText"), time("lastAt"), str("lastSenderId"), unreadOf("unreadForOwner"), unreadOf("unreadForEntrant"),
-    str("lotteryId"),
+    str("lotteryId"), (get("blockedBy") as? List<*>).orEmpty().filterIsInstance<String>().toSet(),
 )
 
 /** An unread counter; older chats stored true/false, which reads as 1/0. */

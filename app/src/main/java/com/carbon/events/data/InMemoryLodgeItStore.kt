@@ -568,6 +568,13 @@ class InMemoryLodgeItStore(initial: LodgeItSnapshot = LodgeItSnapshot()) :
         }
     }
 
+    override suspend fun setChatBlocked(chatId: String, userId: String, blocked: Boolean) {
+        state.update { s ->
+            val chat = s.chats[chatId] ?: return@update s
+            s.copy(chats = s.chats + (chatId to chat.copy(blockedBy = if (blocked) chat.blockedBy + userId else chat.blockedBy - userId)))
+        }
+    }
+
     override suspend fun react(chatId: String, messageId: String, userId: String, emoji: String?) {
         state.update { s ->
             s.copy(messages = s.messages.map { m ->

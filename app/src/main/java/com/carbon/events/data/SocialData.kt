@@ -86,6 +86,7 @@ object RatingPolicy {
  * @property lastText preview of the latest message.
  * @property lastAt when the latest message was sent (epoch ms).
  * @property lastSenderId who sent the latest message.
+ * @property blockedBy profile IDs of the people who blocked this conversation; nobody can write in it until they undo it.
  *
  * @author Tausif Hasnine Choudhury
  */
@@ -104,7 +105,15 @@ data class Chat(
     val unreadForEntrant: Int = 0,
     /** The lottery (its key) the entrant was selected in; a chat can only start after selection. */
     val lotteryKey: String = "",
+    val blockedBy: Set<String> = emptySet(),
 ) {
+    /** Who blocked this conversation, as seen by [userId]. Their own block comes first: it's the one they can undo. */
+    fun blockFor(userId: String): ChatBlock = when {
+        userId in blockedBy -> ChatBlock.BY_ME
+        blockedBy.isNotEmpty() -> ChatBlock.BY_OTHER
+        else -> ChatBlock.NONE
+    }
+
     /** Unread messages in this conversation for [userId]. */
     fun unreadCount(userId: String): Int = if (userId == ownerId) unreadForOwner else if (userId == entrantId) unreadForEntrant else 0
 
@@ -119,6 +128,22 @@ data class Chat(
         /** The chat ID for a guest at a campsite. */
         fun idFor(campsiteId: String, entrantId: String) = "$campsiteId--$entrantId"
     }
+}
+
+/**
+ * Whether a conversation is blocked, and by whom.
+ *
+ * @author Rayner Dcunha
+ */
+enum class ChatBlock {
+    /** Anyone who may write here can. */
+    NONE,
+
+    /** This person blocked it, and can unblock it. */
+    BY_ME,
+
+    /** The other person blocked it. */
+    BY_OTHER,
 }
 
 /**
@@ -372,6 +397,22 @@ data class Report(
     val createdAt: Long,
 )
 
+/** Reasons offered when reporting a conversation. */
+val CHAT_REPORT_REASONS = listOf("Harassment or abuse", "Spam or scam", "Asked to pay outside LodgeIt", "Inappropriate photo", "Other")
+
+/** Longest reason the security rules accept. */
+private const val MAX_REPORT_REASON = 400
+
+/**
+ * [reporter]'s report of [chat] for [reason]. It is filed under the conversation's campsite, where admins see reports.
+ *
+ * @author Rayner Dcunha
+ */
+fun chatReport(chat: Chat, reporter: UserProfile, reason: String, now: Long): Report = Report(
+    "", chat.campsiteId, chat.campsiteName, reporter.id, reporter.name,
+    "Chat between ${chat.ownerName} and ${chat.entrantName}. $reason".take(MAX_REPORT_REASON), now,
+)
+
 /** Reasons offered when reporting a campsite. */
 val REPORT_REASONS = listOf("Misleading listing", "Inappropriate photo", "Unsafe or closed", "Owner behaviour", "Spam or scam", "Other")
 
@@ -433,6 +474,9 @@ interface SocialRepository {
 
     /** Marks [chatId] read for [userId]. */
     suspend fun markChatRead(chatId: String, userId: String)
+
+    /** Blocks conversation [chatId] for [userId], or takes their block off. Notices to a whole waiting list still arrive. */
+    suspend fun setChatBlocked(chatId: String, userId: String, blocked: Boolean)
 
     /** Sets [userId]'s reaction to message [messageId] in [chatId] to [emoji], or takes it off if null. */
     suspend fun react(chatId: String, messageId: String, userId: String, emoji: String?)

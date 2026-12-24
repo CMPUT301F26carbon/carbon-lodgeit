@@ -360,10 +360,17 @@ service cloud.firestore {
       // A chat that doesn't exist yet reads as empty.
       allow read: if resource == null || participant(resource.data) || isAdmin();
       function won(d, uid) { return get(entrantDoc(d.campsiteId, d.lotteryId, uid)).data.status == 'won'; }
+      // Each person blocks or unblocks only for themselves; an update leaves the other's block alone.
+      function blocks(d) { return d.get('blockedBy', []); }
+      function onlyMyBlock() {
+        return blocks(data()) is list
+          && blocks(data()).toSet().difference(blocks(resource.data).toSet()).hasOnly([me()])
+          && blocks(resource.data).toSet().difference(blocks(data()).toSet()).hasOnly([me()]);
+      }
       // A conversation belongs to one campsite and one entrant who joined its lottery. The owner can
       // start it (to send a notice to anyone who joined); the entrant can start it only once selected.
       allow create: if chatId == data().campsiteId + '--' + data().entrantId && data().ownerId == ownerOf(data().campsiteId)
-        && str(data().lastText, 600) && data().lotteryId is string && data().lotteryId.size() > 0
+        && blocks(data()).size() == 0 && str(data().lastText, 600) && data().lotteryId is string && data().lotteryId.size() > 0
         && exists(entrantDoc(data().campsiteId, data().lotteryId, data().entrantId))
         && (actsAs(data().ownerId) || (actsAs(data().entrantId) && won(data(), data().entrantId)));
       // The owner and a selected entrant can post; anyone else in it may only mark it read. A guest's
@@ -371,8 +378,8 @@ service cloud.firestore {
       // so a returning guest isn't held to whichever lottery the conversation was last about.
       allow update: if data().entrantId == resource.data.entrantId && data().ownerId == resource.data.ownerId
         && data().campsiteId == resource.data.campsiteId && participant(resource.data) && notBlocked(me()) && str(data().lastText, 600)
-        && (isMe(resource.data.ownerId) || won(data(), me())
-            || data().diff(resource.data).affectedKeys().hasOnly(['unreadForEntrant'])
+        && onlyMyBlock() && (isMe(resource.data.ownerId) || won(data(), me())
+            || data().diff(resource.data).affectedKeys().hasOnly(['unreadForEntrant', 'blockedBy'])
             // A guest puts their new name on the conversation (B12), and only their real name.
             || (isMe(resource.data.entrantId) && data().diff(resource.data).affectedKeys().hasOnly(['entrantName'])
                 && data().entrantName == get(userDoc(me())).data.name));
@@ -386,7 +393,9 @@ service cloud.firestore {
         // The owner can send messages and notices; an entrant can send only once selected (won).
         // A message is text, a photo (a base64 JPEG under 900,000 characters), or a photo with a caption.
         function photoOk() { return !('photo' in data()) || (data().photo is string && data().photo.size() > 0 && data().photo.size() <= 900000); }
-        allow create: if data().senderId == me() && notBlocked(me()) && str(data().text, 600) && data().sentAt is timestamp
+        // Nobody can write in a blocked conversation, except the owner's notices to a whole waiting list.
+        allow create: if data().senderId == me() && notBlocked(me()) && str(data().text, 600)
+          && (after().get('blockedBy', []).size() == 0 || data().get('announcement', false) == true) && data().sentAt is timestamp
           && photoOk() && (data().text.size() > 0 || 'photo' in data())
           && (isMe(after().ownerId) || (isMe(after().entrantId) && won(after(), me()) && data().get('announcement', false) == false));
         // Either person in the chat can react to any message in it: they set or take off only their
