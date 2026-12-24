@@ -59,8 +59,8 @@ object RatingPolicy {
     /** Whether a rating can be sent: both the [stars] and a written [review] are required. */
     fun isComplete(stars: Int, review: String): Boolean = stars in 1..5 && review.isNotBlank()
 
-    /** Whether [entry] lets its entrant rate the campsite: they won and booked nights. */
-    fun canRate(entry: WaitlistEntry): Boolean = entry.status == EntryStatus.WON && entry.checkInDay != null
+    /** Whether [entry] lets its entrant rate the campsite on [today] (a day number): they won, booked nights and have checked out. */
+    fun canRate(entry: WaitlistEntry, today: Long): Boolean = entry.toReservation()?.isPast(today) == true
 
     /**
      * A campsite's average (rounded to 0.1) and count worked out from all of its [stars], e.g.

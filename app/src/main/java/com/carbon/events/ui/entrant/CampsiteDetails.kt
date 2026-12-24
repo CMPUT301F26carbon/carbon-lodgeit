@@ -346,7 +346,7 @@ data class DetailsState(
     val note: String? = null,
     /** The campsite's lotteries open now or opening later, open ones first. */
     val lotteries: List<Lottery> = emptyList(),
-    /** A stay this entrant booked here through any of its lotteries, which lets them rate it (null if none). */
+    /** A finished stay this entrant booked here through any of its lotteries, which lets them rate it (null if none). */
     val stay: WaitlistEntry? = null,
 ) {
     /** True once loading finished and the campsite no longer exists (e.g. removed by an admin). */
@@ -413,7 +413,9 @@ class CampsiteDetailsViewModel(private val container: AppContainer, private val 
         else myEntries.map { list -> list.firstOrNull { it.lotteryId == lot.id } }
     }
     // Guests from any earlier lottery here can rate their stay, not only those in the one shown.
-    private val stayFlow = myEntries.map { list -> list.filter { (it.campsiteId == campsiteId || Paths.campsiteOf(it.lotteryId) == campsiteId) && RatingPolicy.canRate(it) }.maxByOrNull { it.checkInDay ?: 0L } }
+    private val stayFlow = combine(myEntries, nowTicker(container.clock, 60_000)) { list, now ->
+        list.filter { (it.campsiteId == campsiteId || Paths.campsiteOf(it.lotteryId) == campsiteId) && RatingPolicy.canRate(it, dayOf(now)) }.maxByOrNull { it.checkInDay ?: 0L }
+    }.distinctUntilChanged()
 
     /** Details screen state. */
     val state: StateFlow<DetailsState> = combine(
@@ -436,7 +438,7 @@ class CampsiteDetailsViewModel(private val container: AppContainer, private val 
         }
     }
 
-    /** Rates and reviews the campsite (only after booking a stay through one of its lotteries). */
+    /** Rates and reviews the campsite (only after a stay booked through one of its lotteries). */
     fun rate(name: String, stars: Int, comment: String) {
         val entry = state.value.stay ?: return
         viewModelScope.launch {
