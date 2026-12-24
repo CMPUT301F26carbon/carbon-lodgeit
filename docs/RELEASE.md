@@ -30,6 +30,11 @@ Android Studio. Open the finished run on the phone, signed in to GitHub, and dow
 **Artifacts**. It installs over the last one and keeps you signed in, even when you go back to an
 older version, because every build has the same key and a higher number.
 
+**To send a version to everyone,** tick **Tell everyone** when you run it. The APK becomes a GitHub
+release, and the app offers it to every phone the next time it opens. Do this only for a version you
+have tested. The repository is public, so anyone can download a published APK and use it with your
+Firebase project. An APK built without the tick is offered to nobody.
+
 Set it up once:
 
 1. Make the key, on your own computer and outside the repository:
