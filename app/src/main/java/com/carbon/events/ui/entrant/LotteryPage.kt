@@ -230,7 +230,7 @@ fun LotteryPageScreen(
                     }
                     LotteryOverview(lot, s.sites, s.action, s.now)
                     drawCheck?.let { DrawCheckCard(it, s.myEntry?.status ?: EntryStatus.LOST) }
-                    LotteryCampsites(s.sites, onCampsite)
+                    LotteryCampsites(s.sites, lotteryId, s.action, onCampsite)
                 }
             }
         }
@@ -264,6 +264,21 @@ fun LotteryPageScreen(
 }
 
 /**
+ * The odds to show for [lottery] on the page of [pageLotteryId], or null unless this person has
+ * joined or can. Joining skips campsites whose list is full, so those show none.
+ *
+ * @author Rayner Dcunha
+ */
+internal fun oddsOf(lottery: Lottery, pageLotteryId: String, action: LotteryAction): String? = when (action) {
+    LotteryAction.CAN_JOIN -> Odds.text(lottery, joined = false)
+    LotteryAction.JOINED -> {
+        val full = lottery.waitlistCap?.let { lottery.entrantCount >= it } == true
+        if (full && lottery.id != pageLotteryId) null else Odds.text(lottery, joined = true)
+    }
+    else -> null
+}
+
+/**
  * Figma E-LOTTERY: the name, host and campsite count, status, then one card with registration,
  * draw and winners, booking period, price range, spots a night and the waitlist.
  */
@@ -286,6 +301,7 @@ private fun LotteryOverview(lot: Lottery, sites: List<LotterySite>, action: Lott
         val most = sites.maxOfOrNull { it.lottery.spots } ?: lot.spots
         DetailRow(R.drawable.ic_tent, "Spots a night", if (sites.size > 1) "Up to $most per campsite" else spots(lot.spots))
         DetailRow(R.drawable.ic_group, "On waitlist", lot.waitlistCap?.let { "${lot.entrantCount} / $it" } ?: "${lot.entrantCount}")
+        if (sites.size == 1) oddsOf(lot, lot.id, action)?.let { Box(Modifier.testTag("lottery_odds")) { DetailRow(R.drawable.ic_ticket, "Your odds right now", it) } }
     }
 }
 
@@ -314,7 +330,7 @@ private fun DrawCheckCard(check: DrawCheckResult, status: EntryStatus) {
  * more than one chooses which to book.
  */
 @Composable
-private fun LotteryCampsites(sites: List<LotterySite>, onCampsite: (String) -> Unit) {
+private fun LotteryCampsites(sites: List<LotterySite>, lotteryId: String, action: LotteryAction, onCampsite: (String) -> Unit) {
     Column(Modifier.fillMaxWidth().testTag("lottery_sites"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         sites.forEach { site ->
             DuskCard(
@@ -325,6 +341,9 @@ private fun LotteryCampsites(sites: List<LotterySite>, onCampsite: (String) -> U
                     LodgeItIcon(R.drawable.ic_tent, size = 18.dp, tint = LodgeItColors.TextSecondary)
                     Column(Modifier.weight(1f)) {
                         Text(site.lottery.campsiteName, style = LodgeItType.BodySmallStrong, color = LodgeItColors.Text, maxLines = 1)
+                        if (sites.size > 1) oddsOf(site.lottery, lotteryId, action)?.let {
+                            Text("Your odds right now: $it", style = LodgeItType.Caption, color = LodgeItColors.TextSecondary, maxLines = 1, modifier = Modifier.testTag("lottery_odds_${site.lottery.campsiteId}"))
+                        }
                         site.campsite?.let { Text("${it.location} · ${spots(site.lottery.spots)} a night", style = LodgeItType.Caption, color = LodgeItColors.TextSecondary, maxLines = 1) }
                     }
                     Text(site.price?.let { "$$it / night" } ?: "—", style = LodgeItType.BodySmallStrong, color = LodgeItColors.Coral)
