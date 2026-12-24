@@ -374,6 +374,15 @@ class FirestoreLodgeItStore(private val db: FirebaseFirestore) :
         }.await()
     }
 
+    /** A record that can't be read is left out: the lottery still shows, only without its draw check. */
+    override fun observeDrawProof(lotteryId: String): Flow<DrawProof?> = callbackFlow {
+        val reg = lotteryRef(lotteryId).collection(Paths.PROOF).document(Paths.DRAW).addSnapshotListener { snap, err ->
+            if (err != null) logListenError(err)
+            trySend(snap?.takeIf { it.exists() }?.toDrawProof())
+        }
+        awaitClose { reg.remove() }
+    }
+
     override fun observeEntries(lotteryId: String): Flow<List<WaitlistEntry>> =
         entrantsOf(lotteryId).listen { docs -> docs.map { it.toEntry() }.sortedBy { it.joinedAt } }
 

@@ -139,6 +139,14 @@ fun DocumentSnapshot.toLottery(): Lottery = Lottery(
 )
 
 /**
+ * `proof/draw` document -> the record of a draw.
+ *
+ * @author Rayner Dcunha
+ */
+@Suppress("UNCHECKED_CAST")
+fun DocumentSnapshot.toDrawProof(): DrawProof = DrawProof(str("seed"), int("winners"), (get("tickets") as? List<String>).orEmpty())
+
+/**
  * Waiting-list entry -> `entrants` document (keyed by the user ID).
  *
  * @author Vaibhav Baswala

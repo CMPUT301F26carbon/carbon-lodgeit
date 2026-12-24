@@ -40,6 +40,7 @@ data class LodgeItSnapshot(
     val profiles: Map<String, UserProfile> = emptyMap(),
     val devices: Map<String, TrustedDevice> = emptyMap(),
     val campsites: Map<String, Campsite> = emptyMap(),
+    val drawProofs: Map<String, DrawProof> = emptyMap(),
     val lotteries: Map<String, Lottery> = emptyMap(),
     val entries: List<WaitlistEntry> = emptyList(),
     val notifications: List<AppNotification> = emptyList(),
@@ -255,6 +256,8 @@ class InMemoryLodgeItStore(initial: LodgeItSnapshot = LodgeItSnapshot()) :
         }
         return id
     }
+
+    override fun observeDrawProof(lotteryId: String): Flow<DrawProof?> = select { it.drawProofs[lotteryId] }
 
     override fun observeEntries(lotteryId: String): Flow<List<WaitlistEntry>> =
         select { s -> s.entries.filter { it.lotteryId == lotteryId }.sortedBy { it.joinedAt } }
