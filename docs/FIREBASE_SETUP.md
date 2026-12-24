@@ -122,8 +122,9 @@ results come even if the owner's phone is off. It is **off** until you do this:
    then delete the file from your computer.
 5. **Settings → Secrets and variables → Actions → Variables**: add `DRAW_SERVER` = `on`.
 6. **Actions → Draw server → Run workflow** to try it. The log says how many draws it ran.
+7. In `draws.yml`, uncomment the two `schedule` lines, so it runs by itself about every 15 minutes.
 
-To turn it off, set `DRAW_SERVER` to `off`. If the key ever leaks, delete it on the service
+To turn it off, set `DRAW_SERVER` to `off` and comment those two lines out again. If the key ever leaks, delete it on the service
 account's **Keys** page. GitHub can start scheduled jobs late, and stops them after 60 days
 without repository activity. Every run reads each open and drawn lottery, and the entrants of
 those with nights left, so check **Firestore → Usage** once there are many.

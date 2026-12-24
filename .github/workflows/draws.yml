@@ -1,13 +1,15 @@
 # draws.yml (Rayner)
 #
-# Purpose: the draw server. About every 15 minutes it draws the lotteries that are due and offers
-# spots nobody booked in time. It does nothing until it is turned on (docs/FIREBASE_SETUP.md, step 9).
+# Purpose: the draw server. Each run draws the lotteries that are due and offers spots nobody booked
+# in time. It is not in use: the timer is commented out, and a run started by hand does nothing
+# until it is turned on (docs/FIREBASE_SETUP.md, step 9).
 
 name: Draw server
 
 on:
-  schedule:
-    - cron: '7,22,37,52 * * * *'
+  # The timer is off because the draw server isn't in use. Uncomment these two lines to turn it on.
+  # schedule:
+  #   - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 
 permissions:
