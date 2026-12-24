@@ -32,7 +32,7 @@ class UpdateCheckTest {
 
     @Test fun anAndroidStudioBuild_isNeverOfferedOne() {
         assertNull(UpdateCheck.newer(answer(), installed = 1))
-        assertNull(runBlocking { UpdateCheck.find(installed = 1) })
+        assertEquals(UpdateResult.OtherKey, runBlocking { UpdateCheck.find(installed = 1) })
     }
 
     @Test fun anythingElse_isIgnored() {
@@ -41,5 +41,13 @@ class UpdateCheckTest {
         assertNull("no APK", UpdateCheck.newer(answer(url = "https://github.com/CMPUT301F26carbon/carbon-lodgeit/releases/download/build-1042/notes.txt"), installed = 1001))
         assertNull(UpdateCheck.newer("""{"message":"Not Found"}""", installed = 1001))
         assertNull(UpdateCheck.newer("", installed = 1001))
+    }
+
+    @Test fun theMessage_followsWhatWasFoundAndHowFarItGot() {
+        val found = UpdateResult.Available(AppUpdate(1042, link))
+        assertEquals("Looking for a newer version…", updateText(null, InstallState.Idle))
+        assertEquals("You have the newest version.", updateText(UpdateResult.UpToDate, InstallState.Idle))
+        assertEquals("Downloading… 40%", updateText(found, InstallState.Downloading(40)))
+        assertEquals("no space", updateText(found, InstallState.Failed("no space")))
     }
 }
