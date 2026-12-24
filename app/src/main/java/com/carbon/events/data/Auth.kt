@@ -236,6 +236,9 @@ class InMemoryAuth(signedInUid: String? = null) : AuthRepository {
 
     override suspend fun sendEmailVerification() {}
 
+    /** Adds an account that already exists, without signing in ([DemoData]). */
+    fun addLogin(uid: String, email: String, password: String) { accounts[email.lowercase()] = Account(uid, email.lowercase(), password, verified = true) }
+
     /** Sign-in emails a password reset link was sent to (tests). */
     val passwordResets = mutableListOf<String>()
 
