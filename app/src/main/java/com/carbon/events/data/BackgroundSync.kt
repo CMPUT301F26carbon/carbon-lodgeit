@@ -62,8 +62,9 @@ object BackgroundSync {
     }
 
     /**
-     * Runs one pass for the account [authUid]: due draws of the lotteries this person owns, then phone
-     * notifications for new results and unread messages, honouring Profile > Notifications.
+     * Runs one pass for the account [authUid]: due draws of the lotteries this person owns, spots
+     * not booked in time offered to the next person, then phone notifications for new results and
+     * unread messages, honouring Profile > Notifications.
      * Returns how many draws it ran.
      */
     suspend fun run(
@@ -80,8 +81,14 @@ object BackgroundSync {
         var drawn = 0
         // A draw belongs to the lottery's owner: this phone draws only this person's own lotteries
         // (an entrant owns none; an admin only those of campsites they own).
-        lotteries.observeLotteriesByOwner(profile.id).first().filter { it.isDrawDue(now) }
-            .forEach { if (runCatching { lotteries.runDrawIfDue(it.id, now) }.getOrDefault(false)) drawn++ }
+        val mine = lotteries.observeLotteriesByOwner(profile.id).first()
+        mine.filter { it.isDrawDue(now) }.forEach { if (runCatching { lotteries.runDrawIfDue(it.id, now) }.getOrDefault(false)) drawn++ }
+        for (lottery in mine.filter { it.status == LotteryStatus.DRAWN }) {
+            if (lottery.noticesPending) runCatching { lotteries.sendDrawNotices(lottery.id, now) }
+            if (!LotteryDrawer.hasNightsLeft(lottery, now)) continue
+            val expired = runCatching { lotteries.expireUnbookedWinners(lottery.id, now) }.getOrDefault(0)
+            if (lottery.spotsFree > 0 || expired > 0) runCatching { lotteries.fillFreeSpots(lottery.id, now) }
+        }
         if (context != null) {
             val prefs = profile.prefs
             LocalNotifier.showNew(context, notifications.observeNotifications(profile.id).first(), now) { prefs.allows(it.type) }
