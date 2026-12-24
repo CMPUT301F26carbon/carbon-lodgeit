@@ -138,7 +138,7 @@ reports/{id}                                campsites reported to admins
 | `ratings` | `userName`, `stars`, `comment`, `lotteryId`, `createdAt` |
 | `followers` | `userName`, `followedAt` |
 | `lotteries` | `campsiteId`, `campsiteName`, `ownerId`, `name`, `opensAt`, `closesAt`, `stayFrom`, `stayUntil`, `winnerCount`, `waitlistCap`, `status` (open / drawn / …), `drawnAt`, `closedAt`, `entrantCount`, `spotsFree`, `spots`, `groupId` and `hostId` (shared lotteries), `image` |
-| `entrants` | `userId`, `userName`, `joinedAt`, `status` (waiting / won / lost / …), `checkIn`, `checkOut`, `bookedAt`, `guests`, `agreedToRules`, `note`, `wonAt`, `endedAt`, plus `campsiteId`, `campsiteName`, `lotteryId`, `ownerId` copied in for the cross-campsite lists |
+| `entrants` | `userId`, `userName`, `joinedAt`, `status` (waiting / won / lost / …), `checkIn`, `checkOut`, `bookedAt`, `guests`, `agreedToRules`, `pricePerNight` and `cancellation` (as they were when booked), `note`, `wonAt`, `endedAt`, plus `campsiteId`, `campsiteName`, `lotteryId`, `ownerId` copied in for the cross-campsite lists |
 | `announcements` | `campsiteId`, `campsiteName`, `ownerId`, `text`, `audience`, `recipientCount`, `sentAt` |
 | `chats` | `campsiteId`, `campsiteName`, `ownerId`, `ownerName`, `entrantId`, `entrantName`, `lotteryId`, `lastText`, `lastAt`, `lastSenderId`, `unreadForOwner`, `unreadForEntrant` |
 | `messages` | `senderId`, `senderName`, `text`, `sentAt`, `photo`, `announcement`, `reactions` |

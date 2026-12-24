@@ -202,11 +202,17 @@ service cloud.firestore {
 
       match /ratings/{userId} {
         allow read: if true;
-        // Only guests who won and booked nights through one of this campsite's lotteries.
+        // The day a stay ends, "2026-12-24", has begun (by the server's clock, in UTC).
+        function hasEnded(day) {
+          let p = day.split('-');
+          return request.time >= timestamp.date(int(p[0]), int(p[1]), int(p[2]));
+        }
+        // Only guests who won and booked nights through one of this campsite's lotteries, once they've checked out.
         allow create, update: if actsAs(userId) && data().stars is int && data().stars >= 1 && data().stars <= 5
           && str(data().comment, 280) && str(data().lotteryId, 40)
           && get(entrantDoc(campsiteId, data().lotteryId, userId)).data.status == 'won'
-          && get(entrantDoc(campsiteId, data().lotteryId, userId)).data.get('checkIn', null) != null;
+          && get(entrantDoc(campsiteId, data().lotteryId, userId)).data.get('checkIn', null) != null
+          && hasEnded(get(entrantDoc(campsiteId, data().lotteryId, userId)).data.checkOut);
         // An admin removes a review that breaks the app policy (US 03.10.01): only its text goes,
         // the stars stay.
         allow update: if isAdmin() && changed().hasOnly(['comment']) && data().comment == '';
@@ -278,6 +284,13 @@ service cloud.firestore {
             && data().status == 'waiting' && data().joinedAt is timestamp && lottery().status == 'open'
             && request.time >= lottery().opensAt && request.time < lottery().closesAt
             && (lottery().get('waitlistCap', null) == null || lottery().entrantCount < lottery().waitlistCap);
+          // A booking keeps the price and cancellation policy of the day, which must be the campsite's
+          // own. Phones on an older version of the app don't send them.
+          function bookedTerms() {
+            let site = get(campsiteDoc(campsiteId)).data;
+            return (!('pricePerNight' in changed()) || data().pricePerNight == site.pricePerNight)
+              && (!('cancellation' in changed()) || data().cancellation == site.get('cancellation', 'flexible'));
+          }
           function lotBefore() { return get(lotteryDoc(campsiteId, lotteryId)).data; }
           function lotAfter() { return getAfter(lotteryDoc(campsiteId, lotteryId)).data; }
           // What the owner's phone may do to an entry: only the steps the app takes, each tied to the
@@ -306,7 +319,7 @@ service cloud.firestore {
             // A winner books their nights once...
             || (isMe(userId) && notBlocked(userId) && resource.data.status == 'won' && data().status == 'won'
                 && resource.data.get('checkIn', null) == null && data().checkIn != null
-                && changed().hasOnly(['checkIn', 'checkOut', 'bookedAt', 'guests', 'agreedToRules']))
+                && changed().hasOnly(['checkIn', 'checkOut', 'bookedAt', 'guests', 'agreedToRules', 'pricePerNight', 'cancellation']) && bookedTerms())
             // ...or puts their new name on it (B12), and only their real name.
             || (isMe(userId) && changed().hasOnly(['userName']) && data().userName == get(userDoc(userId)).data.name)
             // ...or gives their spot back.
