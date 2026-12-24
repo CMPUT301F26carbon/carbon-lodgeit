@@ -470,7 +470,7 @@ class FirestoreLodgeItStore(private val db: FirebaseFirestore) :
                 mapOf(
                     "checkIn" to checkInDay.toIsoDay(), "checkOut" to checkOutDay.toIsoDay(), "bookedAt" to now.toTimestamp(),
                     "guests" to guests, "agreedToRules" to agreedToRules,
-                ),
+                ) + (site?.let { mapOf("pricePerNight" to it.pricePerNight, "cancellation" to it.cancellation.name.lowercase()) } ?: emptyMap()),
             )
             val after = winners.map { if (it.entrantId == entrantId) it.copy(checkInDay = checkInDay, checkOutDay = checkOutDay, guests = guests) else it }
             LotteryDrawer.slotsNotices(lottery, site, after, now)
@@ -493,7 +493,7 @@ class FirestoreLodgeItStore(private val db: FirebaseFirestore) :
             t.update(entryRef, mapOf("status" to status.word(), "endedAt" to now.toTimestamp()))
             t.update(lotRef, "spotsFree", FieldValue.increment(1))
             // A booked stay that is cancelled gets its confirmation in the guest's notifications (US 01.07.02).
-            if (entry.isBooked) t.set(notificationsOf(entrantId).document(), LotteryDrawer.cancelledNotice(lottery, entrantId, entry.checkInDay!!, entry.checkOutDay!!, now, site).toMap())
+            if (entry.isBooked) t.set(notificationsOf(entrantId).document(), LotteryDrawer.cancelledNotice(lottery, entrantId, entry.checkInDay!!, entry.checkOutDay!!, now, site?.asBooked(entry.toReservation()!!)).toMap())
         }.await()
     }
 

@@ -66,6 +66,7 @@ object ReceiptCsv {
      * price with GST, and (when cancelled or rejected) when and why.
      */
     fun build(r: Reservation, code: String, site: Campsite?): String {
+        val booked = site?.asBooked(r)
         val kind = kindOf(r)
         val rows = buildList {
             add("Receipt" to kind.title)
@@ -77,13 +78,13 @@ object ReceiptCsv {
             add("Check-out" to (isoDay(r.checkOutDay) + (site?.checkOutTime?.let { " $it" } ?: "")))
             add("Nights" to "${r.nights}")
             add("Guests" to "${r.guests}")
-            if (site != null) {
-                val price = StayPrice(r.nights, site.pricePerNight)
+            if (booked != null) {
+                val price = StayPrice(r.nights, booked.pricePerNight)
                 add("Price per night (CAD)" to "${price.perNight}")
                 add("Subtotal (CAD)" to "${price.subtotal}")
                 add("GST 5% (CAD)" to "${price.tax}")
-                add((if (kind == Kind.RESERVATION) "Paid with CarbonPay (CAD)" else "Amount charged (CAD)") to if (kind == Kind.RESERVATION) "${price.total}" else "${cancellationCharge(r, site)}")
-                if (kind == Kind.CANCELLATION) add("Cancellation policy" to site.cancellation.label)
+                add((if (kind == Kind.RESERVATION) "Paid with CarbonPay (CAD)" else "Amount charged (CAD)") to if (kind == Kind.RESERVATION) "${price.total}" else "${cancellationCharge(r, booked)}")
+                if (kind == Kind.CANCELLATION) add("Cancellation policy" to booked.cancellation.label)
             }
             add("Booked at" to isoTime(r.bookedAt))
             r.endedAt?.let { add((if (kind == Kind.CANCELLATION) "Cancelled at" else "Rejected at") to isoTime(it)) }

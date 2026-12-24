@@ -368,6 +368,8 @@ enum class EntryStatus {
  * @property note the owner's reason when [EntryStatus.REJECTED].
  * @property endedAt when the entry was declined, cancelled or rejected (epoch ms), or null.
  * @property wonAt when the entrant was selected (epoch ms), or null (then the lottery's draw time).
+ * @property pricePerNight the campsite's price when the winner booked, or null if not booked (or booked before prices were kept).
+ * @property cancellation the campsite's cancellation policy when the winner booked, or null like [pricePerNight].
  *
  * @author Vaibhav Baswala
  */
@@ -388,6 +390,8 @@ data class WaitlistEntry(
     val note: String = "",
     val endedAt: Long? = null,
     val wonAt: Long? = null,
+    val pricePerNight: Int? = null,
+    val cancellation: CancellationPolicy? = null,
 ) {
     /** Whether this winner has booked dates. */
     val isBooked: Boolean get() = status == EntryStatus.WON && checkInDay != null && checkOutDay != null
@@ -395,13 +399,14 @@ data class WaitlistEntry(
     /** The reservation this entry represents, or null if no dates are booked. */
     fun toReservation(): Reservation? = if (!isBooked) null else Reservation(
         lotteryId, campsiteId, campsiteName, ownerId, entrantId, entrantName, checkInDay!!, checkOutDay!!, bookedAt ?: 0L, guests ?: 1,
+        pricePerNight = pricePerNight, cancellation = cancellation,
     )
 
     /** A cancelled or rejected reservation, or null if this entry never had booked dates or is still active. */
     fun toEndedReservation(): Reservation? = if (!(status == EntryStatus.CANCELLED || status == EntryStatus.REJECTED) || checkInDay == null || checkOutDay == null) null
     else Reservation(
         lotteryId, campsiteId, campsiteName, ownerId, entrantId, entrantName, checkInDay, checkOutDay, bookedAt ?: 0L, guests ?: 1,
-        status = status, note = note, endedAt = endedAt,
+        status = status, note = note, endedAt = endedAt, pricePerNight = pricePerNight, cancellation = cancellation,
     )
 }
 
@@ -422,6 +427,8 @@ data class WaitlistEntry(
  * @property status [EntryStatus.WON] while active, or how it ended.
  * @property note the owner's reason if rejected.
  * @property endedAt when it was cancelled or rejected.
+ * @property pricePerNight the price the guest booked at, or null for bookings made before it was kept.
+ * @property cancellation the cancellation policy the guest booked under, or null like [pricePerNight].
  *
  * @author Vaibhav Baswala
  */
@@ -439,6 +446,8 @@ data class Reservation(
     val status: EntryStatus = EntryStatus.WON,
     val note: String = "",
     val endedAt: Long? = null,
+    val pricePerNight: Int? = null,
+    val cancellation: CancellationPolicy? = null,
 ) {
     /** Number of nights booked. */
     val nights: Long get() = checkOutDay - checkInDay
@@ -452,6 +461,15 @@ data class Reservation(
     /** The day numbers of every booked night. */
     fun nightDays(): LongRange = checkInDay until checkOutDay
 }
+
+/**
+ * This campsite as [r]'s guest booked it: the price and cancellation policy of that day, even if
+ * the owner has changed them since.
+ *
+ * @author Vaibhav Baswala
+ */
+fun Campsite.asBooked(r: Reservation): Campsite =
+    copy(pricePerNight = r.pricePerNight ?: pricePerNight, cancellation = r.cancellation ?: cancellation)
 
 /**
  * What a notification is about.

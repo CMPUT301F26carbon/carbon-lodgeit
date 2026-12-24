@@ -62,11 +62,14 @@ class SocialDataTest {
         assertFalse(RatingPolicy.isComplete(0, "Lovely lake."))
     }
 
-    @Test fun onlyAWinnerWhoBookedNights_mayRate() {
+    @Test fun onlyAGuestWhoHasCheckedOut_mayRate() {
         val won = WaitlistEntry(lot.id, "e", "E", now, status = EntryStatus.WON)
-        assertFalse("won but not booked", RatingPolicy.canRate(won))
-        assertTrue(RatingPolicy.canRate(won.copy(checkInDay = 10, checkOutDay = 12)))
-        assertFalse(RatingPolicy.canRate(won.copy(status = EntryStatus.LOST, checkInDay = 10)))
+        val stay = won.copy(checkInDay = 10, checkOutDay = 12)
+        assertFalse("won but not booked", RatingPolicy.canRate(won, 12))
+        assertFalse("not there yet", RatingPolicy.canRate(stay, 9))
+        assertFalse("still there", RatingPolicy.canRate(stay, 11))
+        assertTrue("checked out", RatingPolicy.canRate(stay, 12))
+        assertFalse(RatingPolicy.canRate(stay.copy(status = EntryStatus.CANCELLED), 12))
     }
 
     @Test fun rating_updatesTheCampsiteAverage_andCanBeChangedLater() = runTest {

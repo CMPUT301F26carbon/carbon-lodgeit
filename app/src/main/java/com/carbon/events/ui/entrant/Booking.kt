@@ -271,7 +271,7 @@ private fun BookDatesContent(
         return
     }
     if (entry.isBooked) {
-        ConfirmedContent(lot, site, entry, profile, onBooked = onBooked, onReservation = { onReservation(lot.id) })
+        ConfirmedContent(lot, site?.asBooked(entry.toReservation()!!), entry, profile, onBooked = onBooked, onReservation = { onReservation(lot.id) })
         return
     }
     Box(Modifier.fillMaxSize()) {

@@ -33,9 +33,9 @@ everyone still waiting, and the new winner gets a notification.
 
 ## Why it's more than a booking app
 
-- 🛡️ **Cheat-proof draws.** The fairness lives in Firestore's security rules, not just the app.
-  A draw only runs once registration has closed by the *server's* clock, and nobody (owners
-  included) can mark themselves or a friend as a winner.
+- 🛡️ **Draws nobody can rush or redo.** Firestore's security rules, not just the app, decide when a draw may run.
+  A draw only runs once registration has closed by the *server's* clock, it runs once, and outside
+  it nobody (owners included) can mark someone as a winner.
 - 💬 **Real-time chat with your host.** Photos, emoji reactions, unread badges and announcements,
   so "is firewood available?" gets answered before you arrive.
 - 🤝 **Shared lotteries.** One lottery can cover several campsites, even ones run by different owners.

@@ -111,6 +111,32 @@ class RulesHardeningFirestorePersistenceTest {
         }))
     }
 
+    @Test fun aBooking_keepsTheRealPrice_andIsReviewedOnlyAfterTheStay() {
+        assumeTrue(System.getenv("FIRESTORE_EMULATOR") != null && System.getenv("AUTH_EMULATOR") != null)
+        val (owner, lotId, people) = lotteryWith("Maya Chen")
+        val maya = people.single()
+        val site = Paths.campsiteOf(lotId)
+        val campsite = call { owner.store.observeCampsite(site).first { it != null } }!!.copy(pricePerNight = 40, cancellation = CancellationPolicy.MODERATE)
+        call { owner.store.updateCampsite(campsite) }
+        call { owner.store.runDrawIfDue(lotId, System.currentTimeMillis()) }
+        call { maya.store.observeEntriesForEntrant(maya.id).first { l -> l.any { it.status == EntryStatus.WON } } }
+        val today = java.time.LocalDate.now()
+        val nights = mapOf("checkIn" to today.plusDays(3).toString(), "checkOut" to today.plusDays(5).toString())
+        val mine = entry(maya.db, lotId, maya.id)
+        step("she can't book at a made-up price", denied(attempt { mine.update(nights + ("pricePerNight" to 1)).await() }))
+        step("nor under a kinder policy", denied(attempt { mine.update(nights + ("cancellation" to "flexible")).await() }))
+        val booked = attempt { maya.store.bookDates(lotId, maya.id, today.toEpochDay() + 3, today.toEpochDay() + 5, System.currentTimeMillis(), 2, true) }
+        step("she books", booked.isSuccess, booked.exceptionOrNull()?.message ?: "")
+        call { owner.store.updateCampsite(campsite.copy(pricePerNight = 60, cancellation = CancellationPolicy.STRICT)) }
+        val stay = call { maya.store.observeReservationsForEntrant(maya.id).first { it.isNotEmpty() } }.single()
+        step("a new price leaves her booking alone", stay.pricePerNight == 40 && stay.cancellation == CancellationPolicy.MODERATE, "$${stay.pricePerNight} ${stay.cancellation}")
+        val review = Rating(site, maya.id, maya.name, 5, "Not there yet.", lotId, System.currentTimeMillis())
+        step("she can't review it before the stay", denied(attempt { maya.store.rate(review) }))
+        EmulatorAdmin.finishStay(lotId, maya.id)
+        val after = attempt { maya.store.rate(review.copy(comment = "Quiet and clean.")) }
+        step("she can once it's over", after.isSuccess, after.exceptionOrNull()?.message ?: "")
+    }
+
     @Test fun aGuest_cantMakeUpTheRatingAverage() {
         assumeTrue(System.getenv("FIRESTORE_EMULATOR") != null && System.getenv("AUTH_EMULATOR") != null)
         val (owner, lotId, people) = lotteryWith("Maya Chen")
@@ -120,6 +146,7 @@ class RulesHardeningFirestorePersistenceTest {
         val today = dayOf(System.currentTimeMillis())
         call { maya.store.bookDates(lotId, maya.id, today + 3, today + 5, System.currentTimeMillis(), 2, true) }
         val site = Paths.campsiteOf(lotId)
+        EmulatorAdmin.finishStay(lotId, maya.id)
         val rated = attempt { maya.store.rate(Rating(site, maya.id, maya.name, 2, "Windy.", lotId, System.currentTimeMillis())) }
         step("rating moves the average by her own stars", rated.isSuccess, rated.exceptionOrNull()?.message ?: "")
         val campsite = maya.db.collection("campsites").document(site)

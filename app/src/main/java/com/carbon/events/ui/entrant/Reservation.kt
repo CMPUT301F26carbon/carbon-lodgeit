@@ -175,7 +175,7 @@ fun ReservationScreen(container: AppContainer, profile: UserProfile, lotteryId: 
                 DetailRow(R.drawable.ic_group, "Guests", "${r.guests}")
                 DetailRow(R.drawable.ic_person, "Host", site?.ownerName.orEmpty())
             }
-            if (site != null) PriceCard(StayPrice(r.nights, site.pricePerNight))
+            if (site != null) PriceCard(StayPrice(r.nights, site.asBooked(r).pricePerNight))
             val code = reservationCode(lot.id, profile.id)
             CsvDownloadButton(
                 when (ReceiptCsv.kindOf(r)) {
@@ -189,7 +189,7 @@ fun ReservationScreen(container: AppContainer, profile: UserProfile, lotteryId: 
                 Text("Campsite rules", style = LodgeItType.TitleSmall, color = LodgeItColors.Text)
                 Text(site?.rules?.ifBlank { null } ?: DEFAULT_RULES, style = LodgeItType.BodySmall, color = LodgeItColors.TextSecondary)
             }
-            if (r.status == EntryStatus.WON) {
+            if (RatingPolicy.canRate(entry, s.today)) {
                 val mine = s.myRating
                 DuskCard(Modifier.fillMaxWidth(), spacing = 8.dp) {
                     Text(if (mine == null) "How was your stay?" else "Your rating", style = LodgeItType.TitleSmall, color = LodgeItColors.Text)
@@ -216,7 +216,7 @@ fun ReservationScreen(container: AppContainer, profile: UserProfile, lotteryId: 
     if (confirmCancel) ConfirmDialog(
         R.drawable.ic_warning, "Cancel reservation?",
         "Your nights will be released and the spot offered to someone else on the waiting list. " +
-            (s.campsite?.let { c -> s.entry?.checkInDay?.let { c.cancellation.chargeLine(it, s.today, c.pricePerNight) } } ?: "Nothing is charged."),
+            (s.entry?.toReservation()?.let { r -> s.campsite?.asBooked(r)?.let { c -> c.cancellation.chargeLine(r.checkInDay, s.today, c.pricePerNight) } } ?: "Nothing is charged."),
         "Cancel reservation", onConfirm = { confirmCancel = false; vm.cancel() }, onDismiss = { confirmCancel = false },
     )
     if (rating) RateDialog(
@@ -274,7 +274,7 @@ fun BookingCancelledScreen(r: Reservation, site: Campsite?, code: String, onBack
  */
 fun cancellationCharge(r: Reservation, site: Campsite?): Int =
     if (site == null || r.status != EntryStatus.CANCELLED) 0
-    else site.cancellation.charge(r.checkInDay, dayOf(r.endedAt ?: r.bookedAt), site.pricePerNight)
+    else site.asBooked(r).let { it.cancellation.charge(r.checkInDay, dayOf(r.endedAt ?: r.bookedAt), it.pricePerNight) }
 
 /** Shown when a booking changed (rejected or already cancelled) before the guest's cancel arrived. */
 const val CANCEL_CHANGED_MESSAGE = "This booking changed before it could be cancelled. It may have been rejected by the owner; check Past."

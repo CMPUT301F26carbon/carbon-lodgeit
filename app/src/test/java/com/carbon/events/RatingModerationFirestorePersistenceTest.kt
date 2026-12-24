@@ -97,6 +97,7 @@ class RatingModerationFirestorePersistenceTest {
         call { maya.store.observeEntriesForEntrant(maya.id).first { l -> l.any { it.status == EntryStatus.WON } } }
         call { maya.store.bookDates(lotId, maya.id, today + 3, today + 5, System.currentTimeMillis(), 2, true) }
 
+        EmulatorAdmin.finishStay(lotId, maya.id)
         val rated = attempt { maya.store.rate(Rating(site, maya.id, maya.name, 2, "Rude host, dirty sites.", lotId, System.currentTimeMillis())) }
         step("the guest rates and reviews her stay", rated.isSuccess, rated.exceptionOrNull()?.message ?: "")
 
