@@ -3,17 +3,19 @@
 #
 # Purpose: installs the shrunk release build on the running emulator and checks that it opens on its
 # first screen, because shrinking can break an app in ways the other tests don't see. It signs with
-# the throwaway debug key.
+# a throwaway key made for this run.
 #
 # Usage: ./gradlew :app:assembleRelease && bash tools/smoke_release.sh
 
 set -euo pipefail
 app=com.carbon.events
 apk=app/build/outputs/apk/release/app-release-unsigned.apk
-signed=$(mktemp -d)/release.apk
+work=$(mktemp -d)
+signed=$work/release.apk
 tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
 "$tools/zipalign" -f 4 "$apk" "$signed"
-"$tools/apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-pass pass:android "$signed"
+keytool -genkeypair -keystore "$work/key.jks" -storepass smoke-test -alias smoke -keyalg RSA -keysize 2048 -validity 2 -dname CN=smoke
+"$tools/apksigner" sign --ks "$work/key.jks" --ks-pass pass:smoke-test "$signed"
 
 adb uninstall "$app" >/dev/null 2>&1 || true
 adb install "$signed"
