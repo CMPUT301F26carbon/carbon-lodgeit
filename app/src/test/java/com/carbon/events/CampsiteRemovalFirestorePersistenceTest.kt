@@ -98,7 +98,10 @@ class CampsiteRemovalFirestorePersistenceTest {
         val guest = listOf(maya, adam).single { w -> entries.single { it.entrantId == w.id }.status == EntryStatus.WON }
         val other = listOf(maya, adam).single { it !== guest }
         call { guest.store.bookDates(lotId, guest.id, today + 3, today + 5, System.currentTimeMillis(), 2, true) }
+        EmulatorAdmin.finishStay(lotId, guest.id)
         call { guest.store.rate(Rating(site, guest.id, guest.name, 5, "Lovely.", lotId, System.currentTimeMillis())) }
+        val day = java.time.LocalDate.now()
+        EmulatorAdmin.set("campsites/$site/lotteries/${Paths.keyOf(lotId)}/entrants/${guest.id}", mapOf("checkIn" to day.plusDays(3).toString(), "checkOut" to day.plusDays(5).toString()))
 
         val stranger = Who("Hinton Camps").signUp(Role.OWNER, "dev-hinton-$tag")
         step("another owner can't delete it", attempt { stranger.store.deleteCampsite(site, System.currentTimeMillis()) }.isFailure)

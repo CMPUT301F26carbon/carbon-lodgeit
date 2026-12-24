@@ -76,4 +76,15 @@ class ReceiptsTest {
         val early = ReceiptCsv.build(stay(EntryStatus.CANCELLED, endedAt = dayStart(20_380)), "C", strict)
         assertTrue(early.contains("Amount charged (CAD),0"))
     }
+
+    @Test fun aReceipt_keepsThePriceAndPolicyTheGuestBookedAt() {
+        val raised = site.copy(pricePerNight = 90, cancellation = CancellationPolicy.STRICT)
+        val booked = stay().copy(pricePerNight = 40, cancellation = CancellationPolicy.FLEXIBLE)
+        assertTrue(ReceiptCsv.build(booked, "C", raised).contains("Price per night (CAD),40"))
+        val cancelled = stay(EntryStatus.CANCELLED, endedAt = dayStart(20_395)).copy(pricePerNight = 40, cancellation = CancellationPolicy.FLEXIBLE)
+        val csv = ReceiptCsv.build(cancelled, "C", raised)
+        assertTrue("free under the policy they booked", csv.contains("Amount charged (CAD),0"))
+        assertTrue(csv.contains("Cancellation policy,Flexible"))
+        assertEquals("a booking from before prices were kept uses today's", 90, raised.asBooked(stay()).pricePerNight)
+    }
 }
