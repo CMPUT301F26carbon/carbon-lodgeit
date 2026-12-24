@@ -319,6 +319,11 @@ service cloud.firestore {
             || isMe(ownerOf(campsiteId)) || isAdmin();
         }
 
+        // How the draw server picked, without names, so anyone can check it. Only the server writes it.
+        match /proof/draw {
+          allow read: if true;
+        }
+
         match /announcements/{announcementId} {
           allow read: if isMe(ownerOf(campsiteId)) || isAdmin();
           allow create: if (ownsCampsite(campsiteId) || isAdmin()) && str(data().text, 600) && data().recipientCount is int;
