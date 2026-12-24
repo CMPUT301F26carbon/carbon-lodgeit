@@ -68,4 +68,17 @@ class SocialTest {
         compose.onNodeWithTag("chat_read_only").assertExists()
         compose.onAllNodesWithTag("chat_input").assertCountEquals(0)
     }
+
+    @Test fun blockingAConversation_takesAwayTheInput_andUnblockingBringsItBack() {
+        val chat = chatWith("entrant-0")
+        runBlocking { store.sendMessage(chat, "owner-1", "Priya", "Welcome!", TestData.NOW) }
+        open("entrant-0", "Entrant 0", chat)
+        compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("chat_input")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("chat_safety").performClick()
+        compose.onNodeWithTag("chat_block").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("chat_blocked")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onAllNodesWithTag("chat_input").assertCountEquals(0)
+        compose.onNodeWithTag("chat_unblock").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("chat_input")).fetchSemanticsNodes().isNotEmpty() }
+    }
 }
