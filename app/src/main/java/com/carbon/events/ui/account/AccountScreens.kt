@@ -100,6 +100,13 @@ private fun WelcomeScreen(vm: AccountViewModel) {
                 Spacer(Modifier.height(6.dp))
                 PrimaryButton("Create an Account", { vm.go(AccountStep.ACCOUNT) }, Modifier.fillMaxWidth().testTag("welcome_create"))
                 TextLinkButton("I already have an account", { vm.go(AccountStep.SIGN_IN) }, Modifier.testTag("welcome_sign_in"))
+                if (vm.isDemo) {
+                    Text("Or look around with sample data", style = LodgeItType.Caption, color = LodgeItColors.TextSecondary)
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        SecondaryButton("Try as camper", { vm.tryDemo(Role.ENTRANT) }, Modifier.weight(1f).testTag("demo_camper"))
+                        SecondaryButton("Try as owner", { vm.tryDemo(Role.OWNER) }, Modifier.weight(1f).testTag("demo_owner"))
+                    }
+                }
             }
         }
     }
