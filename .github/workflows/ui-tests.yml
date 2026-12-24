@@ -41,6 +41,7 @@ jobs:
           disable-animations: true
           script: ./gradlew :app:connectedDebugAndroidTest --console=plain
       - run: python3 tools/check_test_results.py android
+        if: success() || failure()
       - name: Preserve UI results
         if: always()
         uses: actions/upload-artifact@v4
