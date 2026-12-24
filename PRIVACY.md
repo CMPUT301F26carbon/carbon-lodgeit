@@ -20,7 +20,7 @@ to remove it.
   to show nearby lotteries and to start a new campsite's map pin. Only a pin an owner saves on
   a campsite is stored.
 * **Camera images aren't stored.** The camera is used only to scan campsite QR codes.
-* **Checking for updates sends nothing about you.** When it opens, the app asks GitHub for the
+* **Checking for updates sends nothing about you.** When it opens, or when you tap Update app, the app asks GitHub for the
   latest version. GitHub sees your IP address, as any website does.
 * **No payment details, advertising IDs or analytics.**
 
@@ -29,6 +29,7 @@ to remove it.
   campsite (asked as the form opens). Optional: without it, the owner sets the pin on the map.
 * **Camera:** scanning a campsite's QR code. Optional.
 * **Notifications:** lottery results, open spots and messages. Optional.
+* **Install apps:** only to install a LodgeIt update you asked for. Android asks you first. Optional.
 
 ## Who can see your data
 * **Hosts** see the name, booking dates and messages of people on their waiting lists and guests.
