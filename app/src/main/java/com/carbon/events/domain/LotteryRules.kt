@@ -296,24 +296,24 @@ class DrawScheduler(
         var count = 0
         // A shared lottery its host closed early (Close lottery): close this owner's campsites too.
         if (current.any { it.groupId.isNotBlank() && it.host != it.ownerId && it.isRegistrationOpen(now) }) {
-            val all = runCatching { lotteries.observeLotteries().first() }.getOrDefault(emptyList())
-            LotteryClosing.toFollow(current, all, now).forEach { runCatching { lotteries.closeEarly(it.id, now) } }
+            val all = orLog("Reading lotteries", emptyList()) { lotteries.observeLotteries().first() }
+            LotteryClosing.toFollow(current, all, now).forEach { orLog("Closing ${it.id}", Unit) { lotteries.closeEarly(it.id, now) } }
         }
         for (lottery in current.filter { it.isDrawDue(now) }) {
-            val drew = runCatching { lotteries.runDrawIfDue(lottery.id, now) }.getOrDefault(false)
+            val drew = orLog("The draw of ${lottery.id}", false) { lotteries.runDrawIfDue(lottery.id, now) }
             if (drew) count++
         }
         // A draw whose phone stopped before everyone was told: finish telling them.
         for (lottery in current.filter { it.status == LotteryStatus.DRAWN && it.noticesPending }) {
-            runCatching { lotteries.sendDrawNotices(lottery.id, now) }
+            orLog("Sending results of ${lottery.id}", Unit) { lotteries.sendDrawNotices(lottery.id, now) }
         }
         for (lottery in current.filter { it.status == LotteryStatus.DRAWN && LotteryDrawer.hasNightsLeft(it, now) }) {
             // Reading the whole list is checked every few minutes, not on every tick.
             val expired = if (now - (lastExpiryCheck[lottery.id] ?: 0L) >= EXPIRY_CHECK_MS) {
                 lastExpiryCheck[lottery.id] = now
-                runCatching { lotteries.expireUnbookedWinners(lottery.id, now) }.getOrDefault(0)
+                orLog("Taking back spots of ${lottery.id}", 0) { lotteries.expireUnbookedWinners(lottery.id, now) }
             } else 0
-            if (lottery.spotsFree > 0 || expired > 0) runCatching { lotteries.fillFreeSpots(lottery.id, now) }
+            if (lottery.spotsFree > 0 || expired > 0) orLog("Refilling ${lottery.id}", Unit) { lotteries.fillFreeSpots(lottery.id, now) }
         }
         if (count > 0) drawsPerformed.value += count
         return count
