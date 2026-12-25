@@ -1,7 +1,7 @@
 # ui-tests.yml (Aditya)
 #
 # Purpose: runs the Compose UI (intent) tests on an Android emulator on every push and pull
-# request to master.
+# request to master, then checks that the shrunk release build opens.
 
 name: UI tests
 
@@ -33,13 +33,17 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: Build the release app
+        run: ./gradlew :app:assembleRelease --console=plain
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
           target: google_apis
           arch: x86_64
           disable-animations: true
-          script: ./gradlew :app:connectedDebugAndroidTest --console=plain
+          script: |
+            ./gradlew :app:connectedDebugAndroidTest --console=plain
+            bash tools/smoke_release.sh
       - run: python3 tools/check_test_results.py android
         if: success() || failure()
       - name: Preserve UI results
