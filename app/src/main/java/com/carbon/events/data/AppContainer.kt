@@ -17,6 +17,9 @@ import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 /**
  * The dependencies every screen can use.
@@ -80,11 +83,23 @@ open class AppContainer(
             if (drawsStarted) return
             drawsStarted = true
             instance.drawScheduler.start(appScope)
+            if (!instance.usingServer) appScope.launch { runDemoDraws(instance) }
         }
+
+        /** The demo has no owner's phone to run its draws, so this one runs them whoever is signed in. */
+        private suspend fun runDemoDraws(demo: AppContainer) {
+            val scheduler = DrawScheduler(demo.lotteries, demo.clock)
+            while (true) {
+                scheduler.drawDue(demo.lotteries.observeLotteries().first())
+                delay(DEMO_DRAW_CHECK_MS)
+            }
+        }
+
+        private const val DEMO_DRAW_CHECK_MS = 5_000L
 
         /**
          * Builds the production container: Firestore if Firebase is configured, otherwise
-         * an empty in-memory store (used only for builds without google-services.json, e.g. CI).
+         * an in-memory store holding [DemoData] (builds without google-services.json, e.g. CI).
          */
         fun create(context: Context): AppContainer {
             val deviceId = readDeviceId(context)
@@ -97,7 +112,7 @@ open class AppContainer(
                 )
             } else {
                 // Nobody is signed in yet, so the offline build opens on Welcome like the real one.
-                inMemory(deviceId, Clock.System, auth = InMemoryAuth(null))
+                inMemory(deviceId, Clock.System, InMemoryLodgeItStore(DemoData.snapshot(Clock.System.now())), DemoData.auth())
             }
         }
 

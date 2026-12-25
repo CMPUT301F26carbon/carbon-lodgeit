@@ -79,6 +79,7 @@ fun ProfileScreen(profile: UserProfile, vm: ProfileViewModel, onEdit: () -> Unit
     val devices by vm.devices.collectAsStateWithLifecycle()
     val trusted = devices.any { it.deviceId == vm.deviceId }
     var confirmSignOut by rememberSaveable { mutableStateOf(false) }
+    var updating by rememberSaveable { mutableStateOf(false) }
     var confirmSignOutAll by rememberSaveable { mutableStateOf(false) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     val askPermission = rememberNotificationPermission {}
@@ -152,12 +153,14 @@ fun ProfileScreen(profile: UserProfile, vm: ProfileViewModel, onEdit: () -> Unit
                 LinkRow(R.drawable.ic_policy, "Policies & guidelines", "profile_policies") { onOpen(ProfilePage.POLICIES) }
             }
             LinkRow(R.drawable.ic_smartphone, "Trusted devices", "profile_devices") { onOpen(ProfilePage.DEVICES) }
+            ActionRow(R.drawable.ic_download, "Update app", "profile_update") { updating = true }
             ActionRow(R.drawable.ic_logout, "Sign out", "profile_sign_out") { confirmSignOut = true }
             ActionRow(R.drawable.ic_smartphone, "Log out of all devices", "profile_sign_out_all") { confirmSignOutAll = true }
             logOutError?.let { Text(it, style = LodgeItType.Caption, color = LodgeItColors.Danger, modifier = Modifier.testTag("profile_sign_out_all_error")) }
             if (!profile.isAdmin) ActionRow(R.drawable.ic_delete, "Delete my profile", "profile_delete", danger = true) { confirmDelete = true }
         }
     }
+    if (updating) UpdateAppDialog(onClose = { updating = false })
     if (confirmSignOut) ConfirmDialog(
         R.drawable.ic_logout, "Sign out?",
         "You'll need your email or phone number and password to sign in on this phone again.",

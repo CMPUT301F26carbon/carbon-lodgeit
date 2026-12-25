@@ -41,7 +41,10 @@ class BackgroundSyncWorker(context: Context, params: WorkerParameters) : Corouti
         return runCatching {
             withTimeoutOrNull(60_000) { BackgroundSync.run(applicationContext, store, store, store, store, uid, System.currentTimeMillis()) }
             Result.success()
-        }.getOrElse { Result.retry() }
+        }.getOrElse { e ->
+            android.util.Log.e("LodgeIt", "Background work failed", e)
+            Result.retry()
+        }
     }
 }
 
@@ -82,18 +85,27 @@ object BackgroundSync {
         // A draw belongs to the lottery's owner: this phone draws only this person's own lotteries
         // (an entrant owns none; an admin only those of campsites they own).
         val mine = lotteries.observeLotteriesByOwner(profile.id).first()
-        mine.filter { it.isDrawDue(now) }.forEach { if (runCatching { lotteries.runDrawIfDue(it.id, now) }.getOrDefault(false)) drawn++ }
+        val failed = mutableListOf<Lottery>()
+        for (lottery in mine.filter { it.isDrawDue(now) }) {
+            when (orLog<Boolean?>("The draw of ${lottery.id}", null) { lotteries.runDrawIfDue(lottery.id, now) }) {
+                true -> drawn++
+                null -> failed += lottery
+                false -> Unit
+            }
+        }
         for (lottery in mine.filter { it.status == LotteryStatus.DRAWN }) {
-            if (lottery.noticesPending) runCatching { lotteries.sendDrawNotices(lottery.id, now) }
+            if (lottery.noticesPending) orLog("Sending results of ${lottery.id}", Unit) { lotteries.sendDrawNotices(lottery.id, now) }
             if (!LotteryDrawer.hasNightsLeft(lottery, now)) continue
-            val expired = runCatching { lotteries.expireUnbookedWinners(lottery.id, now) }.getOrDefault(0)
-            if (lottery.spotsFree > 0 || expired > 0) runCatching { lotteries.fillFreeSpots(lottery.id, now) }
+            val expired = orLog("Taking back spots of ${lottery.id}", 0) { lotteries.expireUnbookedWinners(lottery.id, now) }
+            if (lottery.spotsFree > 0 || expired > 0) orLog("Refilling ${lottery.id}", Unit) { lotteries.fillFreeSpots(lottery.id, now) }
         }
         if (context != null) {
             val prefs = profile.prefs
             LocalNotifier.showNew(context, notifications.observeNotifications(profile.id).first(), now) { prefs.allows(it.type) }
             if (prefs.allows(NotificationType.REMINDER)) {
-                LocalNotifier.showNew(context, Reminders.due(lotteries.observeEntriesForEntrant(profile.id).first(), now), now)
+                val entries = lotteries.observeEntriesForEntrant(profile.id).first()
+                val won = entries.filter(Reminders::needsBooking).mapNotNull { lotteries.observeLottery(it.lotteryId).first() }
+                LocalNotifier.showNew(context, Reminders.due(entries, now, won) + StuckDraws.notices(failed, profile.id, now), now)
             }
             if (prefs.allows(NotificationType.MESSAGE)) {
                 val unread = social.observeChatsFor(profile.id).first().filter { it.unreadFor(profile.id) && it.lastSenderId != profile.id }.map { c ->
