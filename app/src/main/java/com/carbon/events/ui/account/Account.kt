@@ -239,6 +239,15 @@ class AccountViewModel(private val container: AppContainer, account: AuthAccount
         }
     }
 
+    /** Whether this build runs on [DemoData], so Welcome offers its camper and owner. */
+    val isDemo: Boolean get() = !container.usingServer
+
+    /** Signs in as the offline demo's camper or owner, without asking to trust the phone. */
+    fun tryDemo(role: Role) = run {
+        SignInTrust.askFor = null
+        signedIn = container.auth.signIn(DemoData.email(role), DemoData.PASSWORD)
+    }
+
     /** Sign in's "Forgot password?": emails a link for choosing a new one. Phone-number logins have no email to send it to. */
     fun forgotPassword() {
         val s = _state.value

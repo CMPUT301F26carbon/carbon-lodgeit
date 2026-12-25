@@ -10,6 +10,8 @@ package com.carbon.events
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.assertIsDisplayed
 import org.junit.Rule
 import org.junit.Test
@@ -27,5 +29,12 @@ class StartupTest {
             compose.onAllNodes(hasTestTag("welcome")).fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty()
         }
         compose.onNodeWithTag("welcome").assertIsDisplayed()
+    }
+
+    @Test fun demoCamper_opensWithoutAnAccount() {
+        fun shown(tag: String) = compose.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty()
+        compose.waitUntil(15_000) { shown("demo_camper") }
+        compose.onNodeWithTag("demo_camper").performScrollTo().performClick()
+        compose.waitUntil(15_000) { !shown("welcome") }
     }
 }
