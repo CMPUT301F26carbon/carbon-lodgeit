@@ -2,7 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     // Turns our KDoc comments into an HTML site (./gradlew :app:dokkaGenerateHtml).
-    id("org.jetbrains.dokka") version "2.2.0"
+    id("org.jetbrains.dokka") version "2.3.1"
 }
 
 // Firebase is optional at build time: until a teammate drops app/google-services.json in,
@@ -14,7 +14,9 @@ if (file("google-services.json").exists()) {
 android {
     namespace = "com.carbon.events"
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 1
+        }
     }
 
     defaultConfig {
