@@ -1,7 +1,7 @@
 # ui-tests.yml (Aditya)
 #
 # Purpose: runs the Compose UI (intent) tests on an Android emulator on every push and pull
-# request to master.
+# request to master, then checks that the shrunk release build opens.
 
 name: UI tests
 
@@ -19,12 +19,12 @@ jobs:
   android-ui:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           java-version: '21'
           distribution: temurin
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
         with:
           packages: 'platform-tools platforms;android-37.0 build-tools;36.0.0'
       - run: chmod +x gradlew
@@ -33,18 +33,22 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: Build the release app
+        run: ./gradlew :app:assembleRelease --console=plain
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
           target: google_apis
           arch: x86_64
           disable-animations: true
-          script: ./gradlew :app:connectedDebugAndroidTest --console=plain
+          script: |
+            ./gradlew :app:connectedDebugAndroidTest --console=plain
+            bash tools/smoke_release.sh
       - run: python3 tools/check_test_results.py android
         if: success() || failure()
       - name: Preserve UI results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: android-ui-results
           path: |

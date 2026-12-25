@@ -18,16 +18,16 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
 
     - name: Set up JDK 21
-      uses: actions/setup-java@v4
+      uses: actions/setup-java@v6
       with:
         java-version: '21'
         distribution: 'temurin'
         cache: gradle
 
-    - uses: android-actions/setup-android@v3
+    - uses: android-actions/setup-android@v4
       with:
         packages: 'platform-tools platforms;android-37.0 build-tools;36.0.0'
 
@@ -46,7 +46,7 @@ jobs:
 
     - name: Preserve unit results and API documentation
       if: always()
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: unit-tests-and-api
         path: |

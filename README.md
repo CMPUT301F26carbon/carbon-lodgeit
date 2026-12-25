@@ -85,8 +85,9 @@ explained in [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md).
 
 1. Open the project in Android Studio with JDK 21 and Android SDK Platform 37.
 2. Run it on Android 8.0 (API 26) or newer.
-3. Without Firebase it runs in **offline demo mode** (empty, nothing saved). To connect your own
-   project, follow [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md).
+3. Without Firebase it runs in **offline demo mode** (sample data, nothing saved): tap **Try as
+   camper** or **Try as owner**, no account needed. To connect your own project,
+   follow [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md).
 
 ```bash
 ./gradlew :app:assembleDebug              # build
