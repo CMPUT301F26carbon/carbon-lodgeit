@@ -47,7 +47,7 @@ jobs:
           distribution: temurin
       - uses: android-actions/setup-android@v4
         with:
-          packages: 'platform-tools platforms;android-37.0 build-tools;36.0.0'
+          packages: 'platform-tools platforms;android-37.1 build-tools;36.0.0'
       - name: Build
         run: |
           printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
